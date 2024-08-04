@@ -187,7 +187,7 @@ class _LoginState extends State<Login> {
 
                 const SizedBox(height: 25),
 
-                  // Google sign-in
+                // Google sign-in
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

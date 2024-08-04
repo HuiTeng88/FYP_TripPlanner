@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:fyp/pages/new_trip.dart';
 
 class Home extends StatelessWidget {
   Home({super.key});
@@ -16,45 +17,80 @@ class Home extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
 
-      //app bar
-      appBar: AppBar(
-        backgroundColor: const Color.fromARGB(255, 150, 172, 252),
-        actions: [
-          IconButton(
-            onPressed: signUserOut,
-            icon: const Icon(Icons.logout),
-          ),
-        ],
-      ),
+      // App bar
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(80.0),
+        child: AppBar(
+          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(top: 20.0),
+              child: IconButton(
+                onPressed: signUserOut,
+                icon: const Icon(
+                  Icons.home,
+                  color: Colors.black,
+                  size: 30,
+                ),
+              ),
+            ),
+          ],
 
-      //body
-      body: const Padding(
-        padding: EdgeInsets.only(left: 20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 20),
-            Row(
+          //title
+          title: const Padding(
+            padding: EdgeInsets.only(top: 25.0, left: 20),
+            child: Row(
               children: [
-                // Map icon
+                // Logo icon
                 Icon(
                   Icons.map,
-                  size: 60,
+                  size: 40,
                 ),
+
                 SizedBox(width: 10),
 
                 // Welcome back text
                 Text(
-                  "Your Trip",
+                  "Your Trips",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 40,
+                    fontSize: 25,
                   ),
                 ),
               ],
             ),
-          ],
+          ),
         ),
+      ),
+
+      // Body
+      body: Stack(
+        children: [
+          //bottom right add button
+          Positioned(
+            bottom: 50,
+            right: 30,
+            child: SizedBox(
+              width: 70,
+              height: 70,
+              child: FloatingActionButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const NewTrip(),
+                    ),
+                  );
+                },
+                backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+                child: const Icon(
+                  Icons.playlist_add,
+                  size: 30,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
