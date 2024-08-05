@@ -15,7 +15,7 @@ class MyTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 15),
+      padding: EdgeInsets.symmetric(horizontal: 25),
       child: TextField(
         controller: controller,
         obscureText: obscureText,
@@ -23,7 +23,7 @@ class MyTextField extends StatelessWidget {
           enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color.fromARGB(255, 155, 181, 206))),
           focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color.fromARGB(255, 0, 55, 255))),
           fillColor: Color.fromARGB(255, 220, 228, 255),
-          filled: true,
+          filled: false,
           hintText: hintText,
           hintStyle: TextStyle(color: Colors.grey[500]),
         ),

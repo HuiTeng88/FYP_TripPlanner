@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:fyp/component/textfield.dart';
-//import 'package:intl/intl.dart';
 
 class NewTrip extends StatefulWidget {
   const NewTrip({super.key});
@@ -15,8 +14,9 @@ class _NewTripState extends State<NewTrip> {
   final destinationController = TextEditingController();
   final descriptionController = TextEditingController();
   final startDateController = TextEditingController();
+  final endDateController = TextEditingController();
 
-  // Method to show date picker and update start date field
+  //start date picker
   Future<void> _selectStartDate(BuildContext context) async {
     final DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -31,6 +31,57 @@ class _NewTripState extends State<NewTrip> {
     }
   }
 
+  //end date picker
+  Future<void> _selectEndDate(BuildContext context) async {
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(3000),
+    );
+    if (pickedDate != null) {
+      setState(() {
+        endDateController.text = pickedDate.toString().split(" ")[0];
+      });
+    }
+  }
+
+  //save button function
+  void _save() {
+    if (tripNameController.text.isEmpty || destinationController.text.isEmpty || startDateController.text.isEmpty || endDateController.text.isEmpty) {
+      errorMsg("Please enter all required fields.");
+    } else if (DateTime.parse(endDateController.text).isBefore(DateTime.parse(startDateController.text))) {
+      errorMsg('End date cannot be earlier than start date');
+    } else {
+      //success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Trip saved successfully!')),
+      );
+    }
+  }
+
+  void errorMsg(String text) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          title: const Center(
+            child: Text(
+              'Error',
+              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+            ),
+          ),
+          content: Text(
+            text,
+            style: const TextStyle(fontSize: 20, color: Colors.white),
+            textAlign: TextAlign.center,
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -43,16 +94,14 @@ class _NewTripState extends State<NewTrip> {
           backgroundColor: const Color.fromARGB(255, 150, 172, 252),
           actions: [
             Padding(
-              padding: const EdgeInsets.only(top: 20.0, right: 20.0),
+              padding: const EdgeInsets.only(top: 10.0, right: 20.0),
               child: IconButton(
                 icon: const Icon(
                   Icons.save,
-                  size: 30,
+                  size: 40,
                   color: Colors.black,
                 ),
-                onPressed: () {
-                  // Handle save action here
-                },
+                onPressed: _save,
               ),
             ),
           ],
@@ -87,27 +136,39 @@ class _NewTripState extends State<NewTrip> {
                 ),
               ],
             ),
-          ), 
+          ),
         ),
       ),
 
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15.0),
+            padding: const EdgeInsets.symmetric(horizontal: 25.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start, // Align items to the start (left)
               children: [
                 const SizedBox(height: 40),
 
                 // Trip name
-                const Text(
-                  'Trip name : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                const Row(
+                  children: [
+                    Text(
+                      'Trip name : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
 
                 const SizedBox(height: 10),
@@ -122,13 +183,25 @@ class _NewTripState extends State<NewTrip> {
                 const SizedBox(height: 40),
 
                 // Destination
-                const Text(
-                  'Destination : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                const Row(
+                  children: [
+                    Text(
+                      'Destination : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
 
                 const SizedBox(height: 10),
@@ -164,13 +237,25 @@ class _NewTripState extends State<NewTrip> {
                 const SizedBox(height: 40),
 
                 // Start date
-                const Text(
-                  'Start Date : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                const Row(
+                  children: [
+                    Text(
+                      'Start Date : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
 
                 const SizedBox(height: 10),
@@ -186,6 +271,65 @@ class _NewTripState extends State<NewTrip> {
                       hintText: 'Select start date',
                       obscureText: false,
                     ),
+                  ),
+                ),
+
+                const SizedBox(height: 40),
+
+                // End date
+                const Row(
+                  children: [
+                    Text(
+                      'End Date : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 10),
+
+                // Start date selection
+                GestureDetector(
+                  onTap: () {
+                    _selectEndDate(context);
+                  },
+                  child: AbsorbPointer(
+                    child: MyTextField(
+                      controller: endDateController,
+                      hintText: 'Select end date',
+                      obscureText: false,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 17),
+
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 15.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        '* are required field',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 255, 79, 79),
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

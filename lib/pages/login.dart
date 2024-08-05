@@ -4,6 +4,7 @@ import 'package:fyp/component/button.dart';
 import 'package:fyp/component/square_tile.dart';
 import 'package:fyp/component/textfield.dart';
 import 'package:fyp/pages/auth_google.dart';
+import 'package:fyp/pages/forgot_pw.dart';
 
 class Login extends StatefulWidget {
   final Function()? onTap;
@@ -125,7 +126,7 @@ class _LoginState extends State<Login> {
                   obscureText: false,
                 ),
 
-                const SizedBox(height: 15),
+                const SizedBox(height: 20),
 
                 // Password text field
                 MyTextField(
@@ -134,7 +135,7 @@ class _LoginState extends State<Login> {
                   obscureText: true,
                 ),
 
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
 
                 // Forgot password
                 Padding(
@@ -142,9 +143,20 @@ class _LoginState extends State<Login> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Text(
-                        'Forgot Password?',
-                        style: TextStyle(color: Colors.grey[600]),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const ForgotPassword()),
+                          );
+                        },
+                        child: const Text(
+                          'Forgot Password?',
+                          style: TextStyle(
+                            color: Colors.blue,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ],
                   ),

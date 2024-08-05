@@ -36,7 +36,7 @@ class _RegisterState extends State<Register> {
     try {
       // Check password and confirm password
       if (passwordController.text != confrimPasswordController.text) {
-        Navigator.pop(context);  // Pop the loading dialog
+        Navigator.pop(context); // Pop the loading dialog
         errorMsg('Password not match');
       } else {
         await FirebaseAuth.instance.createUserWithEmailAndPassword(
@@ -47,7 +47,7 @@ class _RegisterState extends State<Register> {
         Navigator.pop(context);
       }
     } on FirebaseAuthException catch (e) {
-      Navigator.pop(context);  // Pop the loading dialog
+      Navigator.pop(context); // Pop the loading dialog
       if (e.code == 'email-already-in-use') {
         errorMsg('The account already exists for that email.');
       } else {
@@ -122,7 +122,7 @@ class _RegisterState extends State<Register> {
                   obscureText: false,
                 ),
 
-                const SizedBox(height: 15),
+                const SizedBox(height: 25),
 
                 // Password text field
                 MyTextField(
@@ -131,7 +131,7 @@ class _RegisterState extends State<Register> {
                   obscureText: true,
                 ),
 
-                const SizedBox(height: 15),
+                const SizedBox(height: 25),
 
                 // Confirm password text field
                 MyTextField(
@@ -180,7 +180,7 @@ class _RegisterState extends State<Register> {
 
                 const SizedBox(height: 25),
 
-                  // Google sign-in
+                // Google sign-in
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
