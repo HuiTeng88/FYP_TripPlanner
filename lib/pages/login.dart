@@ -206,6 +206,8 @@ class _LoginState extends State<Login> {
                     SquareTile(
                       onTap: () => AuthGoogle().signInWithGoogle(),
                       imagePath: 'lib/images/google.png',
+                      height: 50,
+                      width: 350,
                     ),
                   ],
                 ),

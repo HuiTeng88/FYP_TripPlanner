@@ -20,9 +20,9 @@ class MyTextField extends StatelessWidget {
         controller: controller,
         obscureText: obscureText,
         decoration: InputDecoration(
-          enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color.fromARGB(255, 155, 181, 206))),
-          focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color.fromARGB(255, 0, 55, 255))),
-          fillColor: Color.fromARGB(255, 220, 228, 255),
+          enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color.fromARGB(255, 155, 181, 206))),
+          focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: Color.fromARGB(255, 0, 55, 255))),
+          fillColor: const Color.fromARGB(255, 220, 228, 255),
           filled: false,
           hintText: hintText,
           hintStyle: TextStyle(color: Colors.grey[500]),

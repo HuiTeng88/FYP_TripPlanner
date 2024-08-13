@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fyp/component/textfield.dart';
+import 'package:fyp/firebase/trip_firebase.dart';
+import 'package:fyp/pages/home.dart';
 
 class NewTrip extends StatefulWidget {
   const NewTrip({super.key});
@@ -9,6 +11,9 @@ class NewTrip extends StatefulWidget {
 }
 
 class _NewTripState extends State<NewTrip> {
+  // Firestore service
+  final FirestoreService firestoreService = FirestoreService();
+
   // Text editing controllers
   final tripNameController = TextEditingController();
   final destinationController = TextEditingController();
@@ -16,7 +21,7 @@ class _NewTripState extends State<NewTrip> {
   final startDateController = TextEditingController();
   final endDateController = TextEditingController();
 
-  //start date picker
+  // Start date picker
   Future<void> _selectStartDate(BuildContext context) async {
     final DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -31,7 +36,7 @@ class _NewTripState extends State<NewTrip> {
     }
   }
 
-  //end date picker
+  // End date picker
   Future<void> _selectEndDate(BuildContext context) async {
     final DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -46,20 +51,34 @@ class _NewTripState extends State<NewTrip> {
     }
   }
 
-  //save button function
+  // Save button function
   void _save() {
     if (tripNameController.text.isEmpty || destinationController.text.isEmpty || startDateController.text.isEmpty || endDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
     } else if (DateTime.parse(endDateController.text).isBefore(DateTime.parse(startDateController.text))) {
       errorMsg('End date cannot be earlier than start date');
     } else {
-      //success message
+      // Save trip details to Firestore
+      firestoreService.addNewTrip(
+        tripNameController.text,
+        destinationController.text,
+        descriptionController.text,
+        startDateController.text,
+        endDateController.text,
+      );
+
+      // Success message
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Trip saved successfully!')),
       );
+
+      Navigator.pop(context);
+
+      // Navigate to home
     }
   }
 
+  // Error message function
   void errorMsg(String text) {
     showDialog(
       context: context,
@@ -96,13 +115,12 @@ class _NewTripState extends State<NewTrip> {
             Padding(
               padding: const EdgeInsets.only(top: 10.0, right: 20.0),
               child: IconButton(
-                icon: const Icon(
-                  Icons.save,
-                  size: 40,
-                  color: Colors.black,
-                ),
-                onPressed: _save,
-              ),
+                  icon: const Icon(
+                    Icons.save,
+                    size: 35,
+                    color: Colors.black,
+                  ),
+                  onPressed: _save),
             ),
           ],
 
@@ -145,7 +163,7 @@ class _NewTripState extends State<NewTrip> {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 25.0),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start, // Align items to the start (left)
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 40),
 
@@ -300,7 +318,7 @@ class _NewTripState extends State<NewTrip> {
 
                 const SizedBox(height: 10),
 
-                // Start date selection
+                // Start end selection
                 GestureDetector(
                   onTap: () {
                     _selectEndDate(context);
@@ -322,7 +340,7 @@ class _NewTripState extends State<NewTrip> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       Text(
-                        '* are required field',
+                        '* are required fields',
                         style: TextStyle(
                           color: Color.fromARGB(255, 255, 79, 79),
                           fontSize: 15,
@@ -332,6 +350,8 @@ class _NewTripState extends State<NewTrip> {
                     ],
                   ),
                 ),
+
+                const SizedBox(height: 10),
               ],
             ),
           ),

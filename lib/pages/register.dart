@@ -187,6 +187,8 @@ class _RegisterState extends State<Register> {
                     SquareTile(
                       onTap: () => AuthGoogle().signInWithGoogle(),
                       imagePath: 'lib/images/google.png',
+                      height: 50,
+                      width: 350,
                     ),
                   ],
                 ),

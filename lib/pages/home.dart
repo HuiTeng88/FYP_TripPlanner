@@ -1,15 +1,35 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:fyp/component/square_tile.dart';
+import 'package:fyp/pages/auth_google.dart';
 import 'package:fyp/pages/new_trip.dart';
+import 'package:fyp/firebase/trip_firebase.dart';
+import 'package:fyp/pages/trip_detail.dart';
+import 'package:intl/intl.dart';
 
 class Home extends StatelessWidget {
   Home({super.key});
 
+  final FirestoreService firestoreService = FirestoreService();
   final user = FirebaseAuth.instance.currentUser!;
 
   // Sign out method
   void signUserOut() {
     FirebaseAuth.instance.signOut();
+  }
+
+  //format date
+  String formatDate(String date) {
+    DateTime parsedDate = DateTime.parse(date);
+    return DateFormat('dd MMM yyyy').format(parsedDate);
+  }
+
+  //calculate num of days
+  int calculateTripDays(String startDate, String endDate) {
+    DateTime start = DateTime.parse(startDate);
+    DateTime end = DateTime.parse(endDate);
+    return end.difference(start).inDays + 1;
   }
 
   @override
@@ -24,7 +44,7 @@ class Home extends StatelessWidget {
           backgroundColor: const Color.fromARGB(255, 150, 172, 252),
           actions: [
             Padding(
-              padding: const EdgeInsets.only(top: 20.0),
+              padding: const EdgeInsets.only(top: 20.0, right: 10),
               child: IconButton(
                 onPressed: signUserOut,
                 icon: const Icon(
@@ -36,7 +56,7 @@ class Home extends StatelessWidget {
             ),
           ],
 
-          //title
+          // Title
           title: const Padding(
             padding: EdgeInsets.only(top: 25.0, left: 20),
             child: Row(
@@ -66,13 +86,103 @@ class Home extends StatelessWidget {
       // Body
       body: Stack(
         children: [
-          //bottom right add button
+          StreamBuilder<QuerySnapshot>(
+            stream: firestoreService.getTripStream(),
+            builder: (context, snapshot) {
+              // Check if there is data
+              if (snapshot.hasData) {
+                List<DocumentSnapshot> tripList = snapshot.data!.docs;
+
+                // Display list
+                return ListView.builder(
+                  itemCount: tripList.length,
+                  itemBuilder: (context, index) {
+                    // Get each individual doc
+                    DocumentSnapshot document = tripList[index];
+
+                    // Get trip data from each doc
+                    Map<String, dynamic> data = document.data() as Map<String, dynamic>;
+                    String tripName = data['tripName'];
+                    String description = data['description'];
+                    String destination = data['destination'];
+                    String startDate = data['startDate'];
+                    String endDate = data['endDate'];
+
+                    //formate date
+                    String formattedStartDate = formatDate(startDate);
+                    String formattedEndDate = formatDate(endDate);
+
+                    //calculate num of days
+                    int tripDays = calculateTripDays(startDate, endDate);
+
+                    // Display as a list item
+                    return ListTile(
+                      leading: SquareTile(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => TripDetail(
+                                tripName: tripName,
+                                destination: destination,
+                                description: description,
+                                startDate: startDate,
+                                endDate: endDate,
+                                // Pass other required data here
+                              ),
+                            ),
+                          );
+                        },
+                        imagePath: 'lib/images/trip.jpg',
+                        height: 90,
+                        width: 70,
+                      ),
+                      title: Text(
+                        tripName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                        ),
+                      ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            ' To: $destination',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          Text('$formattedStartDate - $formattedEndDate'),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_month,
+                                size: 18,
+                                color: Colors.grey[800],
+                              ),
+                              Text('$tripDays days'),
+                            ],
+                          ),
+                        ],
+                      ),
+                      isThreeLine: true,
+                    );
+                  },
+                );
+              } else if (snapshot.hasError) {
+                return const Center(child: Text('Error loading trips.'));
+              } else {
+                return const Center(child: CircularProgressIndicator());
+              }
+            },
+          ),
+
+          // Bottom right add button
           Positioned(
             bottom: 50,
             right: 30,
             child: SizedBox(
-              width: 70,
-              height: 70,
+              width: 50,
+              height: 50,
               child: FloatingActionButton(
                 onPressed: () {
                   Navigator.push(
@@ -85,7 +195,7 @@ class Home extends StatelessWidget {
                 backgroundColor: const Color.fromARGB(255, 150, 172, 252),
                 child: const Icon(
                   Icons.playlist_add,
-                  size: 30,
+                  size: 20,
                 ),
               ),
             ),
