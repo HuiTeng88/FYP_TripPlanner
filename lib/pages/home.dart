@@ -2,10 +2,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/component/square_tile.dart';
-import 'package:fyp/pages/auth_google.dart';
-import 'package:fyp/pages/new_trip.dart';
+import 'package:fyp/pages/auth/auth_google.dart';
+import 'package:fyp/pages/trip/new_trip.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
-import 'package:fyp/pages/trip_detail.dart';
+import 'package:fyp/pages/trip/trip_detail.dart';
 import 'package:intl/intl.dart';
 
 class Home extends StatelessWidget {
@@ -107,6 +107,8 @@ class Home extends StatelessWidget {
                     String destination = data['destination'];
                     String startDate = data['startDate'];
                     String endDate = data['endDate'];
+                    String currency = data['currency'] ?? ' ';
+                    String budget = data['budget'] ?? 'No Budget';
 
                     //formate date
                     String formattedStartDate = formatDate(startDate);
@@ -115,9 +117,27 @@ class Home extends StatelessWidget {
                     //calculate num of days
                     int tripDays = calculateTripDays(startDate, endDate);
 
-                    // Display as a list item
                     return ListTile(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => TripDetail(
+                              tripName: tripName,
+                              destination: destination,
+                              description: description,
+                              startDate: startDate,
+                              endDate: endDate,
+                              currency: currency,
+                              budget: budget,
+                            ),
+                          ),
+                        );
+                      },
                       leading: SquareTile(
+                        imagePath: 'lib/images/trip.jpg',
+                        height: 90,
+                        width: 70,
                         onTap: () {
                           Navigator.push(
                             context,
@@ -128,14 +148,13 @@ class Home extends StatelessWidget {
                                 description: description,
                                 startDate: startDate,
                                 endDate: endDate,
+                                currency: currency,
+                                budget: budget,
                                 // Pass other required data here
                               ),
                             ),
                           );
                         },
-                        imagePath: 'lib/images/trip.jpg',
-                        height: 90,
-                        width: 70,
                       ),
                       title: Text(
                         tripName,
@@ -148,7 +167,7 @@ class Home extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            ' To: $destination',
+                            'To: $destination',
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                           Text('$formattedStartDate - $formattedEndDate'),
@@ -164,7 +183,6 @@ class Home extends StatelessWidget {
                           ),
                         ],
                       ),
-                      isThreeLine: true,
                     );
                   },
                 );
@@ -181,8 +199,8 @@ class Home extends StatelessWidget {
             bottom: 50,
             right: 30,
             child: SizedBox(
-              width: 50,
-              height: 50,
+              width: 55,
+              height: 55,
               child: FloatingActionButton(
                 onPressed: () {
                   Navigator.push(

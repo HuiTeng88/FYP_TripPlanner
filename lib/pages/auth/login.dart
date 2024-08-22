@@ -3,25 +3,25 @@ import 'package:flutter/material.dart';
 import 'package:fyp/component/button.dart';
 import 'package:fyp/component/square_tile.dart';
 import 'package:fyp/component/textfield.dart';
-import 'package:fyp/pages/auth_google.dart';
+import 'package:fyp/pages/auth/auth_google.dart';
+import 'package:fyp/pages/auth/forgot_pw.dart';
 
-class Register extends StatefulWidget {
+class Login extends StatefulWidget {
   final Function()? onTap;
 
-  const Register({super.key, required this.onTap});
+  const Login({super.key, required this.onTap});
 
   @override
-  State<Register> createState() => _RegisterState();
+  State<Login> createState() => _LoginState();
 }
 
-class _RegisterState extends State<Register> {
+class _LoginState extends State<Login> {
   // Text editing controllers
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
-  final confrimPasswordController = TextEditingController();
 
-  // Sign up method
-  void signUserUp() async {
+  // Sign in method
+  void signUserIn() async {
     // Show loading dialog
     showDialog(
       context: context,
@@ -33,44 +33,48 @@ class _RegisterState extends State<Register> {
       },
     );
 
+    // try sign in
     try {
-      // Check password and confirm password
-      if (passwordController.text != confrimPasswordController.text) {
-        Navigator.pop(context); // Pop the loading dialog
-        errorMsg('Password not match');
-      } else {
-        await FirebaseAuth.instance.createUserWithEmailAndPassword(
-          email: emailController.text,
-          password: passwordController.text,
-        );
-        // Pop the loading dialog on success
-        Navigator.pop(context);
-      }
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: emailController.text,
+        password: passwordController.text,
+      );
+      // pop the loading circle
+      Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
-      Navigator.pop(context); // Pop the loading dialog
-      if (e.code == 'email-already-in-use') {
-        errorMsg('The account already exists for that email.');
-      } else {
-        errorMsg('An error occurred. Please try again.');
+      // pop the loading circle
+      Navigator.pop(context);
+
+      //empty email and empty password
+      if (emailController.text.isEmpty || passwordController.text.isEmpty) {
+        errorMsg('Please fill in all fields');
+      }
+
+      // WRONG EMAIL
+      else if (e.code == 'user-not-found') {
+        // show error to user
+        errorMsg('Incorrect Email');
+      }
+
+      // WRONG PASSWORD
+      else if (e.code == 'wrong-password') {
+        // show error to user
+        errorMsg('Incorrect Password');
       }
     }
   }
 
-  // Error message
+  //error message
   void errorMsg(String text) {
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: Color.fromARGB(255, 150, 172, 252),
+          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
           title: const Center(
             child: Text(
               'Error',
-              style: TextStyle(
-                fontSize: 25,
-                color: Colors.red,
-                fontWeight: FontWeight.w900,
-              ),
+              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
             ),
           ),
           content: Text(
@@ -78,6 +82,12 @@ class _RegisterState extends State<Register> {
             style: const TextStyle(fontSize: 20, color: Colors.white),
             textAlign: TextAlign.center,
           ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+            ),
+          ],
         );
       },
     );
@@ -97,15 +107,15 @@ class _RegisterState extends State<Register> {
 
                 // Logo
                 const Icon(
-                  Icons.person,
+                  Icons.card_travel,
                   size: 150,
                 ),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: 30),
 
                 // Welcome back
                 const Text(
-                  'Create a new account',
+                  'Welcome Back!',
                   style: TextStyle(
                     color: Color.fromARGB(255, 87, 87, 87),
                     fontSize: 18,
@@ -122,7 +132,7 @@ class _RegisterState extends State<Register> {
                   obscureText: false,
                 ),
 
-                const SizedBox(height: 25),
+                const SizedBox(height: 20),
 
                 // Password text field
                 MyTextField(
@@ -131,21 +141,39 @@ class _RegisterState extends State<Register> {
                   obscureText: true,
                 ),
 
-                const SizedBox(height: 25),
+                const SizedBox(height: 10),
 
-                // Confirm password text field
-                MyTextField(
-                  controller: confrimPasswordController,
-                  hintText: 'Confirm Password',
-                  obscureText: true,
+                // Forgot password
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 25),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const ForgotPassword()),
+                          );
+                        },
+                        child: const Text(
+                          'Forgot Password?',
+                          style: TextStyle(
+                            color: Colors.blue,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
 
-                const SizedBox(height: 35),
+                const SizedBox(height: 20),
 
-                // Sign up button
+                // Sign in button
                 MyButton(
-                  text: 'Sign Up',
-                  onTap: signUserUp,
+                  text: 'Sign In',
+                  onTap: signUserIn,
                 ),
 
                 const SizedBox(height: 25),
@@ -169,10 +197,7 @@ class _RegisterState extends State<Register> {
                         ),
                       ),
                       Expanded(
-                        child: Divider(
-                          thickness: 0.5,
-                          color: Colors.grey[400],
-                        ),
+                        child: Divider(thickness: 0.5, color: Colors.grey[400]),
                       ),
                     ],
                   ),
@@ -192,7 +217,6 @@ class _RegisterState extends State<Register> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 25),
 
                 // Register now
@@ -200,14 +224,14 @@ class _RegisterState extends State<Register> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Already have an account?',
+                      'Not a member?',
                       style: TextStyle(color: Colors.grey[600]),
                     ),
                     const SizedBox(width: 5),
                     GestureDetector(
                       onTap: widget.onTap,
                       child: const Text(
-                        'LOGIN NOW',
+                        'REGISTER NOW',
                         style: TextStyle(
                           color: Colors.blue,
                           fontWeight: FontWeight.bold,

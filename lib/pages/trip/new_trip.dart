@@ -78,7 +78,6 @@ class _NewTripState extends State<NewTrip> {
     }
   }
 
-  // Error message function
   void errorMsg(String text) {
     showDialog(
       context: context,
@@ -96,6 +95,12 @@ class _NewTripState extends State<NewTrip> {
             style: const TextStyle(fontSize: 20, color: Colors.white),
             textAlign: TextAlign.center,
           ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+            ),
+          ],
         );
       },
     );

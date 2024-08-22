@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:fyp/pages/login.dart';
-import 'package:fyp/pages/register.dart';
+import 'package:fyp/pages/auth/login.dart';
+import 'package:fyp/pages/auth/register.dart';
 
 class RegisterOrLogin extends StatefulWidget {
   const RegisterOrLogin({super.key});
