@@ -12,31 +12,19 @@ class FirestoreService {
       'password': password,
     });
   }
-
-  /*Future<void> addUser(String email, String password) async {
-    String userId = email.replaceAll(RegExp(r'[^\w\s]'), '_');
-    await tripCollection.doc(userId).set({
-      'email': email,
-      'password': password,
-    });
-  }*/
-
-  //use add insted of set
-
+  
   //--------------------------------------------------------------------------------
 
   // Create trip
-  Future<DocumentReference<Map<String, dynamic>>> addNewTrip(String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, String budget) async {
-    String userId = userEmail.replaceAll(RegExp(r'[^\w\s]'), '_');
-
-    return tripCollection.doc(userId).collection('trips').add({
+  Future<void> addNewTrip(String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, String budget) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).set({
       'tripName': tripName,
       'destination': destination,
       'description': description,
       'startDate': startDate,
       'endDate': endDate,
       'currency': currency,
-      'budget': budget
+      'budget': budget,
     });
   }
 
@@ -50,14 +38,13 @@ class FirestoreService {
   Future<void> updateTrip(String userEmail, String tripName, Map<String, dynamic> updatedData) {
     String userId = userEmail.replaceAll(RegExp(r'[^\w\s]'), '_');
     return tripCollection.doc(userId).collection('trips').doc(tripName).update(updatedData);
-  }
+  }*/
 
   // Delete trip
   Future<void> deleteTrip(String userEmail, String tripName) {
     String userId = userEmail.replaceAll(RegExp(r'[^\w\s]'), '_');
     return tripCollection.doc(userId).collection('trips').doc(tripName).delete();
-  }*/
-
+  }
 //---------------------------------------------------------------------------
   // Create budget
 

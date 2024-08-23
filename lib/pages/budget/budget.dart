@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
-import 'package:fyp/pages/budget/new_budget.dart';
 import 'package:fyp/pages/checklist/checklist.dart';
 import 'package:fyp/pages/trip/new_trip.dart';
 import 'package:fyp/pages/trip/trip_detail.dart';
@@ -140,7 +139,7 @@ class _BudgetState extends State<Budget> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              widget.tripName,
+              '${widget.tripName},${widget.destination}',
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 24,
@@ -164,7 +163,7 @@ class _BudgetState extends State<Budget> {
                   ),
                 ),
                 Text(
-                  "${widget.currency} ${widget.budget}",
+                  "${widget.currency}${widget.budget}",
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
@@ -265,27 +264,6 @@ class _BudgetState extends State<Budget> {
               color: Colors.grey,
             ),
           ],
-        ),
-      ),
-      //add activity
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 30),
-        child: FloatingActionButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => NewBudget(
-                  tripName: widget.tripName,
-                ), //invalid constant value
-              ),
-            );
-          },
-          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
-          child: const Icon(
-            Icons.playlist_add,
-            size: 20,
-          ),
         ),
       ),
     );

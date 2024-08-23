@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fyp/pages/budget/budget.dart';
+import 'package:fyp/pages/checklist/new_checklist.dart';
 import 'package:fyp/pages/trip/new_trip.dart';
 import 'package:fyp/pages/trip/trip_detail.dart';
 import 'package:intl/intl.dart';
@@ -130,7 +131,6 @@ class _ChecklistState extends State<Checklist> {
               },
             ),
           ),
-          
         ),
       ),
       body: Padding(
@@ -139,7 +139,7 @@ class _ChecklistState extends State<Checklist> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              widget.tripName,
+              '${widget.tripName},${widget.destination}',
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 24,
@@ -163,7 +163,7 @@ class _ChecklistState extends State<Checklist> {
                   ),
                 ),
                 Text(
-                  "${widget.currency} ${widget.budget}",
+                  "${widget.currency}${widget.budget}",
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
@@ -274,7 +274,7 @@ class _ChecklistState extends State<Checklist> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const NewTrip(),
+                builder: (context) => const NewChecklist(),
               ),
             );
           },
