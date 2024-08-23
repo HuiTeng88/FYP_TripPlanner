@@ -1,7 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/component/textfield.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/home.dart';
+import 'package:currency_picker/currency_picker.dart';
 
 class NewTrip extends StatefulWidget {
   const NewTrip({super.key});
@@ -20,6 +22,8 @@ class _NewTripState extends State<NewTrip> {
   final descriptionController = TextEditingController();
   final startDateController = TextEditingController();
   final endDateController = TextEditingController();
+  final currencyController = TextEditingController();
+  final budgetController = TextEditingController();
 
   // Start date picker
   Future<void> _selectStartDate(BuildContext context) async {
@@ -52,19 +56,42 @@ class _NewTripState extends State<NewTrip> {
   }
 
   // Save button function
-  void _save() {
-    if (tripNameController.text.isEmpty || destinationController.text.isEmpty || startDateController.text.isEmpty || endDateController.text.isEmpty) {
+  // Save button function
+  void _save() async {
+    if (tripNameController.text.isEmpty || destinationController.text.isEmpty || startDateController.text.isEmpty || endDateController.text.isEmpty || budgetController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
     } else if (DateTime.parse(endDateController.text).isBefore(DateTime.parse(startDateController.text))) {
       errorMsg('End date cannot be earlier than start date');
     } else {
+      // Get the current user
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        errorMsg("User not authenticated.");
+        return;
+      }
+
+      double? budget;
+      try {
+        budget = double.parse(budgetController.text);
+        if (budget <= 0) {
+          errorMsg('Please enter a valid number for the budget.');
+          return;
+        }
+      } catch (e) {
+        errorMsg('Please enter a valid number for the budget.');
+        return;
+      }
+
       // Save trip details to Firestore
-      firestoreService.addNewTrip(
+      await firestoreService.addNewTrip(
+        user.uid, // Pass the user ID
         tripNameController.text,
         destinationController.text,
         descriptionController.text,
         startDateController.text,
         endDateController.text,
+        currencyController.text,
+        budgetController.text,
       );
 
       // Success message
@@ -170,7 +197,7 @@ class _NewTripState extends State<NewTrip> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 40),
+                const SizedBox(height: 20),
 
                 // Trip name
                 const Row(
@@ -193,8 +220,6 @@ class _NewTripState extends State<NewTrip> {
                     ),
                   ],
                 ),
-
-                const SizedBox(height: 10),
 
                 // Trip name input field
                 MyTextField(
@@ -227,8 +252,6 @@ class _NewTripState extends State<NewTrip> {
                   ],
                 ),
 
-                const SizedBox(height: 10),
-
                 // Destination input field
                 MyTextField(
                   controller: destinationController,
@@ -247,8 +270,6 @@ class _NewTripState extends State<NewTrip> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
-                const SizedBox(height: 10),
 
                 // Description input field
                 MyTextField(
@@ -280,8 +301,6 @@ class _NewTripState extends State<NewTrip> {
                     ),
                   ],
                 ),
-
-                const SizedBox(height: 10),
 
                 // Start date selection
                 GestureDetector(
@@ -321,9 +340,7 @@ class _NewTripState extends State<NewTrip> {
                   ],
                 ),
 
-                const SizedBox(height: 10),
-
-                // Start end selection
+                // end date selection
                 GestureDetector(
                   onTap: () {
                     _selectEndDate(context);
@@ -334,6 +351,95 @@ class _NewTripState extends State<NewTrip> {
                       hintText: 'Select end date',
                       obscureText: false,
                     ),
+                  ),
+                ),
+                const SizedBox(height: 40),
+
+                // Currency label
+                const Text(
+                  'Currency : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Currency picker
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 25.0),
+                  child: TextFormField(
+                    controller: currencyController,
+                    decoration: InputDecoration(
+                      enabledBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: Color.fromARGB(255, 155, 181, 206)),
+                      ),
+                      focusedBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: Color.fromARGB(255, 0, 55, 255)),
+                      ),
+                      fillColor: const Color.fromARGB(255, 220, 228, 255),
+                      filled: false,
+                      hintText: 'Select Currency',
+                      hintStyle: TextStyle(color: Colors.grey[500]),
+                    ),
+                    readOnly: true,
+                    onTap: () {
+                      showCurrencyPicker(
+                        context: context,
+                        onSelect: (Currency currency) {
+                          setState(() {
+                            currencyController.text = currency.symbol + " ";
+                          });
+                        },
+                      );
+                    },
+                  ),
+                ),
+
+                const SizedBox(height: 40),
+
+                // Total Budget label
+                const Row(
+                  children: [
+                    Text(
+                      'Total Budget : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 10),
+
+                // Budget input field
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 25.0),
+                  child: TextFormField(
+                    controller: budgetController,
+                    decoration: InputDecoration(
+                      enabledBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: Color.fromARGB(255, 155, 181, 206)),
+                      ),
+                      focusedBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: Color.fromARGB(255, 0, 55, 255)),
+                      ),
+                      fillColor: const Color.fromARGB(255, 220, 228, 255),
+                      filled: false,
+                      hintText: 'Enter Budget',
+                      hintStyle: TextStyle(color: Colors.grey[500]),
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   ),
                 ),
 

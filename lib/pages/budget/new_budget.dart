@@ -1,11 +1,12 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/component/textfield.dart';
 import 'package:currency_picker/currency_picker.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 
 class NewBudget extends StatefulWidget {
-  final String tripName; 
-  const NewBudget({super.key, required this.tripName}); 
+  final String tripName;
+  const NewBudget({super.key, required this.tripName});
 
   @override
   State<NewBudget> createState() => _NewBudgetState();
@@ -17,7 +18,7 @@ class _NewBudgetState extends State<NewBudget> {
   final TextEditingController currencyController = TextEditingController();
   final TextEditingController budgetController = TextEditingController();
 
-  void _save() {
+  void _save() async {
     if (budgetController.text.isEmpty) {
       errorMsg("Please enter your budget.");
       return;
@@ -35,8 +36,27 @@ class _NewBudgetState extends State<NewBudget> {
       return;
     }
 
+    // Get the current user
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      errorMsg("User not authenticated.");
+      return;
+    }
+
+    final tripName = widget.tripName;
+
+    if (tripName == null || tripName.isEmpty) {
+      errorMsg("Invalid trip ID.");
+      return;
+    }
+
     // Save budget details to Firestore
-    firestoreService.addBudget(widget.tripName, currencyController.text, budget); 
+    await firestoreService.addBudget(
+      user.uid,
+      tripName,
+      currencyController.text,
+      budget,
+    );
 
     // Show success message
     ScaffoldMessenger.of(context).showSnackBar(

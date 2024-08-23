@@ -175,7 +175,7 @@ class _TripDetailState extends State<TripDetail> {
 
             //display used budget
             const Text(
-              'Used :',
+              'Spent :',
               style: TextStyle(
                 color: Color.fromARGB(255, 243, 40, 40),
                 fontSize: 18,
@@ -210,7 +210,7 @@ class _TripDetailState extends State<TripDetail> {
                 ),
                 GestureDetector(
                   onTap: () {
-                    Navigator.push(
+                    Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
                         builder: (context) => Budget(
@@ -222,7 +222,7 @@ class _TripDetailState extends State<TripDetail> {
                           currency: widget.currency,
                           budget: widget.budget,
                         ),
-                      ),
+                      ), // This will remove all previous routes
                     );
                   },
                   child: Icon(
@@ -233,7 +233,7 @@ class _TripDetailState extends State<TripDetail> {
                 ),
                 GestureDetector(
                   onTap: () {
-                    Navigator.push(
+                    Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
                         builder: (context) => Checklist(

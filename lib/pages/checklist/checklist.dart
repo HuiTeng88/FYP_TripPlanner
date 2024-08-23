@@ -130,6 +130,7 @@ class _ChecklistState extends State<Checklist> {
               },
             ),
           ),
+          
         ),
       ),
       body: Padding(
@@ -174,7 +175,7 @@ class _ChecklistState extends State<Checklist> {
 
             //display used budget
             const Text(
-              'Used :',
+              'Spent :',
               style: TextStyle(
                 color: Color.fromARGB(255, 243, 40, 40),
                 fontSize: 18,
@@ -202,7 +203,7 @@ class _ChecklistState extends State<Checklist> {
                 // naviagae to budget
                 GestureDetector(
                   onTap: () {
-                    Navigator.push(
+                    Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
                         builder: (context) => TripDetail(
@@ -227,7 +228,7 @@ class _ChecklistState extends State<Checklist> {
                 // naviagae to budget
                 GestureDetector(
                   onTap: () {
-                    Navigator.push(
+                    Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
                         builder: (context) => Budget(

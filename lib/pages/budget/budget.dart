@@ -110,7 +110,7 @@ class _BudgetState extends State<Budget> {
                   size: 40,
                 ),
                 Text(
-                  "Budget",
+                  "Expenses",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 25,
@@ -176,7 +176,7 @@ class _BudgetState extends State<Budget> {
 
             //display used budget
             const Text(
-              'Used :',
+              'Spent :',
               style: TextStyle(
                 color: Color.fromARGB(255, 243, 40, 40),
                 fontSize: 18,
@@ -204,7 +204,7 @@ class _BudgetState extends State<Budget> {
                 // naviagae to budget
                 GestureDetector(
                   onTap: () {
-                    Navigator.push(
+                    Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
                         builder: (context) => TripDetail(
@@ -237,7 +237,7 @@ class _BudgetState extends State<Budget> {
                 // Navigate to Checklist page with parameters
                 GestureDetector(
                   onTap: () {
-                    Navigator.push(
+                    Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
                         builder: (context) => Checklist(

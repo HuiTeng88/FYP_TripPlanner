@@ -12,20 +12,20 @@ class Home extends StatelessWidget {
   Home({super.key});
 
   final FirestoreService firestoreService = FirestoreService();
-  final user = FirebaseAuth.instance.currentUser!;
+  final User user = FirebaseAuth.instance.currentUser!;
 
   // Sign out method
   void signUserOut() {
     FirebaseAuth.instance.signOut();
   }
 
-  //format date
+  // Format date
   String formatDate(String date) {
     DateTime parsedDate = DateTime.parse(date);
     return DateFormat('dd MMM yyyy').format(parsedDate);
   }
 
-  //calculate num of days
+  // Calculate number of days
   int calculateTripDays(String startDate, String endDate) {
     DateTime start = DateTime.parse(startDate);
     DateTime end = DateTime.parse(endDate);
@@ -87,7 +87,7 @@ class Home extends StatelessWidget {
       body: Stack(
         children: [
           StreamBuilder<QuerySnapshot>(
-            stream: firestoreService.getTripStream(),
+            stream: firestoreService.getTripsStream(user.uid), // Pass user.uid here
             builder: (context, snapshot) {
               // Check if there is data
               if (snapshot.hasData) {
@@ -110,11 +110,11 @@ class Home extends StatelessWidget {
                     String currency = data['currency'] ?? ' ';
                     String budget = data['budget'] ?? 'No Budget';
 
-                    //formate date
+                    // Format date
                     String formattedStartDate = formatDate(startDate);
                     String formattedEndDate = formatDate(endDate);
 
-                    //calculate num of days
+                    // Calculate number of days
                     int tripDays = calculateTripDays(startDate, endDate);
 
                     return ListTile(
