@@ -4,7 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 class FirestoreService {
   final CollectionReference tripCollection = FirebaseFirestore.instance.collection('users');
 
-//add user to collection
+  //add user to collection
   Future<void> addUser(String userEmail, String password) {
     return tripCollection.doc(userEmail).set({
       'email': userEmail,
@@ -12,6 +12,8 @@ class FirestoreService {
     });
   }
 
+
+//-----------------------TRIP-----------------------------------------------------
   //add new trip
   Future<void> addNewTrip(String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, String budget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).set({
@@ -30,23 +32,30 @@ class FirestoreService {
     return tripCollection.doc(userEmail).collection('trips').orderBy('startDate', descending: true).snapshots();
   }
 
-   // Delete trip
-  Future<void> deleteTrip() async {
-    String sanitizedEmail = 'qwe_gmail_com'; // Hardcoded sanitized email
-    String tripName = '123'; // Hardcoded trip name
+// update trip
+  Future<void> updateTrip (String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, String budget) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).update({
+      'tripName': tripName,
+      'destination': destination,
+      'description': description,
+      'startDate': startDate,
+      'endDate': endDate,
+      'currency': currency,
+      'budget': budget,
+    });
+  }
 
-    DocumentReference tripDocRef = tripCollection.doc(sanitizedEmail).collection('trips').doc(tripName);
-    print('Attempting to delete trip at path: ${tripDocRef.path}');
+  // Delete trip
+  Future<void> deleteTrip(String userEmail, tripName) async {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).delete();
 
-    DocumentSnapshot docSnapshot = await tripDocRef.get();
-    print('Document snapshot details: ${docSnapshot.data()}');
+  }
 
-    if (!docSnapshot.exists) {
-      print('Document does not exist.');
-      throw Exception('Trip does not exist.');
+  //-----------------------CHECKLIST-----------------------------------------------------
+  //add new trip
+  Future<void> newChecklist(String userEmail, String tripName, String checklistItem) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Clothing').doc(checklistItem){
+
     }
-
-    await tripDocRef.delete();
-    print('Trip deleted successfully.');
   }
 }

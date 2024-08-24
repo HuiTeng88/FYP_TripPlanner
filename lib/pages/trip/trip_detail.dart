@@ -5,6 +5,7 @@ import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/budget/budget.dart';
 import 'package:fyp/pages/checklist/checklist.dart';
 import 'package:fyp/pages/trip/new_trip.dart';
+import 'package:fyp/pages/trip/update_trip.dart';
 import 'package:intl/intl.dart';
 
 class TripDetail extends StatefulWidget {
@@ -36,35 +37,32 @@ class _TripDetailState extends State<TripDetail> {
 
   Future<void> deleteTrip() async {
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
+    if (user != null) {
+      firestoreService.tripCollection.doc(user.email!).collection('trips').doc(widget.tripName).delete();
+      Navigator.pop(context);
+    } else {
       errorMsg("User not authenticated.");
       return;
     }
+  }
 
-    try {
-      // Get the document reference
-      final docRef = firestoreService.tripCollection.doc(user.email!).collection('trips').doc(widget.tripName);
-
-      // Check if the document exists
-      DocumentSnapshot docSnapshot = await docRef.get();
-      if (!docSnapshot.exists) {
-        errorMsg('Trip does not exist.');
-        return;
-      }
-
-      // Delete the document
-      await docRef.delete();
-      if (mounted) {
-        Navigator.pop(context); // Go back to the previous screen
-      }
-
-      // Optionally, show a success message or update the UI
-    } catch (e) {
-      if (mounted) {
-        Navigator.pop(context);
-        errorMsg("Failed to delete trip: ${e.toString()}");
-      }
-    }
+  // Edit trip function
+  Future<void> editTrip() async {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => UpdateTrip(
+          tripName: widget.tripName,
+          destination: widget.destination,
+          startDate: widget.startDate,
+          endDate: widget.endDate,
+          description: widget.description,
+          currency: widget.currency,
+          budget: widget.budget,
+        ),
+      ),
+    );
+    //Navigator.pop(context);
   }
 
   void errorMsg(String text) {
@@ -93,11 +91,6 @@ class _TripDetailState extends State<TripDetail> {
         );
       },
     );
-  }
-
-  // Edit trip function
-  void editTrip() {
-    // Navigate to edit trip screen (you can implement your edit logic here)
   }
 
   // Format date function
@@ -196,7 +189,8 @@ class _TripDetailState extends State<TripDetail> {
           children: [
             //display name
             Text(
-              widget.tripName,
+              "${widget.currency} ${widget.budget}"
+              '${widget.tripName},${widget.destination}',
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 24,

@@ -100,7 +100,7 @@ class _NewTripState extends State<NewTrip> {
 
         Navigator.pop(context);
       } catch (e) {
-        errorMsg('Failed to save trip: $e');
+        errorMsg('Failed to save trip');
       }
     }
   }
@@ -405,14 +405,6 @@ class _NewTripState extends State<NewTrip> {
                       'Total Budget : ',
                       style: TextStyle(
                         color: Color.fromARGB(255, 87, 87, 87),
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      '*',
-                      style: TextStyle(
-                        color: Color.fromARGB(255, 255, 79, 79),
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),

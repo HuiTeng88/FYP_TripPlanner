@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:fyp/component/textfield.dart';
+import 'package:fyp/component/to_check.dart';
+import 'package:fyp/firebase/trip_firebase.dart';
 
 class AddCloth extends StatefulWidget {
   const AddCloth({super.key});
@@ -8,8 +11,52 @@ class AddCloth extends StatefulWidget {
 }
 
 class _AddClothState extends State<AddCloth> {
+  // Firestore service
+  final FirestoreService firestoreService = FirestoreService();
+
+  // Text editing controllers
+  final newItemController = TextEditingController();
+
+  // Check list item
+  List checklistItem = [
+    [
+      'Underwear',
+      false
+    ],
+    [
+      'Socks',
+      false
+    ],
+    [
+      'T-Shirts',
+      false
+    ],
+  ];
+
+  // Checkbox tap
+  void checkboxChanged(bool? value, int index) {
+    setState(() {
+      checklistItem[index][1] = !checklistItem[index][1];
+    });
+  }
+
+  void addNewItem() {
+    if (newItemController.text.isNotEmpty) {
+      setState(() {
+        checklistItem.add([
+          newItemController.text,
+          false
+        ]);
+        newItemController.clear();
+      });
+    }
+
+    //Navigator.pop(context);
+  }
+
+  // Save checklist
   void _save() {
-    //save checklist
+    // Implement save functionality here
   }
 
   @override
@@ -26,12 +73,13 @@ class _AddClothState extends State<AddCloth> {
             Padding(
               padding: const EdgeInsets.only(top: 10.0, right: 20.0),
               child: IconButton(
-                  icon: const Icon(
-                    Icons.save,
-                    size: 35,
-                    color: Colors.black,
-                  ),
-                  onPressed: _save),
+                icon: const Icon(
+                  Icons.save,
+                  size: 35,
+                  color: Colors.black,
+                ),
+                onPressed: _save,
+              ),
             ),
           ],
 
@@ -55,19 +103,73 @@ class _AddClothState extends State<AddCloth> {
             padding: EdgeInsets.only(top: 30.0, left: 20.0),
             child: Row(
               children: [
-                // Title text
                 Text(
                   "Add Clothing",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 25,
                   ),
-
-                  
                 ),
               ],
             ),
           ),
+        ),
+      ),
+
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            // Trip name input field
+            MyTextField(
+              controller: newItemController,
+              hintText: 'Enter new item',
+              obscureText: false,
+            ),
+            const SizedBox(height: 10),
+            GestureDetector(
+              onTap: () {
+                addNewItem();
+              },
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 70,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.rectangle,
+                      borderRadius: BorderRadius.circular(5),
+                      color: const Color.fromARGB(255, 150, 172, 252),
+                    ),
+                  ),
+                  const Text(
+                    'Add',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            // Checklist items
+            Expanded(
+              child: ListView.builder(
+                itemCount: checklistItem.length,
+                itemBuilder: (context, index) {
+                  return ToCheck(
+                    itemList: checklistItem[index][0],
+                    checkItem: checklistItem[index][1],
+                    onChanged: (value) => checkboxChanged(value, index),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
