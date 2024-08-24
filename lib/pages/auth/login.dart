@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fyp/component/button.dart';
 import 'package:fyp/component/square_tile.dart';
 import 'package:fyp/component/textfield.dart';
+import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/auth/auth_google.dart';
 import 'package:fyp/pages/auth/forgot_pw.dart';
 
@@ -16,12 +17,13 @@ class Login extends StatefulWidget {
 }
 
 class _LoginState extends State<Login> {
+  final FirestoreService firestoreService = FirestoreService();
   // Text editing controllers
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
   // Sign in method
-  void signUserIn() async {
+  Future<void> signUserIn() async {
     // Show loading dialog
     showDialog(
       context: context,
@@ -61,6 +63,21 @@ class _LoginState extends State<Login> {
           errorMsg('Incorrect Password');
         }
       }
+    }
+
+    try {
+      await firestoreService.addUser(
+        emailController.text,
+        passwordController.text,
+      );
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Trip saved successfully!')),
+      );
+
+      Navigator.pop(context);
+    } catch (e) {
+      errorMsg('Failed to save trip: $e');
     }
   }
 

@@ -88,7 +88,7 @@ class Home extends StatelessWidget {
         children: [
           StreamBuilder<QuerySnapshot>(
             stream: firestoreService.getTripsStream(
-              user.email!.replaceAll('@', '_').replaceAll('.', '_'),
+              user.email!,
             ), // Pass user.uid here
             builder: (context, snapshot) {
               // Check if there is data

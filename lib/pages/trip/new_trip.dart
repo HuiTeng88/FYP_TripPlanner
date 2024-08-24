@@ -84,7 +84,7 @@ class _NewTripState extends State<NewTrip> {
 
       try {
         await firestoreService.addNewTrip(
-          user.email!.replaceAll('@', '_').replaceAll('.', '_'),
+          user.email!,
           tripNameController.text,
           destinationController.text,
           descriptionController.text,
