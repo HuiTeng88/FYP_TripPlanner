@@ -33,33 +33,33 @@ class _LoginState extends State<Login> {
       },
     );
 
-    // try sign in
     try {
+      // try sign in
       await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: emailController.text,
         password: passwordController.text,
       );
-      // pop the loading circle
-      Navigator.pop(context);
+
+      if (mounted) {
+        // pop the loading circle
+        Navigator.pop(context);
+      }
+
+      // Navigate or handle successful sign in here
+      // For example, Navigator.pushReplacement(context, ...) if successful
     } on FirebaseAuthException catch (e) {
-      // pop the loading circle
-      Navigator.pop(context);
+      if (mounted) {
+        // pop the loading circle
+        Navigator.pop(context);
 
-      //empty email and empty password
-      if (emailController.text.isEmpty || passwordController.text.isEmpty) {
-        errorMsg('Please fill in all fields');
-      }
-
-      // WRONG EMAIL
-      else if (e.code == 'user-not-found') {
-        // show error to user
-        errorMsg('Incorrect Email');
-      }
-
-      // WRONG PASSWORD
-      else if (e.code == 'wrong-password') {
-        // show error to user
-        errorMsg('Incorrect Password');
+        // Handle errors based on FirebaseAuthException
+        if (emailController.text.isEmpty || passwordController.text.isEmpty) {
+          errorMsg('Please fill in all fields');
+        } else if (e.code == 'user-not-found') {
+          errorMsg('Incorrect Email');
+        } else if (e.code == 'wrong-password') {
+          errorMsg('Incorrect Password');
+        }
       }
     }
   }

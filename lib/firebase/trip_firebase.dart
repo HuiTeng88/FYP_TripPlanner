@@ -4,20 +4,27 @@ import 'package:firebase_auth/firebase_auth.dart';
 class FirestoreService {
   final CollectionReference tripCollection = FirebaseFirestore.instance.collection('users');
 
+  // Helper function to sanitize email
+  String _cleanEmail(String email) {
+    return email.replaceAll('@', '_').replaceAll('.', '_');
+  }
+
   // Create user
-  Future<void> addUser(String email, password) {
-    //String userId = userEmail.replaceAll(RegExp(r'[^\w\s]'), '_');
-    return tripCollection.add({
-      'email': email,
+  Future<void> addUser(String userEmail, String password) {
+    // Sanitize the email address
+    String sanitizedEmail = _cleanEmail(userEmail);
+
+    // Use the sanitized email as the document ID
+    return tripCollection.doc(userEmail).set({
+      'email': userEmail,
       'password': password,
     });
   }
-  
-  //--------------------------------------------------------------------------------
 
   // Create trip
   Future<void> addNewTrip(String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, String budget) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).set({
+    String sanitizedEmail = _cleanEmail(userEmail);
+    return tripCollection.doc(sanitizedEmail).collection('trips').doc(tripName).set({
       'tripName': tripName,
       'destination': destination,
       'description': description,
@@ -30,51 +37,38 @@ class FirestoreService {
 
   // Read trips
   Stream<QuerySnapshot> getTripsStream(String userEmail) {
-    String userId = userEmail.replaceAll(RegExp(r'[^\w\s]'), '_');
-    return tripCollection.doc(userId).collection('trips').orderBy('startDate', descending: true).snapshots();
+    String sanitizedEmail = _cleanEmail(userEmail);
+    return tripCollection.doc(sanitizedEmail).collection('trips').orderBy('startDate', descending: true).snapshots();
   }
 
-  /*// Update trip
-  Future<void> updateTrip(String userEmail, String tripName, Map<String, dynamic> updatedData) {
-    String userId = userEmail.replaceAll(RegExp(r'[^\w\s]'), '_');
-    return tripCollection.doc(userId).collection('trips').doc(tripName).update(updatedData);
-  }*/
+  // List trips (for debugging)
+  Future<void> listTrips(String userEmail) async {
+    String sanitizedEmail = _cleanEmail(userEmail);
+    CollectionReference tripsRef = tripCollection.doc(sanitizedEmail).collection('trips');
+
+    QuerySnapshot snapshot = await tripsRef.get();
+    for (var doc in snapshot.docs) {
+      print('Document ID: ${doc.id}');
+    }
+  }
 
   // Delete trip
-  Future<void> deleteTrip(String userEmail, String tripName) {
-    String userId = userEmail.replaceAll(RegExp(r'[^\w\s]'), '_');
-    return tripCollection.doc(userId).collection('trips').doc(tripName).delete();
+  Future<void> deleteTrip() async {
+    String sanitizedEmail = 'qwe_gmail_com'; // Hardcoded sanitized email
+    String tripName = '123'; // Hardcoded trip name
+
+    DocumentReference tripDocRef = tripCollection.doc(sanitizedEmail).collection('trips').doc(tripName);
+    print('Attempting to delete trip at path: ${tripDocRef.path}');
+
+    DocumentSnapshot docSnapshot = await tripDocRef.get();
+    print('Document snapshot details: ${docSnapshot.data()}');
+
+    if (!docSnapshot.exists) {
+      print('Document does not exist.');
+      throw Exception('Trip does not exist.');
+    }
+
+    await tripDocRef.delete();
+    print('Trip deleted successfully.');
   }
-//---------------------------------------------------------------------------
-  // Create budget
-
-  /* Future<void> addBudget(String userEmail, String tripName, String currency, double budget) {
-    String userId = userEmail.replaceAll(RegExp(r'[^\w\s]'), '_');
-    return tripCollection.doc(userId).collection('trips').doc(tripName).collection('budget').add({
-      'currency': currency,
-      'budget': budget,
-    });
-  }*/
-
-  // Read budgets
-  /*Future<QuerySnapshot> getBudgets(String userEmail, String tripName) {
-    String userId = userEmail.replaceAll(RegExp(r'[^\w\s]'), '_');
-    return tripCollection.doc(userId).collection('trips').doc(tripName).collection('budget').get();
-  }*/
-
-/*
-  // Update budget
-  Future<void> updateBudget(String userEmail, String tripName, String budgetId, String currency, double budget) {
-    String userId = userEmail.replaceAll(RegExp(r'[^\w\s]'), '_');
-    return tripCollection.doc(userId).collection('trips').doc(tripName).collection('budget').doc(budgetId).update({
-      'currency': currency,
-      'budget': budget,
-    });
-  }
-
-  // Delete budget
-  Future<void> deleteBudget(String userEmail, String tripName, String budgetId) {
-    String userId = userEmail.replaceAll(RegExp(r'[^\w\s]'), '_');
-    return tripCollection.doc(userId).collection('trips').doc(tripName).collection('budget').doc(budgetId).delete();
-  }*/
 }

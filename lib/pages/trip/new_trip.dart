@@ -56,52 +56,52 @@ class _NewTripState extends State<NewTrip> {
   }
 
   // Save button function
-  // Save button function
-  void _save() async {
-    if (tripNameController.text.isEmpty || destinationController.text.isEmpty || startDateController.text.isEmpty || endDateController.text.isEmpty || budgetController.text.isEmpty) {
+  Future<void> _save() async {
+    if (tripNameController.text.isEmpty || destinationController.text.isEmpty || startDateController.text.isEmpty || endDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
     } else if (DateTime.parse(endDateController.text).isBefore(DateTime.parse(startDateController.text))) {
       errorMsg('End date cannot be earlier than start date');
     } else {
-      // Get the current user
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
         errorMsg("User not authenticated.");
         return;
       }
 
-      double? budget;
-      try {
-        budget = double.parse(budgetController.text);
-        if (budget <= 0) {
+      if (budgetController.text.isNotEmpty) {
+        double? budget;
+        try {
+          budget = double.parse(budgetController.text);
+          if (budget <= 0) {
+            errorMsg('Please enter a valid number for the budget.');
+            return;
+          }
+        } catch (e) {
           errorMsg('Please enter a valid number for the budget.');
           return;
         }
-      } catch (e) {
-        errorMsg('Please enter a valid number for the budget.');
-        return;
       }
 
-      // Save trip details to Firestore
-      await firestoreService.addNewTrip(
-        user.uid, // Pass the user ID
-        tripNameController.text,
-        destinationController.text,
-        descriptionController.text,
-        startDateController.text,
-        endDateController.text,
-        currencyController.text,
-        budgetController.text,
-      );
+      try {
+        await firestoreService.addNewTrip(
+          user.email!.replaceAll('@', '_').replaceAll('.', '_'),
+          tripNameController.text,
+          destinationController.text,
+          descriptionController.text,
+          startDateController.text,
+          endDateController.text,
+          currencyController.text,
+          budgetController.text,
+        );
 
-      // Success message
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Trip saved successfully!')),
-      );
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Trip saved successfully!')),
+        );
 
-      Navigator.pop(context);
-
-      // Navigate to home
+        Navigator.pop(context);
+      } catch (e) {
+        errorMsg('Failed to save trip: $e');
+      }
     }
   }
 

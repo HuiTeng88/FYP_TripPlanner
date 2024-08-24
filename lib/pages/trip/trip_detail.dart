@@ -1,4 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/budget/budget.dart';
 import 'package:fyp/pages/checklist/checklist.dart';
 import 'package:fyp/pages/trip/new_trip.dart';
@@ -29,10 +32,67 @@ class TripDetail extends StatefulWidget {
 }
 
 class _TripDetailState extends State<TripDetail> {
-  // Delete trip function
-  void deleteTrip() {
-    // Perform trip deletion logic here
-    Navigator.pop(context); // Close the TripDetail screen after deletion
+  final FirestoreService firestoreService = FirestoreService();
+
+  Future<void> deleteTrip() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      errorMsg("User not authenticated.");
+      return;
+    }
+
+    try {
+      // Get the document reference
+      final docRef = firestoreService.tripCollection.doc(user.email!).collection('trips').doc(widget.tripName);
+
+      // Check if the document exists
+      DocumentSnapshot docSnapshot = await docRef.get();
+      if (!docSnapshot.exists) {
+        errorMsg('Trip does not exist.');
+        return;
+      }
+
+      // Delete the document
+      await docRef.delete();
+      if (mounted) {
+        Navigator.pop(context); // Go back to the previous screen
+      }
+
+      // Optionally, show a success message or update the UI
+    } catch (e) {
+      if (mounted) {
+        Navigator.pop(context);
+        errorMsg("Failed to delete trip: ${e.toString()}");
+      }
+    }
+  }
+
+  void errorMsg(String text) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          title: const Center(
+            child: Text(
+              'Error',
+              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+            ),
+          ),
+          content: Text(
+            text,
+            style: const TextStyle(fontSize: 20, color: Colors.white),
+            textAlign: TextAlign.center,
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   // Edit trip function
