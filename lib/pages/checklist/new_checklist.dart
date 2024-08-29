@@ -2,6 +2,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/checklist/add_cloth.dart';
+import 'package:fyp/pages/checklist/add_doc.dart';
+import 'package:fyp/pages/checklist/add_electro.dart';
+import 'package:fyp/pages/checklist/add_health.dart';
+import 'package:fyp/pages/checklist/add_miscel.dart';
+import 'package:fyp/pages/checklist/add_other.dart';
+import 'package:fyp/pages/checklist/add_toiletries.dart';
 
 class NewChecklist extends StatefulWidget {
   final String userEmail;
@@ -16,14 +22,6 @@ class NewChecklist extends StatefulWidget {
 class _NewChecklistState extends State<NewChecklist> {
   final FirestoreService firestoreService = FirestoreService();
   final User? user = FirebaseAuth.instance.currentUser;
-
-  void editChecklist() {
-    // TODO: Implement edit checklist functionality
-  }
-
-  void deleteChecklist() {
-    // TODO: Implement delete checklist functionality
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -133,7 +131,7 @@ class _NewChecklistState extends State<NewChecklist> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
+                          builder: (context) => AddDoc(userEmail: user!.email!, tripName: widget.tripName),
                         ),
                       );
                     } else {
@@ -185,7 +183,7 @@ class _NewChecklistState extends State<NewChecklist> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
+                          builder: (context) => AddElectro(userEmail: user!.email!, tripName: widget.tripName),
                         ),
                       );
                     } else {
@@ -237,7 +235,7 @@ class _NewChecklistState extends State<NewChecklist> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
+                          builder: (context) => AddToiletries(userEmail: user!.email!, tripName: widget.tripName),
                         ),
                       );
                     } else {
@@ -289,7 +287,7 @@ class _NewChecklistState extends State<NewChecklist> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
+                          builder: (context) => AddHealth(userEmail: user!.email!, tripName: widget.tripName),
                         ),
                       );
                     } else {
@@ -334,58 +332,6 @@ class _NewChecklistState extends State<NewChecklist> {
 
                 const SizedBox(height: 30),
 
-                //travel comfort
-                GestureDetector(
-                  onTap: () {
-                    if (user != null && user!.email != null) {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
-                        ),
-                      );
-                    } else {
-                      // Handle the case where user is null or email is null
-                    }
-                  },
-                  child: Row(
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Container(
-                            width: 60,
-                            height: 60,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color.fromARGB(255, 150, 172, 252),
-                            ),
-                          ),
-                          // Hanger icon
-                          const Icon(
-                            Icons.airline_seat_recline_extra,
-                            size: 40,
-                            color: Colors.black,
-                          ),
-                        ],
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Text(
-                          'Travel Comfort',
-                          style: TextStyle(
-                            color: Color.fromARGB(255, 87, 87, 87),
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 30),
-
                 //Miscellaneous
                 GestureDetector(
                   onTap: () {
@@ -393,7 +339,7 @@ class _NewChecklistState extends State<NewChecklist> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
+                          builder: (context) => AddMiscel(userEmail: user!.email!, tripName: widget.tripName),
                         ),
                       );
                     } else {
@@ -444,7 +390,7 @@ class _NewChecklistState extends State<NewChecklist> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
+                          builder: (context) => AddOther(userEmail: user!.email!, tripName: widget.tripName),
                         ),
                       );
                     } else {

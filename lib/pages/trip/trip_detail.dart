@@ -6,6 +6,7 @@ import 'package:fyp/pages/budget/budget.dart';
 import 'package:fyp/pages/checklist/checklist.dart';
 import 'package:fyp/pages/trip/new_trip.dart';
 import 'package:fyp/pages/trip/update_trip.dart';
+import 'package:fyp/pages/trip_activities/new_plan.dart';
 import 'package:intl/intl.dart';
 
 class TripDetail extends StatefulWidget {
@@ -34,6 +35,7 @@ class TripDetail extends StatefulWidget {
 
 class _TripDetailState extends State<TripDetail> {
   final FirestoreService firestoreService = FirestoreService();
+  final User? user = FirebaseAuth.instance.currentUser;
 
   Future<void> deleteTrip() async {
     final user = FirebaseAuth.instance.currentUser;
@@ -326,7 +328,7 @@ class _TripDetailState extends State<TripDetail> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const NewTrip(),
+                builder: (context) => NewPlan(userEmail: user!.email!, tripName: widget.tripName),
               ),
             );
           },

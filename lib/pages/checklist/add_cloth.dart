@@ -36,6 +36,64 @@ class _AddClothState extends State<AddCloth> {
       'T-Shirts',
       false
     ],
+    [
+      'Long Pants',
+      false
+    ],
+    [
+      'Shorts',
+      false
+    ],
+    [
+      'Dress',
+      false
+    ]
+    ,
+    [
+      'Skirts',
+      false
+    ]
+    ,
+    [
+      'Jackets',
+      false
+    ],
+    [
+      'Cardigans',
+      false
+    ],
+    [
+      'Slippers',
+      false
+    ],
+    [
+      'Dress shoes',
+      false
+    ],
+    [
+      'Sport shoes',
+      false
+    ]
+    ,
+    [
+      'Scarf',
+      false
+    ]
+    ,
+    [
+      'Gloves',
+      false
+    ]
+    ,
+    [
+      'Sleepwear',
+      false
+    ]
+    ,
+    [
+      'Belt',
+      false
+    ]
   ];
 
   // Handle checkbox state change
@@ -49,7 +107,6 @@ class _AddClothState extends State<AddCloth> {
   void addNewItem() {
     if (newItemController.text.isNotEmpty) {
       setState(() {
-        // Insert the new item at the beginning of the list
         checklistItem.insert(0, [
           newItemController.text,
           false
@@ -68,10 +125,9 @@ class _AddClothState extends State<AddCloth> {
       if (isChecked) {
         try {
           await firestoreService.newChecklist(user!.email!, widget.tripName, checklistItemName);
-
         } catch (e) {
           errorMsg('Failed to save checklist');
-          return; // Exit if any item fails to save
+          return;
         }
       }
     }

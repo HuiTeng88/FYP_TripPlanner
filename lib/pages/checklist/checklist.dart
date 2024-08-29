@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:fyp/component/to_check.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/budget/budget.dart';
@@ -51,7 +52,7 @@ class _ChecklistState extends State<Checklist> {
   }
 
   Future<void> _loadChecklistItems() async {
-    final snapshot = await firestoreService.getClothStream(user!.email!, widget.tripName).first;
+    final snapshot = await firestoreService.getChecklistStream(user!.email!, widget.tripName).first;
     final items = snapshot.docs;
 
     setState(() {
@@ -249,40 +250,40 @@ class _ChecklistState extends State<Checklist> {
             const SizedBox(height: 10),
             
             Expanded(
-              child: StreamBuilder<QuerySnapshot>(
-                stream: firestoreService.getClothStream(user!.email!, widget.tripName),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
+  child: StreamBuilder<QuerySnapshot>(
+    stream: firestoreService.getChecklistStream(user!.email!, widget.tripName),
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Center(child: CircularProgressIndicator());
+      }
 
-                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                    return const Center(child: Text('No items found.'));
-                  }
+      if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+        return const Center(child: Text('No items found.'));
+      }
 
-                  final items = snapshot.data!.docs;
-                  return ListView.builder(
-                    itemCount: items.length,
-                    itemBuilder: (context, index) {
-                      final item = items[index];
-                      final itemName = item['item'] as String;
-                      final isChecked = _checklistItems[itemName] ?? false;
+      final items = snapshot.data!.docs;
+      return ListView.builder(
+        itemCount: items.length,
+        itemBuilder: (context, index) {
+          final item = items[index];
+          final itemName = item['item'] as String;
+          final isChecked = _checklistItems[itemName] ?? false;
 
-                      return ListTile(
-                        leading: Checkbox(
-                          value: isChecked,
-                          onChanged: (bool? newValue) {
-                            if (newValue == null) return;
-                            _toggleItem(itemName, newValue);
-                          },
-                        ),
-                        title: Text(itemName),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
+          return ToCheck(
+            itemList: itemName,
+            checkItem: isChecked,
+            onChanged: (bool? newValue) {
+              if (newValue != null) {
+                _toggleItem(itemName, newValue);
+              }
+            },
+          );
+        },
+      );
+    },
+  ),
+),
+
           ],
         ),
       ),

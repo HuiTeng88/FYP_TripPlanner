@@ -1,0 +1,464 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:fyp/component/shorttextfield.dart';
+import 'package:fyp/component/textfield.dart';
+import 'package:fyp/firebase/trip_firebase.dart';
+import 'package:fyp/pages/home.dart';
+import 'package:currency_picker/currency_picker.dart';
+
+class AddFlight extends StatefulWidget {
+  const AddFlight({super.key});
+
+  @override
+  State<AddFlight> createState() => _AddFlightState();
+}
+
+class _AddFlightState extends State<AddFlight> {
+  // Firestore service
+  final FirestoreService firestoreService = FirestoreService();
+
+  // Text editing controllers
+  final tripNameController = TextEditingController();
+  final destinationController = TextEditingController();
+  final descriptionController = TextEditingController();
+  final startDateController = TextEditingController();
+  final endDateController = TextEditingController();
+  final currencyController = TextEditingController();
+  final budgetController = TextEditingController();
+
+  // Start date picker
+  Future<void> _selectStartDate(BuildContext context) async {
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(3000),
+    );
+    if (pickedDate != null) {
+      setState(() {
+        startDateController.text = pickedDate.toString().split(" ")[0];
+      });
+    }
+  }
+
+  // End date picker
+  Future<void> _selectEndDate(BuildContext context) async {
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(3000),
+    );
+    if (pickedDate != null) {
+      setState(() {
+        endDateController.text = pickedDate.toString().split(" ")[0];
+      });
+    }
+  }
+
+  // Save button function
+  Future<void> _save() async {
+    if (tripNameController.text.isEmpty || destinationController.text.isEmpty || startDateController.text.isEmpty || endDateController.text.isEmpty) {
+      errorMsg("Please enter all required fields.");
+    } else if (DateTime.parse(endDateController.text).isBefore(DateTime.parse(startDateController.text))) {
+      errorMsg('End date cannot be earlier than start date');
+    } else {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        errorMsg("User not authenticated.");
+        return;
+      }
+
+      if (budgetController.text.isNotEmpty) {
+        double? budget;
+        try {
+          budget = double.parse(budgetController.text);
+          if (budget <= 0) {
+            errorMsg('Please enter a valid number for the budget.');
+            return;
+          }
+        } catch (e) {
+          errorMsg('Please enter a valid number for the budget.');
+          return;
+        }
+      }
+
+      try {
+        await firestoreService.addNewTrip(
+          user.email!,
+          tripNameController.text,
+          destinationController.text,
+          descriptionController.text,
+          startDateController.text,
+          endDateController.text,
+          currencyController.text,
+          budgetController.text,
+        );
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Trip saved successfully!')),
+        );
+
+        Navigator.pop(context);
+      } catch (e) {
+        errorMsg('Failed to save trip');
+      }
+    }
+  }
+
+  void errorMsg(String text) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          title: const Center(
+            child: Text(
+              'Error',
+              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+            ),
+          ),
+          content: Text(
+            text,
+            style: const TextStyle(fontSize: 20, color: Colors.white),
+            textAlign: TextAlign.center,
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color.fromARGB(255, 249, 246, 239),
+
+      // App bar
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(80.0),
+        child: AppBar(
+          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(top: 10.0, right: 20.0),
+              child: IconButton(
+                  icon: const Icon(
+                    Icons.save,
+                    size: 35,
+                    color: Colors.black,
+                  ),
+                  onPressed: _save),
+            ),
+          ],
+
+          // Leading back button with padding
+          leading: Padding(
+            padding: const EdgeInsets.only(top: 20.0, left: 20.0),
+            child: IconButton(
+              icon: const Icon(
+                Icons.arrow_back,
+                size: 30,
+                color: Colors.black,
+              ),
+              onPressed: () {
+                Navigator.pop(context); // Go back to the previous screen
+              },
+            ),
+          ),
+
+          // Title
+          title: const Padding(
+            padding: EdgeInsets.only(top: 30.0, left: 20.0),
+            child: Row(
+              children: [
+                // Title text
+                Text(
+                  "Add Flight",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 25,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 25.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 20),
+
+                // Trip name
+                const Row(
+                  children: [
+                    Text(
+                      'Trip name : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Trip name input field
+                MyTextField(
+                  controller: tripNameController,
+                  hintText: 'Enter trip name',
+                  obscureText: false,
+                ),
+
+                const SizedBox(height: 40),
+
+                // Destination
+                const Row(
+                  children: [
+                    Text(
+                      'Destination : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Destination input field
+                MyTextField(
+                  controller: destinationController,
+                  hintText: 'Enter destination',
+                  obscureText: false,
+                ),
+
+                const SizedBox(height: 40),
+
+                // Description
+                const Text(
+                  'Description : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Description input field
+                MyTextField(
+                  controller: descriptionController,
+                  hintText: 'Enter description',
+                  obscureText: false,
+                ),
+
+                const SizedBox(height: 40),
+
+                // Start date
+                const Row(
+                  children: [
+                    Text(
+                      'Start Date : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Start date selection
+                GestureDetector(
+                  onTap: () {
+                    _selectStartDate(context);
+                  },
+                  child: AbsorbPointer(
+                    child: MyTextField(
+                      controller: startDateController,
+                      hintText: 'Select start date',
+                      obscureText: false,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 40),
+
+                // End date
+                const Row(
+                  children: [
+                    Text(
+                      'End Date : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // end date selection
+                GestureDetector(
+                  onTap: () {
+                    _selectEndDate(context);
+                  },
+                  child: AbsorbPointer(
+                    child: Shorttextfield(
+                      controller: endDateController,
+                      hintText: 'Select end date',
+                      obscureText: false,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 40),
+
+                // Currency label
+                const Row(
+                  children: [
+                    Text(
+                      'Currency : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 40),
+                    Text(
+                      'Total Budget : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Currency picker
+                Row(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                      child: SizedBox(
+                        width: 100,
+                        child: TextFormField(
+                          controller: currencyController,
+                          decoration: InputDecoration(
+                            enabledBorder: const UnderlineInputBorder(
+                              borderSide: BorderSide(color: Color.fromARGB(255, 155, 181, 206)),
+                            ),
+                            focusedBorder: const UnderlineInputBorder(
+                              borderSide: BorderSide(color: Color.fromARGB(255, 0, 55, 255)),
+                            ),
+                            fillColor: const Color.fromARGB(255, 220, 228, 255),
+                            filled: false,
+                            hintText: 'Select Currency',
+                            hintStyle: TextStyle(color: Colors.grey[500]),
+                          ),
+                          readOnly: true,
+                          onTap: () {
+                            showCurrencyPicker(
+                              context: context,
+                              onSelect: (Currency currency) {
+                                setState(() {
+                                  currencyController.text = "${currency.symbol} ";
+                                });
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    
+                    const SizedBox(height: 40),
+                    
+                    // Total Budget label
+                                 
+                    
+                    const SizedBox(height: 10),
+                    
+                    // Budget input field
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 25.0),
+                      child: Shorttextfield(
+                        controller: budgetController,
+                        hintText: "Enter Budget",
+                        obscureText: false,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 17),
+
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 15.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        '* are required fields',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 255, 79, 79),
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

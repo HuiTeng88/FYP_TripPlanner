@@ -10,9 +10,9 @@ class ToCheck extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
       child: Container(
-        padding: const EdgeInsets.only(top: 10, bottom: 10),
+        padding: const EdgeInsets.only(top: 2, bottom: 2),
         decoration: BoxDecoration(
           color: const Color.fromARGB(255, 192, 203, 243),
           borderRadius: BorderRadius.circular(10),

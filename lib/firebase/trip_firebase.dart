@@ -52,30 +52,17 @@ class FirestoreService {
   //-----------------------CHECKLIST-----------------------------------------------------
   //add new cloth checklist
   Future<void> newChecklist(String userEmail, String tripName, String checklistItem) {
-  return tripCollection
-    .doc(userEmail)
-    .collection('trips')
-    .doc(tripName)
-    .collection('Checklist')
-    .doc('Clothing')
-    .collection('Checked')
-    .doc(checklistItem)
-    .set({
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Checklist').doc(checklistItem).set({
       'item': checklistItem,
-      'checked': false, 
+      'checked': false,
       'timestamp': FieldValue.serverTimestamp(),
     });
-}
-
+  }
 
   //read cloth checklist
-  Stream<QuerySnapshot> getClothStream(String userEmail, String tripName) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Checklist').doc('Clothing').collection('Checked').orderBy('timestamp', descending: true).snapshots();
+  Stream<QuerySnapshot> getChecklistStream(String userEmail, String tripName) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Checklist').orderBy('timestamp', descending: true).snapshots();
   }
 
-  Future<void> updateChecklist(String userEmail, String tripName, String checklistItem, bool isChecked) async {
-    await FirebaseFirestore.instance.collection('trips').doc(userEmail).collection('Checklist').doc('Clothing').collection('Checked').doc(checklistItem).set({
-      'checked': isChecked = true
-    }, SetOptions(merge: true)); // Use merge to update existing fields
-  }
+  
 }
