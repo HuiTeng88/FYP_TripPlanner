@@ -1,10 +1,14 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/component/textfield.dart';
 import 'package:fyp/component/to_check.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 
 class AddCloth extends StatefulWidget {
-  const AddCloth({super.key});
+  final String userEmail;
+  final String tripName;
+
+  const AddCloth({super.key, required this.userEmail, required this.tripName});
 
   @override
   State<AddCloth> createState() => _AddClothState();
@@ -13,11 +17,12 @@ class AddCloth extends StatefulWidget {
 class _AddClothState extends State<AddCloth> {
   // Firestore service
   final FirestoreService firestoreService = FirestoreService();
+  final user = FirebaseAuth.instance.currentUser;
 
   // Text editing controllers
   final newItemController = TextEditingController();
 
-  // Check list item
+  // Checklist items
   List checklistItem = [
     [
       'Underwear',
@@ -33,38 +38,80 @@ class _AddClothState extends State<AddCloth> {
     ],
   ];
 
-  // Checkbox tap
+  // Handle checkbox state change
   void checkboxChanged(bool? value, int index) {
     setState(() {
-      checklistItem[index][1] = !checklistItem[index][1];
+      checklistItem[index][1] = value ?? false;
     });
   }
 
+  // Add a new item to the checklist
   void addNewItem() {
     if (newItemController.text.isNotEmpty) {
       setState(() {
-        checklistItem.add([
+        // Insert the new item at the beginning of the list
+        checklistItem.insert(0, [
           newItemController.text,
           false
         ]);
         newItemController.clear();
       });
     }
-
-    //Navigator.pop(context);
   }
 
-  // Save checklist
-  void _save() {
-    // Implement save functionality here
+  // Save checklist to Firestore
+  void _save() async {
+    for (var item in checklistItem) {
+      String checklistItemName = item[0];
+      bool isChecked = item[1];
+
+      if (isChecked) {
+        try {
+          await firestoreService.newChecklist(user!.email!, widget.tripName, checklistItemName);
+
+        } catch (e) {
+          errorMsg('Failed to save checklist');
+          return; // Exit if any item fails to save
+        }
+      }
+    }
+
+    Navigator.pop(context);
+  }
+
+  // Display error message dialog
+  void errorMsg(String text) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          title: const Center(
+            child: Text(
+              'Error',
+              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+            ),
+          ),
+          content: Text(
+            text,
+            style: const TextStyle(fontSize: 20, color: Colors.white),
+            textAlign: TextAlign.center,
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
-
-      // App bar
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(80.0),
         child: AppBar(
@@ -82,8 +129,6 @@ class _AddClothState extends State<AddCloth> {
               ),
             ),
           ],
-
-          // Leading back button with padding
           leading: Padding(
             padding: const EdgeInsets.only(top: 20.0, left: 20.0),
             child: IconButton(
@@ -93,34 +138,26 @@ class _AddClothState extends State<AddCloth> {
                 color: Colors.black,
               ),
               onPressed: () {
-                Navigator.pop(context); // Go back to the previous screen
+                Navigator.pop(context);
               },
             ),
           ),
-
-          // Title
           title: const Padding(
             padding: EdgeInsets.only(top: 30.0, left: 20.0),
-            child: Row(
-              children: [
-                Text(
-                  "Add Clothing",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 25,
-                  ),
-                ),
-              ],
+            child: Text(
+              "Add Clothing",
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 25,
+              ),
             ),
           ),
         ),
       ),
-
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            // Trip name input field
             MyTextField(
               controller: newItemController,
               hintText: 'Enter new item',
@@ -128,9 +165,7 @@ class _AddClothState extends State<AddCloth> {
             ),
             const SizedBox(height: 10),
             GestureDetector(
-              onTap: () {
-                addNewItem();
-              },
+              onTap: addNewItem,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -153,10 +188,7 @@ class _AddClothState extends State<AddCloth> {
                 ],
               ),
             ),
-
             const SizedBox(height: 10),
-
-            // Checklist items
             Expanded(
               child: ListView.builder(
                 itemCount: checklistItem.length,

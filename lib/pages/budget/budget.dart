@@ -32,21 +32,6 @@ class Budget extends StatefulWidget {
 class _BudgetState extends State<Budget> {
   final FirestoreService firestoreService = FirestoreService();
 
-//delete budget
-  void deleteBudget() {
-    //Navigator.pop(context); // Close the TripDetail screen after deletion
-  }
-
-  // Edit budget function
-  void editBudget() {
-    /*Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const NewTrip(),
-      )
-    );*/
-  }
-
   // Format date function
   String formatDate(String date) {
     DateTime parsedDate = DateTime.parse(date);
@@ -66,40 +51,6 @@ class _BudgetState extends State<Budget> {
         preferredSize: const Size.fromHeight(80.0),
         child: AppBar(
           backgroundColor: const Color.fromARGB(255, 150, 172, 252),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(top: 20.0, right: 10),
-              child: PopupMenuTheme(
-                data: const PopupMenuThemeData(
-                  color: Color.fromARGB(255, 249, 246, 239), // Set background color
-                ),
-                child: PopupMenuButton<String>(
-                  icon: const Icon(
-                    Icons.more_vert,
-                    color: Colors.black,
-                    size: 30,
-                  ),
-                  onSelected: (String value) {
-                    if (value == 'Edit Budget') {
-                      editBudget();
-                    } else if (value == 'Delete Budget') {
-                      deleteBudget();
-                    }
-                  },
-                  itemBuilder: (BuildContext context) => [
-                    const PopupMenuItem(
-                      value: 'Edit Budget',
-                      child: Text('Edit Budget'),
-                    ),
-                    const PopupMenuItem(
-                      value: 'Delete Budget',
-                      child: Text('Delete Budget'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
           title: const Padding(
             padding: EdgeInsets.only(top: 25.0, left: 20),
             child: Row(

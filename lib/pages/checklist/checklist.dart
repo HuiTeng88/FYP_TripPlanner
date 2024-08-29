@@ -1,4 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/budget/budget.dart';
 import 'package:fyp/pages/checklist/new_checklist.dart';
 import 'package:fyp/pages/trip/new_trip.dart';
@@ -30,21 +34,42 @@ class Checklist extends StatefulWidget {
 }
 
 class _ChecklistState extends State<Checklist> {
-  void deleteChecklist() {
-    //Navigator.pop(context); // Close the TripDetail screen after deletion
+  final FirestoreService firestoreService = FirestoreService();
+  final User? user = FirebaseAuth.instance.currentUser;
+  late SharedPreferences _prefs;
+  final Map<String, bool> _checklistItems = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSharedPreferences();
+    _loadChecklistItems();
   }
 
-  // Edit Checklist function
-  void editChecklist() {
-    /*Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const NewTrip(),
-      )
-    );*/
+  Future<void> _loadSharedPreferences() async {
+    _prefs = await SharedPreferences.getInstance();
   }
 
-  // Format date function
+  Future<void> _loadChecklistItems() async {
+    final snapshot = await firestoreService.getClothStream(user!.email!, widget.tripName).first;
+    final items = snapshot.docs;
+
+    setState(() {
+      for (var item in items) {
+        final itemName = item['item'] as String;
+        final isChecked = item['checked'] as bool? ?? false;
+        _checklistItems[itemName] = _prefs.getBool(itemName) ?? isChecked;
+      }
+    });
+  }
+
+  void _toggleItem(String itemName, bool isChecked) {
+    setState(() {
+      _checklistItems[itemName] = isChecked;
+    });
+    _prefs.setBool(itemName, isChecked);
+  }
+
   String formatDate(String date) {
     DateTime parsedDate = DateTime.parse(date);
     return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
@@ -52,51 +77,15 @@ class _ChecklistState extends State<Checklist> {
 
   @override
   Widget build(BuildContext context) {
-    // Format the start and end dates here
     String formattedStartDate = formatDate(widget.startDate);
     String formattedEndDate = formatDate(widget.endDate);
 
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
-      // App bar
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(80.0),
         child: AppBar(
           backgroundColor: const Color.fromARGB(255, 150, 172, 252),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(top: 20.0, right: 10),
-              child: PopupMenuTheme(
-                data: const PopupMenuThemeData(
-                  color: Color.fromARGB(255, 249, 246, 239), // Set background color
-                ),
-                child: PopupMenuButton<String>(
-                  icon: const Icon(
-                    Icons.more_vert,
-                    color: Colors.black,
-                    size: 30,
-                  ),
-                  onSelected: (String value) {
-                    if (value == 'Edit Checklist') {
-                      editChecklist();
-                    } else if (value == 'Delete Checklist') {
-                      deleteChecklist();
-                    }
-                  },
-                  itemBuilder: (BuildContext context) => [
-                    const PopupMenuItem(
-                      value: 'Edit Checklist',
-                      child: Text('Edit Checklist'),
-                    ),
-                    const PopupMenuItem(
-                      value: 'Delete Checklist',
-                      child: Text('Delete Checklist'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
           title: const Padding(
             padding: EdgeInsets.only(top: 25.0, left: 20),
             child: Row(
@@ -139,7 +128,7 @@ class _ChecklistState extends State<Checklist> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${widget.tripName},${widget.destination}',
+              '${widget.tripName}, ${widget.destination}',
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 24,
@@ -151,7 +140,7 @@ class _ChecklistState extends State<Checklist> {
               style: const TextStyle(fontSize: 18),
             ),
             const SizedBox(height: 10),
-            //display total budget
+            // Display total budget
             Row(
               children: [
                 const Text(
@@ -173,7 +162,7 @@ class _ChecklistState extends State<Checklist> {
             ),
             const SizedBox(height: 10),
 
-            //display used budget
+            // Display used budget
             const Text(
               'Spent :',
               style: TextStyle(
@@ -184,7 +173,7 @@ class _ChecklistState extends State<Checklist> {
             ),
             const SizedBox(height: 10),
 
-            //display left budget
+            // Display left budget
             const Text(
               'Left : ',
               style: TextStyle(
@@ -200,7 +189,6 @@ class _ChecklistState extends State<Checklist> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                // naviagae to budget
                 GestureDetector(
                   onTap: () {
                     Navigator.pushReplacement(
@@ -224,8 +212,6 @@ class _ChecklistState extends State<Checklist> {
                     color: Colors.grey[800],
                   ),
                 ),
-
-                // naviagae to budget
                 GestureDetector(
                   onTap: () {
                     Navigator.pushReplacement(
@@ -249,9 +235,6 @@ class _ChecklistState extends State<Checklist> {
                     color: Colors.grey[800],
                   ),
                 ),
-
-                // naviagae to checklist
-
                 Icon(
                   Icons.playlist_add_check,
                   size: 40,
@@ -263,10 +246,46 @@ class _ChecklistState extends State<Checklist> {
               thickness: 1.0,
               color: Colors.grey,
             ),
+            const SizedBox(height: 10),
+            
+            Expanded(
+              child: StreamBuilder<QuerySnapshot>(
+                stream: firestoreService.getClothStream(user!.email!, widget.tripName),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                    return const Center(child: Text('No items found.'));
+                  }
+
+                  final items = snapshot.data!.docs;
+                  return ListView.builder(
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final item = items[index];
+                      final itemName = item['item'] as String;
+                      final isChecked = _checklistItems[itemName] ?? false;
+
+                      return ListTile(
+                        leading: Checkbox(
+                          value: isChecked,
+                          onChanged: (bool? newValue) {
+                            if (newValue == null) return;
+                            _toggleItem(itemName, newValue);
+                          },
+                        ),
+                        title: Text(itemName),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
           ],
         ),
       ),
-      //add activity
       floatingActionButton: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 30),
         child: FloatingActionButton(
@@ -274,7 +293,7 @@ class _ChecklistState extends State<Checklist> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const NewChecklist(),
+                builder: (context) => NewChecklist(userEmail: user!.email!, tripName: widget.tripName),
               ),
             );
           },

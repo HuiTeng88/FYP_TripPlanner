@@ -1,15 +1,22 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/checklist/add_cloth.dart';
 
-// ignore: depend_on_referenced_packages
 class NewChecklist extends StatefulWidget {
-  const NewChecklist({super.key});
+  final String userEmail;
+  final String tripName;
+
+  const NewChecklist({super.key, required this.userEmail, required this.tripName});
 
   @override
   State<NewChecklist> createState() => _NewChecklistState();
 }
 
 class _NewChecklistState extends State<NewChecklist> {
+  final FirestoreService firestoreService = FirestoreService();
+  final User? user = FirebaseAuth.instance.currentUser;
+
   void editChecklist() {
     // TODO: Implement edit checklist functionality
   }
@@ -72,12 +79,16 @@ class _NewChecklistState extends State<NewChecklist> {
                 //clothing
                 GestureDetector(
                   onTap: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const AddCloth(),
-                      ),
-                    );
+                    if (user != null && user!.email != null) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
+                        ),
+                      );
+                    } else {
+                      // Handle the case where user is null or email is null
+                    }
                   },
                   child: Row(
                     children: [
@@ -92,7 +103,6 @@ class _NewChecklistState extends State<NewChecklist> {
                               color: Color.fromARGB(255, 150, 172, 252),
                             ),
                           ),
-                          // Hanger icon
                           const Icon(
                             Icons.checkroom,
                             size: 40,
@@ -114,18 +124,21 @@ class _NewChecklistState extends State<NewChecklist> {
                     ],
                   ),
                 ),
-
                 const SizedBox(height: 30),
 
                 //document
                 GestureDetector(
                   onTap: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const NewChecklist(),
-                      ),
-                    );
+                    if (user != null && user!.email != null) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
+                        ),
+                      );
+                    } else {
+                      // Handle the case where user is null or email is null
+                    }
                   },
                   child: Row(
                     children: [
@@ -168,12 +181,16 @@ class _NewChecklistState extends State<NewChecklist> {
                 //devices
                 GestureDetector(
                   onTap: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const NewChecklist(),
-                      ),
-                    );
+                    if (user != null && user!.email != null) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
+                        ),
+                      );
+                    } else {
+                      // Handle the case where user is null or email is null
+                    }
                   },
                   child: Row(
                     children: [
@@ -216,12 +233,16 @@ class _NewChecklistState extends State<NewChecklist> {
                 //toiletries
                 GestureDetector(
                   onTap: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const NewChecklist(),
-                      ),
-                    );
+                    if (user != null && user!.email != null) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
+                        ),
+                      );
+                    } else {
+                      // Handle the case where user is null or email is null
+                    }
                   },
                   child: Row(
                     children: [
@@ -264,12 +285,16 @@ class _NewChecklistState extends State<NewChecklist> {
                 //health
                 GestureDetector(
                   onTap: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const NewChecklist(),
-                      ),
-                    );
+                    if (user != null && user!.email != null) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
+                        ),
+                      );
+                    } else {
+                      // Handle the case where user is null or email is null
+                    }
                   },
                   child: Row(
                     children: [
@@ -312,12 +337,16 @@ class _NewChecklistState extends State<NewChecklist> {
                 //travel comfort
                 GestureDetector(
                   onTap: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const NewChecklist(),
-                      ),
-                    );
+                    if (user != null && user!.email != null) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
+                        ),
+                      );
+                    } else {
+                      // Handle the case where user is null or email is null
+                    }
                   },
                   child: Row(
                     children: [
@@ -360,12 +389,16 @@ class _NewChecklistState extends State<NewChecklist> {
                 //Miscellaneous
                 GestureDetector(
                   onTap: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const NewChecklist(),
-                      ),
-                    );
+                    if (user != null && user!.email != null) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
+                        ),
+                      );
+                    } else {
+                      // Handle the case where user is null or email is null
+                    }
                   },
                   child: Row(
                     children: [
@@ -407,12 +440,16 @@ class _NewChecklistState extends State<NewChecklist> {
                 //others
                 GestureDetector(
                   onTap: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const NewChecklist(),
-                      ),
-                    );
+                    if (user != null && user!.email != null) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AddCloth(userEmail: user!.email!, tripName: widget.tripName),
+                        ),
+                      );
+                    } else {
+                      // Handle the case where user is null or email is null
+                    }
                   },
                   child: Row(
                     children: [

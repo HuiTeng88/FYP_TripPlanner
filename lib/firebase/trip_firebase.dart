@@ -12,7 +12,6 @@ class FirestoreService {
     });
   }
 
-
 //-----------------------TRIP-----------------------------------------------------
   //add new trip
   Future<void> addNewTrip(String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, String budget) {
@@ -33,7 +32,7 @@ class FirestoreService {
   }
 
 // update trip
-  Future<void> updateTrip (String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, String budget) {
+  Future<void> updateTrip(String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, String budget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).update({
       'tripName': tripName,
       'destination': destination,
@@ -48,14 +47,35 @@ class FirestoreService {
   // Delete trip
   Future<void> deleteTrip(String userEmail, tripName) async {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).delete();
-
   }
 
   //-----------------------CHECKLIST-----------------------------------------------------
-  //add new trip
+  //add new cloth checklist
   Future<void> newChecklist(String userEmail, String tripName, String checklistItem) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Clothing').doc(checklistItem){
+  return tripCollection
+    .doc(userEmail)
+    .collection('trips')
+    .doc(tripName)
+    .collection('Checklist')
+    .doc('Clothing')
+    .collection('Checked')
+    .doc(checklistItem)
+    .set({
+      'item': checklistItem,
+      'checked': false, 
+      'timestamp': FieldValue.serverTimestamp(),
+    });
+}
 
-    }
+
+  //read cloth checklist
+  Stream<QuerySnapshot> getClothStream(String userEmail, String tripName) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Checklist').doc('Clothing').collection('Checked').orderBy('timestamp', descending: true).snapshots();
+  }
+
+  Future<void> updateChecklist(String userEmail, String tripName, String checklistItem, bool isChecked) async {
+    await FirebaseFirestore.instance.collection('trips').doc(userEmail).collection('Checklist').doc('Clothing').collection('Checked').doc(checklistItem).set({
+      'checked': isChecked = true
+    }, SetOptions(merge: true)); // Use merge to update existing fields
   }
 }

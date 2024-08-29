@@ -36,53 +36,65 @@ class _LoginState extends State<Login> {
     );
 
     try {
-      // try sign in
+      // Try sign in
       await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: emailController.text,
         password: passwordController.text,
       );
 
-      if (mounted) {
-        // pop the loading circle
-        Navigator.pop(context);
-      }
+      // Check if widget is still mounted before proceeding
+      if (!mounted) return;
+
+      // Dismiss loading dialog
+      Navigator.pop(context);
 
       // Navigate or handle successful sign in here
-      // For example, Navigator.pushReplacement(context, ...) if successful
+      // For example: Navigator.pushReplacement(context, ...);
     } on FirebaseAuthException catch (e) {
-      if (mounted) {
-        // pop the loading circle
-        Navigator.pop(context);
+      if (!mounted) return;
 
-        // Handle errors based on FirebaseAuthException
-        if (emailController.text.isEmpty || passwordController.text.isEmpty) {
-          errorMsg('Please fill in all fields');
-        } else if (e.code == 'user-not-found') {
-          errorMsg('Incorrect Email');
-        } else if (e.code == 'wrong-password') {
-          errorMsg('Incorrect Password');
-        }
+      // Dismiss loading dialog
+      Navigator.pop(context);
+
+      // Handle errors based on FirebaseAuthException
+      String errorMessage;
+      if (emailController.text.isEmpty || passwordController.text.isEmpty) {
+        errorMessage = 'Please fill in all fields';
+      } else if (e.code == 'user-not-found') {
+        errorMessage = 'Incorrect Email';
+      } else if (e.code == 'wrong-password') {
+        errorMessage = 'Incorrect Password';
+      } else {
+        errorMessage = 'An unexpected error occurred.';
       }
+      errorMsg(errorMessage);
     }
 
+    // Additional operation for saving user information
     try {
+      if (!mounted) return;
+
       await firestoreService.addUser(
         emailController.text,
         passwordController.text,
       );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Trip saved successfully!')),
-      );
-
-      Navigator.pop(context);
+      // Show success message if the widget is still mounted
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('User information saved successfully!')),
+        );
+      }
     } catch (e) {
-      errorMsg('Failed to save trip: $e');
+      if (mounted) {
+        errorMsg('Failed to save user information: $e');
+      }
     }
   }
 
-  //error message
   void errorMsg(String text) {
+    if (!mounted) return;
+
     showDialog(
       context: context,
       builder: (context) {
