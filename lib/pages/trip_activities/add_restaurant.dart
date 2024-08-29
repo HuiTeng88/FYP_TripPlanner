@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fyp/component/shorttextfield.dart';
 import 'package:fyp/component/textfield.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
+import 'package:google_places_flutter/google_places_flutter.dart';
 
 class AddRestaurant extends StatefulWidget {
   const AddRestaurant({super.key});
@@ -150,7 +151,7 @@ class _AddRestaurantState extends State<AddRestaurant> {
               children: [
                 const SizedBox(height: 20),
 
-                // Restaurant name
+                // Restaurant name with Google Places Autocomplete
                 const Text(
                   'Restaurant name : ',
                   style: TextStyle(
@@ -159,12 +160,33 @@ class _AddRestaurantState extends State<AddRestaurant> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                GooglePlaceAutoCompleteTextField(
+                  textEditingController: restNameController,
+                  googleAPIKey: "AIzaSyBdICDWX-tfLSchGycjUvwR9IYpsg4idhQ",
+                  inputDecoration: InputDecoration(
+                    hintText: 'Enter restaurant name',
+                    filled: true,
+                    fillColor: Colors.grey[200],
+                  ),
+                  debounceTime: 800,
+                  isLatLngRequired: true,
+                  getPlaceDetailWithLatLng: (prediction) {
+                    // Assuming the 'mainText' is the restaurant name and 'secondaryText' is the full address
+                    String mainText = prediction.structuredFormatting?.mainText ?? '';
+                    String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
 
-                // Restaurant name input field
-                MyTextField(
-                  controller: restNameController,
-                  hintText: 'Enter restaurant name',
-                  obscureText: false,
+                    // Assign to the controllers
+                    restNameController.text = mainText; 
+                    restAddController.text = secondaryText; 
+                  },
+                  itemClick: (prediction) {
+                    // You may want to handle the item click in the same way
+                    restNameController.text = prediction.structuredFormatting?.mainText ?? '';
+                    restAddController.text = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
+                    restNameController.selection = TextSelection.fromPosition(
+                      TextPosition(offset: restNameController.text.length),
+                    );
+                  },
                 ),
 
                 const SizedBox(height: 40),
@@ -192,7 +214,6 @@ class _AddRestaurantState extends State<AddRestaurant> {
                 ),
 
                 // Date and Time selection
-
                 Row(
                   children: [
                     GestureDetector(
