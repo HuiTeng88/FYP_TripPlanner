@@ -14,8 +14,10 @@ import 'package:fyp/pages/trip_activities/add_restaurant.dart';
 class NewPlan extends StatefulWidget {
   final String userEmail;
   final String tripName;
+  final String startDate;
+  final String endDate;
 
-  const NewPlan({super.key, required this.userEmail, required this.tripName});
+  const NewPlan({super.key, required this.userEmail, required this.tripName, required this.startDate, required this.endDate});
 
   @override
   State<NewPlan> createState() => _NewPlanState();
@@ -185,7 +187,7 @@ class _NewPlanState extends State<NewPlan> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const AddRestaurant(),
+                          builder: (context) => AddRestaurant(userEmail: user!.email!, tripName: widget.tripName, startDate: widget.startDate, endDate: widget.endDate,),
                         ),
                       );
                     } else {

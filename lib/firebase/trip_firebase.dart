@@ -64,5 +64,25 @@ class FirestoreService {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Checklist').orderBy('timestamp', descending: true).snapshots();
   }
 
-  
+  //----------------PLAN---------------------------------------------------------------------------
+  //add new restaurant
+  Future<void> addNewRestaurant(String userEmail, String tripName, String restName, String restDate, String restTime, String restAdd, String restConf) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc(restName).set({
+      'restaurant': restName,
+      'date': restDate,
+      'time': restTime,
+      'address': restAdd,
+      'confirmation': restConf,
+    });
+  }
+
+  Stream<QuerySnapshot> getRestaurantStream(String userEmail, String tripName) {
+    return tripCollection
+        .doc(userEmail)
+        .collection('trips')
+        .doc(tripName)
+        .collection('Plan')
+        .orderBy('time', descending: false) // Order by 'time' in ascending order
+        .snapshots();
+  }
 }

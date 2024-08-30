@@ -1,11 +1,19 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/component/shorttextfield.dart';
 import 'package:fyp/component/textfield.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:google_places_flutter/google_places_flutter.dart';
+import 'package:google_places_flutter/model/place_details.dart';
+import 'package:intl/intl.dart';
 
 class AddRestaurant extends StatefulWidget {
-  const AddRestaurant({super.key});
+  final String userEmail;
+  final String tripName;
+  final String startDate;
+  final String endDate;
+
+  const AddRestaurant({super.key, required this.userEmail, required this.tripName, required this.startDate, required this.endDate});
 
   @override
   State<AddRestaurant> createState() => _AddRestaurantState();
@@ -33,7 +41,7 @@ class _AddRestaurantState extends State<AddRestaurant> {
     );
     if (pickedDate != null) {
       setState(() {
-        restDateController.text = pickedDate.toString().split(" ")[0];
+        restDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
       });
     }
   }
@@ -51,9 +59,58 @@ class _AddRestaurantState extends State<AddRestaurant> {
     }
   }
 
-  // Save button function
   Future<void> _save() async {
-    // Add saving functionality here
+    // Check if any required fields are empty
+    if (restNameController.text.isEmpty || restDateController.text.isEmpty || restTimeController.text.isEmpty) {
+      errorMsg("Please enter all required fields.");
+      return; // Return immediately after showing the error message
+    }
+
+    // Parse the dates only after confirming that the date field is not empty
+    try {
+      final selectedDate = DateTime.parse(restDateController.text);
+      final startDate = DateTime.parse(widget.startDate);
+      final endDate = DateTime.parse(widget.endDate);
+
+      // Validate the selected date
+      if (selectedDate.isBefore(startDate)) {
+        errorMsg('The date cannot be earlier than your trip start date.');
+        return;
+      } else if (selectedDate.isAfter(endDate)) {
+        errorMsg('The date cannot be later than your trip end date.');
+        return;
+      }
+    } catch (e) {
+      errorMsg('Invalid date format. Please select a valid date.');
+      return;
+    }
+
+    // Continue with saving the data if all checks pass
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      errorMsg("User not authenticated.");
+      return;
+    }
+
+    try {
+      await firestoreService.addNewRestaurant(
+        user.email!,
+        widget.tripName,
+        restNameController.text,
+        restDateController.text,
+        restTimeController.text,
+        restAddController.text,
+        restConfController.text,
+      );
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Restaurant saved successfully!')),
+      );
+
+      Navigator.pop(context);
+    } catch (e) {
+      errorMsg('Failed to save restaurant');
+    }
   }
 
   void errorMsg(String text) {
@@ -165,22 +222,27 @@ class _AddRestaurantState extends State<AddRestaurant> {
                   googleAPIKey: "AIzaSyBdICDWX-tfLSchGycjUvwR9IYpsg4idhQ",
                   inputDecoration: InputDecoration(
                     hintText: 'Enter restaurant name',
-                    filled: true,
-                    fillColor: Colors.grey[200],
+                    hintStyle: TextStyle(color: Colors.grey[500]),
+                    filled: false,
+                    fillColor: const Color.fromARGB(255, 220, 228, 255),
+                    border: InputBorder.none,
+                    enabledBorder: const UnderlineInputBorder(
+                      borderSide: BorderSide(color: Color.fromARGB(255, 155, 181, 206)),
+                    ),
+                    focusedBorder: const UnderlineInputBorder(
+                      borderSide: BorderSide(color: Color.fromARGB(255, 0, 55, 255)),
+                    ),
                   ),
-                  debounceTime: 800,
+                  debounceTime: 300,
                   isLatLngRequired: true,
                   getPlaceDetailWithLatLng: (prediction) {
-                    // Assuming the 'mainText' is the restaurant name and 'secondaryText' is the full address
                     String mainText = prediction.structuredFormatting?.mainText ?? '';
                     String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
 
-                    // Assign to the controllers
-                    restNameController.text = mainText; 
-                    restAddController.text = secondaryText; 
+                    restNameController.text = mainText;
+                    restAddController.text = secondaryText;
                   },
                   itemClick: (prediction) {
-                    // You may want to handle the item click in the same way
                     restNameController.text = prediction.structuredFormatting?.mainText ?? '';
                     restAddController.text = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
                     restNameController.selection = TextSelection.fromPosition(
@@ -259,7 +321,7 @@ class _AddRestaurantState extends State<AddRestaurant> {
                 // Address input field
                 MyTextField(
                   controller: restAddController,
-                  hintText: 'Enter address',
+                  hintText: 'Address',
                   obscureText: false,
                 ),
 

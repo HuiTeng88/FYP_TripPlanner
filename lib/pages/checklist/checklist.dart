@@ -52,24 +52,28 @@ class _ChecklistState extends State<Checklist> {
   }
 
   Future<void> _loadChecklistItems() async {
-    final snapshot = await firestoreService.getChecklistStream(user!.email!, widget.tripName).first;
-    final items = snapshot.docs;
+  final snapshot = await firestoreService.getChecklistStream(user!.email!, widget.tripName).first;
+  final items = snapshot.docs;
 
-    setState(() {
-      for (var item in items) {
-        final itemName = item['item'] as String;
-        final isChecked = item['checked'] as bool? ?? false;
-        _checklistItems[itemName] = _prefs.getBool(itemName) ?? isChecked;
-      }
-    });
-  }
+  setState(() {
+    for (var item in items) {
+      final itemName = item['item'] as String;
+      final key = '${widget.tripName}_$itemName';  // Namespace the key with trip name
+      final isChecked = item['checked'] as bool? ?? false;
+      _checklistItems[itemName] = _prefs.getBool(key) ?? isChecked;
+    }
+  });
+}
+
 
   void _toggleItem(String itemName, bool isChecked) {
-    setState(() {
-      _checklistItems[itemName] = isChecked;
-    });
-    _prefs.setBool(itemName, isChecked);
-  }
+  setState(() {
+    _checklistItems[itemName] = isChecked;
+  });
+  final key = '${widget.tripName}_$itemName';  // Namespace the key with trip name
+  _prefs.setBool(key, isChecked);
+}
+
 
   String formatDate(String date) {
     DateTime parsedDate = DateTime.parse(date);
@@ -248,42 +252,41 @@ class _ChecklistState extends State<Checklist> {
               color: Colors.grey,
             ),
             const SizedBox(height: 10),
-            
+
             Expanded(
-  child: StreamBuilder<QuerySnapshot>(
-    stream: firestoreService.getChecklistStream(user!.email!, widget.tripName),
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
-        return const Center(child: CircularProgressIndicator());
-      }
+              child: StreamBuilder<QuerySnapshot>(
+                stream: firestoreService.getChecklistStream(user!.email!, widget.tripName),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-      if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-        return const Center(child: Text('No items found.'));
-      }
+                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                    return const Center(child: Text('No items found.'));
+                  }
 
-      final items = snapshot.data!.docs;
-      return ListView.builder(
-        itemCount: items.length,
-        itemBuilder: (context, index) {
-          final item = items[index];
-          final itemName = item['item'] as String;
-          final isChecked = _checklistItems[itemName] ?? false;
+                  final items = snapshot.data!.docs;
+                  return ListView.builder(
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final item = items[index];
+                      final itemName = item['item'] as String;
+                      final isChecked = _checklistItems[itemName] ?? false;
 
-          return ToCheck(
-            itemList: itemName,
-            checkItem: isChecked,
-            onChanged: (bool? newValue) {
-              if (newValue != null) {
-                _toggleItem(itemName, newValue);
-              }
-            },
-          );
-        },
-      );
-    },
-  ),
-),
-
+                      return ToCheck(
+                        itemList: itemName,
+                        checkItem: isChecked,
+                        onChanged: (bool? newValue) {
+                          if (newValue != null) {
+                            _toggleItem(itemName, newValue);
+                          }
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
           ],
         ),
       ),

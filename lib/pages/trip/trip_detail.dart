@@ -48,7 +48,6 @@ class _TripDetailState extends State<TripDetail> {
     }
   }
 
-  // Edit trip function
   Future<void> editTrip() async {
     Navigator.pushReplacement(
       context,
@@ -64,7 +63,6 @@ class _TripDetailState extends State<TripDetail> {
         ),
       ),
     );
-    //Navigator.pop(context);
   }
 
   void errorMsg(String text) {
@@ -95,7 +93,6 @@ class _TripDetailState extends State<TripDetail> {
     );
   }
 
-  // Format date function
   String formatDate(String date) {
     DateTime parsedDate = DateTime.parse(date);
     return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
@@ -103,13 +100,11 @@ class _TripDetailState extends State<TripDetail> {
 
   @override
   Widget build(BuildContext context) {
-    // Format the start and end dates here
     String formattedStartDate = formatDate(widget.startDate);
     String formattedEndDate = formatDate(widget.endDate);
 
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
-      // App bar
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(80.0),
         child: AppBar(
@@ -119,7 +114,7 @@ class _TripDetailState extends State<TripDetail> {
               padding: const EdgeInsets.only(top: 20.0, right: 10),
               child: PopupMenuTheme(
                 data: const PopupMenuThemeData(
-                  color: Color.fromARGB(255, 249, 246, 239), // Set background color
+                  color: Color.fromARGB(255, 249, 246, 239),
                 ),
                 child: PopupMenuButton<String>(
                   icon: const Icon(
@@ -178,149 +173,179 @@ class _TripDetailState extends State<TripDetail> {
                 color: Colors.black,
               ),
               onPressed: () {
-                Navigator.pop(context); // Go back to the previous screen
+                Navigator.pop(context);
               },
             ),
           ),
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            //display name
-            Text(
-              "${widget.currency} ${widget.budget}"
-              '${widget.tripName},${widget.destination}',
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 24,
-              ),
-            ),
-            const SizedBox(height: 10),
-
-            //display date
-            Text(
-              '$formattedStartDate - $formattedEndDate',
-              style: const TextStyle(fontSize: 18),
-            ),
-            const SizedBox(height: 10),
-
-            //display total budget
-            Row(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Total : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
                 Text(
-                  "${widget.currency} ${widget.budget}",
+                  "${widget.tripName}, ${widget.destination}",
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 18,
+                    fontSize: 24,
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 10),
-
-            //display used budget
-            const Text(
-              'Spent :',
-              style: TextStyle(
-                color: Color.fromARGB(255, 243, 40, 40),
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 10),
-
-            //display left budget
-            const Text(
-              'Left : ',
-              style: TextStyle(
-                color: Color.fromARGB(255, 79, 150, 51),
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            //display navigation
-            const Divider(
-              thickness: 1.0,
-              color: Colors.black,
-            ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Icon(
-                  Icons.pin_drop_outlined,
-                  size: 40,
-                  color: Colors.grey[800],
+                const SizedBox(height: 10),
+                Text(
+                  '$formattedStartDate - $formattedEndDate',
+                  style: const TextStyle(fontSize: 18),
                 ),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => Budget(
-                          tripName: widget.tripName,
-                          destination: widget.destination,
-                          startDate: widget.startDate,
-                          endDate: widget.endDate,
-                          description: widget.description,
-                          currency: widget.currency,
-                          budget: widget.budget,
-                        ),
-                      ), // This will remove all previous routes
-                    );
-                  },
-                  child: Icon(
-                    Icons.attach_money,
-                    size: 40,
-                    color: Colors.grey[800],
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => Checklist(
-                          tripName: widget.tripName,
-                          destination: widget.destination,
-                          startDate: widget.startDate,
-                          endDate: widget.endDate,
-                          description: widget.description,
-                          currency: widget.currency,
-                          budget: widget.budget,
-                        ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Text(
+                      'Total: ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
                       ),
-                    );
-                  },
-                  child: Icon(
-                    Icons.playlist_add_check,
-                    size: 40,
-                    color: Colors.grey[800],
+                    ),
+                    Text(
+                      "${widget.currency} ${widget.budget}",
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Spent:',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 243, 40, 40),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
                   ),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Left:',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 79, 150, 51),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const Divider(
+                  thickness: 1.0,
+                  color: Colors.black,
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    Icon(
+                      Icons.pin_drop_outlined,
+                      size: 40,
+                      color: Colors.grey[800],
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => Budget(
+                              tripName: widget.tripName,
+                              destination: widget.destination,
+                              startDate: widget.startDate,
+                              endDate: widget.endDate,
+                              description: widget.description,
+                              currency: widget.currency,
+                              budget: widget.budget,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Icon(
+                        Icons.attach_money,
+                        size: 40,
+                        color: Colors.grey[800],
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => Checklist(
+                              tripName: widget.tripName,
+                              destination: widget.destination,
+                              startDate: widget.startDate,
+                              endDate: widget.endDate,
+                              description: widget.description,
+                              currency: widget.currency,
+                              budget: widget.budget,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Icon(
+                        Icons.playlist_add_check,
+                        size: 40,
+                        color: Colors.grey[800],
+                      ),
+                    ),
+                  ],
+                ),
+                const Divider(
+                  thickness: 1.0,
+                  color: Colors.grey,
                 ),
               ],
             ),
-            const Divider(
-              thickness: 1.0,
-              color: Colors.grey,
-            ),
-          ],
-        ),
-      ),
+          ),
+          Expanded(
+            child: StreamBuilder<QuerySnapshot>(
+              stream: firestoreService.getRestaurantStream(user!.email!, widget.tripName),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
 
-      //add activity
+                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                  return const Center(child: Text('No plan yet.'));
+                }
+
+                final restaurants = snapshot.data!.docs;
+                return ListView.builder(
+                  itemCount: restaurants.length,
+                  itemBuilder: (context, index) {
+                    final restaurant = restaurants[index];
+                    final restaurantName = restaurant['restaurant'] as String;
+                    final restaurantDate = restaurant['date'] as String;
+                    final restaurantTime = restaurant['time'] as String;
+                    final restaurantAddress = restaurant['address'] as String;
+
+                    return ListTile(
+                      title: Text(restaurantName),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Date: $restaurantDate'),
+                          Text('Time: $restaurantTime'),
+                          Text('Address: $restaurantAddress'),
+                        ],
+                      ),
+                      trailing: Icon(Icons.restaurant),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
       floatingActionButton: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 30),
         child: FloatingActionButton(
@@ -328,7 +353,12 @@ class _TripDetailState extends State<TripDetail> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => NewPlan(userEmail: user!.email!, tripName: widget.tripName),
+                builder: (context) => NewPlan(
+                  userEmail: user!.email!,
+                  tripName: widget.tripName,
+                  startDate: widget.startDate,
+                  endDate: widget.endDate,
+                ),
               ),
             );
           },
