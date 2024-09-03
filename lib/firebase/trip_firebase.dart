@@ -149,25 +149,4 @@ class FirestoreService {
       'departSeat': departSeat,
     });
   }
-
-  // Update checklist with batch write
-  Future<void> updateChecklist(String email, String tripName, List<Map<String, dynamic>> items) async {
-    final batch = FirebaseFirestore.instance.batch();
-
-    for (var item in items) {
-      final docRef = tripCollection
-          .doc(email)
-          .collection('trips')
-          .doc(tripName)
-          .collection('Checklist')
-          .doc(item['title']);
-      batch.set(docRef, {
-        'isChecked': item['isChecked'],
-        'subtitle': item['subtitle'],
-        'timestamp': FieldValue.serverTimestamp(),
-      });
-    }
-
-    await batch.commit();
-  }
 }

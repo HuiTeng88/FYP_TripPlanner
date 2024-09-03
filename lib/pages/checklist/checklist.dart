@@ -3,6 +3,7 @@ import 'package:fyp/component/shorttextfield.dart';
 import 'package:fyp/component/to_check.dart';
 import 'package:fyp/pages/budget/budget.dart';
 import 'package:fyp/pages/trip/trip_detail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class Checklist extends StatefulWidget {
   final String tripName;
@@ -29,6 +30,8 @@ class Checklist extends StatefulWidget {
 }
 
 class _ChecklistState extends State<Checklist> {
+  late SharedPreferences _prefs;
+  
   //add new item controller
   final TextEditingController newClothController = TextEditingController();
   final TextEditingController newDocController = TextEditingController();
@@ -503,6 +506,61 @@ class _ChecklistState extends State<Checklist> {
   }
 
 
+ @override
+  void initState() {
+    super.initState();
+    _initializePrefs();
+  }
+
+  Future<void> _initializePrefs() async {
+    _prefs = await SharedPreferences.getInstance();
+    _loadChecklistState();
+  }
+
+  void _loadChecklistState() {
+    setState(() {
+      // Load states for all sections
+      clothList = _loadSectionState('clothList', clothList);
+      docList = _loadSectionState('docList', docList);
+      // Add other sections...
+    });
+  }
+
+  List<Map<String, dynamic>> _loadSectionState(String key, List<Map<String, dynamic>> defaultList) {
+    List<String>? savedItems = _prefs.getStringList('${widget.tripName}_$key');
+    if (savedItems != null) {
+      return savedItems.map((item) {
+        final parts = item.split('|');
+        return {
+          'title': parts[0],
+          'isChecked': parts[1] == 'true',
+          'subtitle': parts.length > 2 ? parts[2] : '',
+        };
+      }).toList();
+    }
+    return defaultList;
+  }
+
+  void _saveChecklistState() {
+    _saveSectionState('clothList', clothList);
+    _saveSectionState('docList', docList);
+    // Add other sections...
+  }
+
+  void _saveSectionState(String key, List<Map<String, dynamic>> sectionList) {
+    List<String> savedItems = sectionList.map((item) {
+      return '${item['title']}|${item['isChecked']}|${item['subtitle']}';
+    }).toList();
+    _prefs.setStringList('${widget.tripName}_$key', savedItems);
+  }
+
+  @override
+  void setState(fn) {
+    super.setState(fn);
+    _saveChecklistState(); 
+  }
+
+
   @override
   Widget build(BuildContext context) {
     // Sort unchecked cloth first
@@ -878,17 +936,17 @@ class _ChecklistState extends State<Checklist> {
                 ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: docList.length,
+                  itemCount: sortedDocList.length,
                   itemBuilder: (context, index) {
                     return GestureDetector(
-                      onTap: () => _showAddRemarkDialog(index, docList),
+                      onTap: () => _showAddRemarkDialog(index, sortedDocList),
                       child: ToCheck(
-                        itemList: docList[index]['title'],
-                        checkItem: docList[index]['isChecked'],
-                        subtitle: docList[index]['subtitle'],
+                        itemList: sortedDocList[index]['title'],
+                        checkItem: sortedDocList[index]['isChecked'],
+                        subtitle: sortedDocList[index]['subtitle'],
                         onChanged: (value) {
                           setState(() {
-                            docList[index]['isChecked'] = value ?? false;
+                            sortedDocList[index]['isChecked'] = value ?? false;
                           });
                         },
                       ),
@@ -941,7 +999,7 @@ class _ChecklistState extends State<Checklist> {
                         onTap: () {
                           if (newElectroController.text.isNotEmpty) {
                             setState(() {
-                              docList.insert(0, {
+                              electroList.insert(0, {
                                 'title': newElectroController.text,
                                 'isChecked': false,
                                 'subtitle': '',
@@ -1043,7 +1101,7 @@ class _ChecklistState extends State<Checklist> {
                         onTap: () {
                           if (newHealthController.text.isNotEmpty) {
                             setState(() {
-                              docList.insert(0, {
+                              healthList.insert(0, {
                                 'title': newHealthController.text,
                                 'isChecked': false,
                                 'subtitle': '',
@@ -1145,7 +1203,7 @@ class _ChecklistState extends State<Checklist> {
                         onTap: () {
                           if (newMiscelController.text.isNotEmpty) {
                             setState(() {
-                              docList.insert(0, {
+                              miscelList.insert(0, {
                                 'title': newMiscelController.text,
                                 'isChecked': false,
                                 'subtitle': '',
@@ -1247,7 +1305,7 @@ class _ChecklistState extends State<Checklist> {
                         onTap: () {
                           if (newToiletController.text.isNotEmpty) {
                             setState(() {
-                              docList.insert(0, {
+                              toiletList.insert(0, {
                                 'title': newToiletController.text,
                                 'isChecked': false,
                                 'subtitle': '',
@@ -1349,7 +1407,7 @@ class _ChecklistState extends State<Checklist> {
                         onTap: () {
                           if (newOtherController.text.isNotEmpty) {
                             setState(() {
-                              docList.insert(0, {
+                              otherList.insert(0, {
                                 'title': newOtherController.text,
                                 'isChecked': false,
                                 'subtitle': '',
@@ -1413,5 +1471,7 @@ class _ChecklistState extends State<Checklist> {
         ),
       ),
     );
+    
   }
+  
 }
