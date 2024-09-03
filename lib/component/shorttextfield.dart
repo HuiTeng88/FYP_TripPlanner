@@ -17,7 +17,7 @@ class Shorttextfield extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: Container(
-        width: 100,
+        width: 130,
         child: TextField(
           controller: controller,
           obscureText: obscureText,

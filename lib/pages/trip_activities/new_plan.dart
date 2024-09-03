@@ -85,7 +85,7 @@ class _NewPlanState extends State<NewPlan> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => const AddFlight(),
+                          builder: (context) => AddFlight(userEmail: user!.email!, tripName: widget.tripName, startDate: widget.startDate, endDate: widget.endDate),
                         ),
                       );
                     } else {

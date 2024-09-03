@@ -3,9 +3,16 @@ import 'package:flutter/material.dart';
 class ToCheck extends StatelessWidget {
   final String itemList;
   final bool checkItem;
-  Function(bool?)? onChanged;
+  final String? subtitle; // Add this line for the subtitle
+  final Function(bool?)? onChanged;
 
-  ToCheck({super.key, required this.itemList, required this.checkItem, required this.onChanged});
+  ToCheck({
+    super.key,
+    required this.itemList,
+    required this.checkItem,
+    this.subtitle, // Add this line for the subtitle
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,13 +24,37 @@ class ToCheck extends StatelessWidget {
           color: const Color.fromARGB(255, 192, 203, 243),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Row(
+        child: Column( // Use Column to stack main text and subtitle
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            //checkbox
-            Checkbox(value: checkItem, onChanged: onChanged),
+            Row(
+              children: [
+                // Checkbox
+                Checkbox(value: checkItem, onChanged: onChanged),
 
-            //checklist name
-            Text(itemList),
+                // Checklist name
+                Expanded(
+                  child: Text(
+                    itemList,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (subtitle != null && subtitle!.isNotEmpty) // Conditionally show the subtitle
+              Padding(
+                padding: const EdgeInsets.only(left: 40), // Indent the subtitle
+                child: Text(
+                  subtitle!,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey,
+                  ),
+                ),
+              ),
           ],
         ),
       ),

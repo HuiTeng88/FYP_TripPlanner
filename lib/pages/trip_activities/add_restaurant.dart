@@ -170,7 +170,7 @@ class _AddRestaurantState extends State<AddRestaurant> {
             padding: const EdgeInsets.only(top: 20.0, left: 20.0),
             child: IconButton(
               icon: const Icon(
-                Icons.restaurant,
+                Icons.arrow_back,
                 size: 30,
                 color: Colors.black,
               ),
@@ -182,9 +182,16 @@ class _AddRestaurantState extends State<AddRestaurant> {
 
           // Title
           title: const Padding(
-            padding: EdgeInsets.only(top: 30.0, left: 20.0),
+            padding: EdgeInsets.only(top: 30.0, right: 10.0),
             child: Row(
               children: [
+                Icon(
+                  Icons.restaurant,
+                  size: 30,
+                ),
+                SizedBox(
+                  width: 10,
+                ),
                 // Title text
                 Text(
                   "Add Restaurant",
@@ -290,7 +297,7 @@ class _AddRestaurantState extends State<AddRestaurant> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 50),
+                    const SizedBox(width: 30),
                     GestureDetector(
                       onTap: () {
                         _restTime(context);

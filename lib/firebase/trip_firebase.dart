@@ -52,7 +52,7 @@ class FirestoreService {
   //-----------------------CHECKLIST-----------------------------------------------------
   //add new cloth checklist
   Future<void> newChecklist(String userEmail, String tripName, String checklistItem) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Checklist').doc(checklistItem).set({
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Checklist').doc('Cloth').collection('Checked').doc(checklistItem).set({
       'item': checklistItem,
       'checked': false,
       'timestamp': FieldValue.serverTimestamp(),
@@ -61,7 +61,7 @@ class FirestoreService {
 
   //read cloth checklist
   Stream<QuerySnapshot> getChecklistStream(String userEmail, String tripName) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Checklist').orderBy('timestamp', descending: true).snapshots();
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Checklist').doc('Cloth').collection('Checked').orderBy('timestamp', descending: true).snapshots();
   }
 
   //----------------PLAN---------------------------------------------------------------------------
@@ -82,7 +82,26 @@ class FirestoreService {
         .collection('trips')
         .doc(tripName)
         .collection('Plan')
-        .orderBy('time', descending: false) // Order by 'time' in ascending order
+        .orderBy('date', descending: false) 
+        //.orderBy('time', descending: false) 
         .snapshots();
+  }
+
+  //add new flight
+  Future<void> addNewFlight(String userEmail, String tripName, arrivalPlace, departPlace, arrivalAirline, departAirline, departFlightNum, arrivalFlightNum, departTime, arrivalTime, departDate, arrivalDate, arrivalSeat, departSeat) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('Itinerary').doc(arrivalPlace).set({
+      'arrivalPlace ': arrivalPlace,
+      'departPlace': departPlace,
+      'arrivalAirline' : arrivalAirline,
+      'departAirline' : departAirline,
+      'arrivalFlightNum' : arrivalFlightNum,
+      'departFlightNum ' : departFlightNum,
+      'arrivalTime' : arrivalTime,
+      'departTime' : departTime,
+      'arrivalDate' : arrivalDate,
+      'departDate' : departDate,
+      'arrivalSeat' : arrivalSeat,
+      'departSeat' : departSeat,
+    });
   }
 }

@@ -49,7 +49,7 @@ class _TripDetailState extends State<TripDetail> {
   }
 
   Future<void> editTrip() async {
-    Navigator.pushReplacement(
+    Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => UpdateTrip(
@@ -337,7 +337,6 @@ class _TripDetailState extends State<TripDetail> {
                           Text('Address: $restaurantAddress'),
                         ],
                       ),
-                      trailing: Icon(Icons.restaurant),
                     );
                   },
                 );

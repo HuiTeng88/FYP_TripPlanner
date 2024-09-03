@@ -78,13 +78,9 @@ class _LoginState extends State<Login> {
         emailController.text,
         passwordController.text,
       );
-
-      // Show success message if the widget is still mounted
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('User information saved successfully!')),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('SignIn successfully!')),
+      );
     } catch (e) {
       if (mounted) {
         errorMsg('Failed to save user information: $e');
@@ -128,65 +124,141 @@ class _LoginState extends State<Login> {
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
       body: SafeArea(
         child: SingleChildScrollView(
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(height: 80),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 80),
 
-                // Logo
-                const Icon(
-                  Icons.card_travel,
-                  size: 150,
-                ),
-
-                const SizedBox(height: 30),
-
-                // Welcome back
-                const Text(
-                  'Welcome Back!',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                  // Logo
+                  const Icon(
+                    Icons.card_travel,
+                    size: 150,
                   ),
-                ),
 
-                const SizedBox(height: 30),
+                  const SizedBox(height: 30),
 
-                // Email text field
-                MyTextField(
-                  controller: emailController,
-                  hintText: 'Email',
-                  obscureText: false,
-                ),
+                  // Welcome back
+                  const Text(
+                    'Welcome Back!',
+                    style: TextStyle(
+                      color: Color.fromARGB(255, 87, 87, 87),
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
 
-                const SizedBox(height: 20),
+                  const SizedBox(height: 30),
 
-                // Password text field
-                MyTextField(
-                  controller: passwordController,
-                  hintText: 'Password',
-                  obscureText: true,
-                ),
+                  // Email text field
+                  MyTextField(
+                    controller: emailController,
+                    hintText: 'Email',
+                    obscureText: false,
+                  ),
 
-                const SizedBox(height: 10),
+                  const SizedBox(height: 20),
 
-                // Forgot password
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 25),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                  // Password text field
+                  MyTextField(
+                    controller: passwordController,
+                    hintText: 'Password',
+                    obscureText: true,
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // Forgot password
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 25),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => const ForgotPassword()),
+                            );
+                          },
+                          child: const Text(
+                            'Forgot Password?',
+                            style: TextStyle(
+                              color: Colors.blue,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Sign in button
+                  MyButton(
+                    text: 'Sign In',
+                    onTap: signUserIn,
+                  ),
+
+                  const SizedBox(height: 25),
+
+                  // Continue with
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 25.0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Divider(
+                            thickness: 0.5,
+                            color: Colors.grey[400],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                          child: Text(
+                            'Or Continue With',
+                            style: TextStyle(color: Colors.grey[600]),
+                          ),
+                        ),
+                        Expanded(
+                          child: Divider(thickness: 0.5, color: Colors.grey[400]),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 25),
+
+                  // Google sign-in
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      SquareTile(
+                        onTap: () => AuthGoogle().signInWithGoogle(),
+                        imagePath: 'lib/images/google.png',
+                        height: 50,
+                        width: 300,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 25),
+
+                  // Register now
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Not a member?',
+                        style: TextStyle(color: Colors.grey[600]),
+                      ),
+                      const SizedBox(width: 5),
                       GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => const ForgotPassword()),
-                          );
-                        },
+                        onTap: widget.onTap,
                         child: const Text(
-                          'Forgot Password?',
+                          'REGISTER NOW',
                           style: TextStyle(
                             color: Colors.blue,
                             fontWeight: FontWeight.bold,
@@ -195,81 +267,8 @@ class _LoginState extends State<Login> {
                       ),
                     ],
                   ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Sign in button
-                MyButton(
-                  text: 'Sign In',
-                  onTap: signUserIn,
-                ),
-
-                const SizedBox(height: 25),
-
-                // Continue with
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 25.0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Divider(
-                          thickness: 0.5,
-                          color: Colors.grey[400],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                        child: Text(
-                          'Or Continue With',
-                          style: TextStyle(color: Colors.grey[600]),
-                        ),
-                      ),
-                      Expanded(
-                        child: Divider(thickness: 0.5, color: Colors.grey[400]),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 25),
-
-                // Google sign-in
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SquareTile(
-                      onTap: () => AuthGoogle().signInWithGoogle(),
-                      imagePath: 'lib/images/google.png',
-                      height: 50,
-                      width: 350,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 25),
-
-                // Register now
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Not a member?',
-                      style: TextStyle(color: Colors.grey[600]),
-                    ),
-                    const SizedBox(width: 5),
-                    GestureDetector(
-                      onTap: widget.onTap,
-                      child: const Text(
-                        'REGISTER NOW',
-                        style: TextStyle(
-                          color: Colors.blue,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
