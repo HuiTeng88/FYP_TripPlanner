@@ -265,7 +265,7 @@ class _ChecklistState extends State<Checklist> {
   ];
 
   //health list
-  List<Map<String, dynamic>> healtList = [
+  List<Map<String, dynamic>> healthList = [
     {
       'title': 'Hand sanitizer',
       'isChecked': false,
@@ -469,7 +469,7 @@ class _ChecklistState extends State<Checklist> {
     },
   ];
 
-  void _showAddSubtitleDialog(int index, List<Map<String, dynamic>> list) {
+  void _showAddRemarkDialog(int index, List<Map<String, dynamic>> list) {
     final TextEditingController subtitleController = TextEditingController();
     subtitleController.text = list[index]['subtitle'];
 
@@ -505,9 +505,33 @@ class _ChecklistState extends State<Checklist> {
 
   @override
   Widget build(BuildContext context) {
-    // Sort list to show unchecked items first
+    // Sort unchecked cloth first
     List<Map<String, dynamic>> sortedClothList = List.from(clothList);
     sortedClothList.sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
+
+    // Sort unchecked doc first
+    List<Map<String, dynamic>> sortedDocList = List.from(docList);
+    sortedDocList.sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
+
+    // Sort unchecked electronic first
+    List<Map<String, dynamic>> sortedElectroList = List.from(electroList);
+    sortedElectroList.sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
+
+    // Sort unchecked health first
+    List<Map<String, dynamic>> sortedHealthList = List.from(healthList);
+    sortedHealthList.sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
+
+    // Sort unchecked micel first
+    List<Map<String, dynamic>> sortedMiscelList = List.from(miscelList);
+    sortedMiscelList.sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
+
+    // Sort unchecked other first
+    List<Map<String, dynamic>> sortedOtherList = List.from(otherList);
+    sortedOtherList.sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
+
+    // Sort unchecked toilet first
+    List<Map<String, dynamic>> sortedToiletList = List.from(toiletList);
+    sortedToiletList.sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
 
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
@@ -758,7 +782,7 @@ class _ChecklistState extends State<Checklist> {
                   itemCount: sortedClothList.length,
                   itemBuilder: (context, index) {
                     return GestureDetector(
-                      onLongPress: () => _showAddSubtitleDialog(index, sortedClothList),
+                      onTap: () => _showAddRemarkDialog(index, sortedClothList),
                       child: ToCheck(
                         itemList: sortedClothList[index]['title'],
                         checkItem: sortedClothList[index]['isChecked'],
@@ -857,7 +881,7 @@ class _ChecklistState extends State<Checklist> {
                   itemCount: docList.length,
                   itemBuilder: (context, index) {
                     return GestureDetector(
-                      onLongPress: () => _showAddSubtitleDialog(index, docList),
+                      onTap: () => _showAddRemarkDialog(index, docList),
                       child: ToCheck(
                         itemList: docList[index]['title'],
                         checkItem: docList[index]['isChecked'],
@@ -873,6 +897,517 @@ class _ChecklistState extends State<Checklist> {
                 ),
               ],
               const SizedBox(height: 10),
+// Electro Section Header (clickable)
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    isElectroSectionVisible = !isElectroSectionVisible;
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                  color: const Color.fromARGB(255, 211, 211, 211),
+                  alignment: Alignment.centerLeft,
+                  child: const Row(
+                    children: [
+                      Icon(Icons.devices, color: Color.fromARGB(255, 87, 87, 87)),
+                      SizedBox(width: 10),
+                      Text(
+                        'Electronics ',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 87, 87, 87),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Electro Section Content (toggle visibility)
+              if (isElectroSectionVisible) ...[
+                Padding(
+                  padding: const EdgeInsets.only(left: 40.0),
+                  child: Row(
+                    children: [
+                      Shorttextfield(
+                        controller: newElectroController,
+                        hintText: 'Enter new item',
+                        obscureText: false,
+                      ),
+                      const SizedBox(width: 10),
+                      GestureDetector(
+                        onTap: () {
+                          if (newElectroController.text.isNotEmpty) {
+                            setState(() {
+                              docList.insert(0, {
+                                'title': newElectroController.text,
+                                'isChecked': false,
+                                'subtitle': '',
+                              });
+                              newElectroController.clear();
+                            });
+                          }
+                        },
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Container(
+                              width: 70,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.rectangle,
+                                borderRadius: BorderRadius.circular(5),
+                                color: const Color.fromARGB(255, 150, 172, 252),
+                              ),
+                            ),
+                            const Text(
+                              'Add',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: sortedElectroList.length,
+                  itemBuilder: (context, index) {
+                    return GestureDetector(
+                      onTap: () => _showAddRemarkDialog(index, sortedElectroList),
+                      child: ToCheck(
+                        itemList: sortedElectroList[index]['title'],
+                        checkItem: sortedElectroList[index]['isChecked'],
+                        subtitle: sortedElectroList[index]['subtitle'],
+                        onChanged: (value) {
+                          setState(() {
+                            sortedElectroList[index]['isChecked'] = value ?? false;
+                          });
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ],
+              const SizedBox(height: 10),
+
+              // health Section Header (clickable)
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    isHealthSectionVisible = !isHealthSectionVisible;
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                  color: const Color.fromARGB(255, 211, 211, 211),
+                  alignment: Alignment.centerLeft,
+                  child: const Row(
+                    children: [
+                      Icon(Icons.health_and_safety, color: Color.fromARGB(255, 87, 87, 87)),
+                      SizedBox(width: 10),
+                      Text(
+                        'Healths ',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 87, 87, 87),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // health Section Content (toggle visibility)
+              if (isHealthSectionVisible) ...[
+                Padding(
+                  padding: const EdgeInsets.only(left: 40.0),
+                  child: Row(
+                    children: [
+                      Shorttextfield(
+                        controller: newHealthController,
+                        hintText: 'Enter new item',
+                        obscureText: false,
+                      ),
+                      const SizedBox(width: 10),
+                      GestureDetector(
+                        onTap: () {
+                          if (newHealthController.text.isNotEmpty) {
+                            setState(() {
+                              docList.insert(0, {
+                                'title': newHealthController.text,
+                                'isChecked': false,
+                                'subtitle': '',
+                              });
+                              newHealthController.clear();
+                            });
+                          }
+                        },
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Container(
+                              width: 70,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.rectangle,
+                                borderRadius: BorderRadius.circular(5),
+                                color: const Color.fromARGB(255, 150, 172, 252),
+                              ),
+                            ),
+                            const Text(
+                              'Add',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: sortedHealthList.length,
+                  itemBuilder: (context, index) {
+                    return GestureDetector(
+                      onTap: () => _showAddRemarkDialog(index, sortedHealthList),
+                      child: ToCheck(
+                        itemList: sortedHealthList[index]['title'],
+                        checkItem: sortedHealthList[index]['isChecked'],
+                        subtitle: sortedHealthList[index]['subtitle'],
+                        onChanged: (value) {
+                          setState(() {
+                            sortedHealthList[index]['isChecked'] = value ?? false;
+                          });
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ],
+              const SizedBox(height: 10),
+
+              // miscel Section Header (clickable)
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    isMiscelSectionVisible = !isMiscelSectionVisible;
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                  color: const Color.fromARGB(255, 211, 211, 211),
+                  alignment: Alignment.centerLeft,
+                  child: const Row(
+                    children: [
+                      Icon(Icons.settings, color: Color.fromARGB(255, 87, 87, 87)),
+                      SizedBox(width: 10),
+                      Text(
+                        'Miscellaneous ',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 87, 87, 87),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // miscel Section Content (toggle visibility)
+              if (isMiscelSectionVisible) ...[
+                Padding(
+                  padding: const EdgeInsets.only(left: 40.0),
+                  child: Row(
+                    children: [
+                      Shorttextfield(
+                        controller: newMiscelController,
+                        hintText: 'Enter new item',
+                        obscureText: false,
+                      ),
+                      const SizedBox(width: 10),
+                      GestureDetector(
+                        onTap: () {
+                          if (newMiscelController.text.isNotEmpty) {
+                            setState(() {
+                              docList.insert(0, {
+                                'title': newMiscelController.text,
+                                'isChecked': false,
+                                'subtitle': '',
+                              });
+                              newMiscelController.clear();
+                            });
+                          }
+                        },
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Container(
+                              width: 70,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.rectangle,
+                                borderRadius: BorderRadius.circular(5),
+                                color: const Color.fromARGB(255, 150, 172, 252),
+                              ),
+                            ),
+                            const Text(
+                              'Add',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: sortedMiscelList.length,
+                  itemBuilder: (context, index) {
+                    return GestureDetector(
+                      onTap: () => _showAddRemarkDialog(index, sortedMiscelList),
+                      child: ToCheck(
+                        itemList: sortedMiscelList[index]['title'],
+                        checkItem: sortedMiscelList[index]['isChecked'],
+                        subtitle: sortedMiscelList[index]['subtitle'],
+                        onChanged: (value) {
+                          setState(() {
+                            sortedMiscelList[index]['isChecked'] = value ?? false;
+                          });
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ],
+              const SizedBox(height: 10),
+
+              // toilet Section Header (clickable)
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    isToiletSectionVisible = !isToiletSectionVisible;
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                  color: const Color.fromARGB(255, 211, 211, 211),
+                  alignment: Alignment.centerLeft,
+                  child: const Row(
+                    children: [
+                      Icon(Icons.wash, color: Color.fromARGB(255, 87, 87, 87)),
+                      SizedBox(width: 10),
+                      Text(
+                        'Toiletries ',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 87, 87, 87),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // toilet Section Content (toggle visibility)
+              if (isToiletSectionVisible) ...[
+                Padding(
+                  padding: const EdgeInsets.only(left: 40.0),
+                  child: Row(
+                    children: [
+                      Shorttextfield(
+                        controller: newToiletController,
+                        hintText: 'Enter new item',
+                        obscureText: false,
+                      ),
+                      const SizedBox(width: 10),
+                      GestureDetector(
+                        onTap: () {
+                          if (newToiletController.text.isNotEmpty) {
+                            setState(() {
+                              docList.insert(0, {
+                                'title': newToiletController.text,
+                                'isChecked': false,
+                                'subtitle': '',
+                              });
+                              newToiletController.clear();
+                            });
+                          }
+                        },
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Container(
+                              width: 70,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.rectangle,
+                                borderRadius: BorderRadius.circular(5),
+                                color: const Color.fromARGB(255, 150, 172, 252),
+                              ),
+                            ),
+                            const Text(
+                              'Add',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: sortedToiletList.length,
+                  itemBuilder: (context, index) {
+                    return GestureDetector(
+                      onTap: () => _showAddRemarkDialog(index, sortedToiletList),
+                      child: ToCheck(
+                        itemList: sortedToiletList[index]['title'],
+                        checkItem: sortedToiletList[index]['isChecked'],
+                        subtitle: sortedToiletList[index]['subtitle'],
+                        onChanged: (value) {
+                          setState(() {
+                            sortedToiletList[index]['isChecked'] = value ?? false;
+                          });
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ],
+              const SizedBox(height: 10),
+
+              // other Section Header (clickable)
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    isOtherSectionVisible = !isOtherSectionVisible;
+                  });
+                },
+                child: Container(
+                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                  color: const Color.fromARGB(255, 211, 211, 211),
+                  alignment: Alignment.centerLeft,
+                  child: const Row(
+                    children: [
+                      Icon(Icons.more_horiz, color: Color.fromARGB(255, 87, 87, 87)),
+                      SizedBox(width: 10),
+                      Text(
+                        'Others ',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 87, 87, 87),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // other Section Content (toggle visibility)
+              if (isOtherSectionVisible) ...[
+                Padding(
+                  padding: const EdgeInsets.only(left: 40.0),
+                  child: Row(
+                    children: [
+                      Shorttextfield(
+                        controller: newOtherController,
+                        hintText: 'Enter new item',
+                        obscureText: false,
+                      ),
+                      const SizedBox(width: 10),
+                      GestureDetector(
+                        onTap: () {
+                          if (newOtherController.text.isNotEmpty) {
+                            setState(() {
+                              docList.insert(0, {
+                                'title': newOtherController.text,
+                                'isChecked': false,
+                                'subtitle': '',
+                              });
+                              newOtherController.clear();
+                            });
+                          }
+                        },
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Container(
+                              width: 70,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.rectangle,
+                                borderRadius: BorderRadius.circular(5),
+                                color: const Color.fromARGB(255, 150, 172, 252),
+                              ),
+                            ),
+                            const Text(
+                              'Add',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: sortedOtherList.length,
+                  itemBuilder: (context, index) {
+                    return GestureDetector(
+                      onTap: () => _showAddRemarkDialog(index, sortedOtherList),
+                      child: ToCheck(
+                        itemList: sortedOtherList[index]['title'],
+                        checkItem: sortedOtherList[index]['isChecked'],
+                        subtitle: sortedOtherList[index]['subtitle'],
+                        onChanged: (value) {
+                          setState(() {
+                            sortedOtherList[index]['isChecked'] = value ?? false;
+                          });
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ],
+              const SizedBox(height: 10),
+
+
             ],
           ),
         ),

@@ -4,7 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 class FirestoreService {
   final CollectionReference tripCollection = FirebaseFirestore.instance.collection('users');
 
-  //add user to collection
+  // Add user to collection
   Future<void> addUser(String userEmail, String password) {
     return tripCollection.doc(userEmail).set({
       'email': userEmail,
@@ -12,9 +12,17 @@ class FirestoreService {
     });
   }
 
-//-----------------------TRIP-----------------------------------------------------
-  //add new trip
-  Future<void> addNewTrip(String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, String budget) {
+  //-----------------------TRIP-----------------------------------------------------
+  // Add new trip
+  Future<void> addNewTrip(
+      String userEmail,
+      String tripName,
+      String destination,
+      String description,
+      String startDate,
+      String endDate,
+      String currency,
+      String budget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).set({
       'tripName': tripName,
       'destination': destination,
@@ -31,8 +39,16 @@ class FirestoreService {
     return tripCollection.doc(userEmail).collection('trips').orderBy('startDate', descending: true).snapshots();
   }
 
-// update trip
-  Future<void> updateTrip(String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, String budget) {
+  // Update trip
+  Future<void> updateTrip(
+      String userEmail,
+      String tripName,
+      String destination,
+      String description,
+      String startDate,
+      String endDate,
+      String currency,
+      String budget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).update({
       'tripName': tripName,
       'destination': destination,
@@ -45,12 +61,12 @@ class FirestoreService {
   }
 
   // Delete trip
-  Future<void> deleteTrip(String userEmail, tripName) async {
+  Future<void> deleteTrip(String userEmail, String tripName) async {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).delete();
   }
 
   //-----------------------CHECKLIST-----------------------------------------------------
-  //add new cloth checklist
+  // Add new cloth checklist
   Future<void> newChecklist(String userEmail, String tripName, String checklistItem) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Checklist').doc('Cloth').collection('Checked').doc(checklistItem).set({
       'item': checklistItem,
@@ -59,14 +75,21 @@ class FirestoreService {
     });
   }
 
-  //read cloth checklist
+  // Read cloth checklist
   Stream<QuerySnapshot> getChecklistStream(String userEmail, String tripName) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Checklist').doc('Cloth').collection('Checked').orderBy('timestamp', descending: true).snapshots();
   }
 
   //----------------PLAN---------------------------------------------------------------------------
-  //add new restaurant
-  Future<void> addNewRestaurant(String userEmail, String tripName, String restName, String restDate, String restTime, String restAdd, String restConf) {
+  // Add new restaurant
+  Future<void> addNewRestaurant(
+      String userEmail,
+      String tripName,
+      String restName,
+      String restDate,
+      String restTime,
+      String restAdd,
+      String restConf) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc(restName).set({
       'restaurant': restName,
       'date': restDate,
@@ -82,26 +105,69 @@ class FirestoreService {
         .collection('trips')
         .doc(tripName)
         .collection('Plan')
-        .orderBy('date', descending: false) 
+        .orderBy('date', descending: false)
         //.orderBy('time', descending: false) 
         .snapshots();
   }
 
-  //add new flight
-  Future<void> addNewFlight(String userEmail, String tripName, arrivalPlace, departPlace, arrivalAirline, departAirline, departFlightNum, arrivalFlightNum, departTime, arrivalTime, departDate, arrivalDate, arrivalSeat, departSeat) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('Itinerary').doc(arrivalPlace).set({
-      'arrivalPlace ': arrivalPlace,
+  // Add new flight
+  Future<void> addNewFlight(
+      String userEmail,
+      String tripName,
+      String arrivalPlace,
+      String departPlace,
+      String arrivalAirline,
+      String departAirline,
+      String departFlightNum,
+      String arrivalFlightNum,
+      String departTime,
+      String arrivalTime,
+      String departDate,
+      String arrivalDate,
+      String arrivalSeat,
+      String departSeat) {
+    return tripCollection
+        .doc(userEmail)
+        .collection('trips')
+        .doc(tripName)
+        .collection('Plan')
+        .doc('Flight')
+        .collection('Itinerary')
+        .doc(arrivalPlace)
+        .set({
+      'arrivalPlace': arrivalPlace,
       'departPlace': departPlace,
-      'arrivalAirline' : arrivalAirline,
-      'departAirline' : departAirline,
-      'arrivalFlightNum' : arrivalFlightNum,
-      'departFlightNum ' : departFlightNum,
-      'arrivalTime' : arrivalTime,
-      'departTime' : departTime,
-      'arrivalDate' : arrivalDate,
-      'departDate' : departDate,
-      'arrivalSeat' : arrivalSeat,
-      'departSeat' : departSeat,
+      'arrivalAirline': arrivalAirline,
+      'departAirline': departAirline,
+      'arrivalFlightNum': arrivalFlightNum,
+      'departFlightNum': departFlightNum,
+      'arrivalTime': arrivalTime,
+      'departTime': departTime,
+      'arrivalDate': arrivalDate,
+      'departDate': departDate,
+      'arrivalSeat': arrivalSeat,
+      'departSeat': departSeat,
     });
+  }
+
+  // Update checklist with batch write
+  Future<void> updateChecklist(String email, String tripName, List<Map<String, dynamic>> items) async {
+    final batch = FirebaseFirestore.instance.batch();
+
+    for (var item in items) {
+      final docRef = tripCollection
+          .doc(email)
+          .collection('trips')
+          .doc(tripName)
+          .collection('Checklist')
+          .doc(item['title']);
+      batch.set(docRef, {
+        'isChecked': item['isChecked'],
+        'subtitle': item['subtitle'],
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
   }
 }
