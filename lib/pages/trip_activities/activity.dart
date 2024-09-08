@@ -7,33 +7,58 @@ import 'package:google_places_flutter/google_places_flutter.dart';
 import 'package:google_places_flutter/model/place_details.dart';
 import 'package:intl/intl.dart';
 
-class AddRestaurant extends StatefulWidget {
+class Activity extends StatefulWidget {
   final String userEmail;
   final String tripName;
   final String startDate;
   final String endDate;
+  final String actName; // Add the missing fields
+  final String actDate;
+  final String actTime;
+  final String actAddress;
+  final String actBudget;
 
-  const AddRestaurant({super.key, required this.userEmail, required this.tripName, required this.startDate, required this.endDate});
+  const Activity({
+    super.key, 
+    required this.userEmail, 
+    required this.tripName, 
+    required this.startDate, 
+    required this.endDate, 
+    required this.actName, // Add required keyword here
+    required this.actDate, 
+    required this.actTime,
+    required this.actAddress, // Add new field
+    required this.actBudget, // Add new field
+  });
 
   @override
-  State<AddRestaurant> createState() => _AddRestaurantState();
+  State<Activity> createState() => _ActivityState();
 }
 
-class _AddRestaurantState extends State<AddRestaurant> {
+class _ActivityState extends State<Activity> {
   // Firestore service
   final FirestoreService firestoreService = FirestoreService();
 
   // Text editing controllers
-  final restNameController = TextEditingController();
-  final restTimeController = TextEditingController();
-  final restDateController = TextEditingController();
-  final restAddController = TextEditingController();
-  final restPhoneController = TextEditingController();
-  final restConfController = TextEditingController();
-  final restBudgetController = TextEditingController();
+  final actNameController = TextEditingController();
+  final actTimeController = TextEditingController();
+  final actDateController = TextEditingController();
+  final actAddController = TextEditingController();
+  final actConfController = TextEditingController();
+  final actBudgetController = TextEditingController();
+
+    @override
+  void initState() {
+    super.initState();
+    actNameController.text = widget.actName;
+   actDateController.text = widget.actDate;
+    actTimeController.text = widget.actTime;
+    actAddController.text = widget.actAddress;
+    actBudgetController.text = widget.actBudget;
+  }
 
   // Date picker
-  Future<void> _restDate(BuildContext context) async {
+  Future<void> _actDate(BuildContext context) async {
     final DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
@@ -42,34 +67,34 @@ class _AddRestaurantState extends State<AddRestaurant> {
     );
     if (pickedDate != null) {
       setState(() {
-        restDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
+        actDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
       });
     }
   }
 
   // Time picker
-  Future<void> _restTime(BuildContext context) async {
+  Future<void> _actTime(BuildContext context) async {
     final TimeOfDay? pickedTime = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.now(),
     );
     if (pickedTime != null) {
       setState(() {
-        restTimeController.text = pickedTime.format(context);
+        actTimeController.text = pickedTime.format(context);
       });
     }
   }
 
   Future<void> _save() async {
     // Check if any required fields are empty
-    if (restNameController.text.isEmpty || restDateController.text.isEmpty) {
+    if (actNameController.text.isEmpty || actDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
       return; // Return immediately after showing the error message
     }
 
     // Parse the dates only after confirming that the date field is not empty
     try {
-      final selectedDate = DateTime.parse(restDateController.text);
+      final selectedDate = DateTime.parse(actDateController.text);
       final startDate = DateTime.parse(widget.startDate);
       final endDate = DateTime.parse(widget.endDate);
 
@@ -94,24 +119,24 @@ class _AddRestaurantState extends State<AddRestaurant> {
     }
 
     try {
-      await firestoreService.addNewRestaurant(
+      await firestoreService.addNewActivity(
         user.email!,
         widget.tripName,
-        restNameController.text,
-        restDateController.text,
-        restTimeController.text,
-        restAddController.text,
-        restConfController.text,
-        restBudgetController.text
+        actNameController.text,
+        actDateController.text,
+        actTimeController.text,
+        actAddController.text,
+        actConfController.text,
+        actBudgetController.text
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Restaurant saved successfully!')),
+        const SnackBar(content: Text('Activity saved successfully!')),
       );
 
       Navigator.pop(context);
     } catch (e) {
-      errorMsg('Failed to save restaurant');
+      errorMsg('Failed to save activity');
     }
   }
 
@@ -188,7 +213,7 @@ class _AddRestaurantState extends State<AddRestaurant> {
             child: Row(
               children: [
                 Icon(
-                  Icons.restaurant,
+                  Icons.directions_walk,
                   size: 30,
                 ),
                 SizedBox(
@@ -196,7 +221,7 @@ class _AddRestaurantState extends State<AddRestaurant> {
                 ),
                 // Title text
                 Text(
-                  "Add Restaurant",
+                  "Activity",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 25,
@@ -217,11 +242,11 @@ class _AddRestaurantState extends State<AddRestaurant> {
               children: [
                 const SizedBox(height: 20),
 
-                // Restaurant name with Google Places Autocomplete
+                // Activity name with Google Places Autocomplete
                 const Row(
                   children: [
                     Text(
-                      'Restaurant name : ',
+                      'Activity name : ',
                       style: TextStyle(
                         color: Color.fromARGB(255, 87, 87, 87),
                         fontSize: 18,
@@ -240,10 +265,10 @@ class _AddRestaurantState extends State<AddRestaurant> {
                 ),
 
                 GooglePlaceAutoCompleteTextField(
-                  textEditingController: restNameController,
+                  textEditingController: actNameController,
                   googleAPIKey: "AIzaSyBdICDWX-tfLSchGycjUvwR9IYpsg4idhQ",
                   inputDecoration: InputDecoration(
-                    hintText: 'Enter restaurant name',
+                    hintText: 'Enter activity place',
                     hintStyle: TextStyle(color: Colors.grey[500]),
                     filled: false,
                     fillColor: const Color.fromARGB(255, 220, 228, 255),
@@ -261,14 +286,14 @@ class _AddRestaurantState extends State<AddRestaurant> {
                     String mainText = prediction.structuredFormatting?.mainText ?? '';
                     String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
 
-                    restNameController.text = mainText;
-                    restAddController.text = secondaryText;
+                    actNameController.text = mainText;
+                    actAddController.text = secondaryText;
                   },
                   itemClick: (prediction) {
-                    restNameController.text = prediction.structuredFormatting?.mainText ?? '';
-                    restAddController.text = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
-                    restNameController.selection = TextSelection.fromPosition(
-                      TextPosition(offset: restNameController.text.length),
+                    actNameController.text = prediction.structuredFormatting?.mainText ?? '';
+                   actAddController.text = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
+                    actNameController.selection = TextSelection.fromPosition(
+                      TextPosition(offset: actNameController.text.length),
                     );
                   },
                 ),
@@ -310,11 +335,11 @@ class _AddRestaurantState extends State<AddRestaurant> {
                   children: [
                     GestureDetector(
                       onTap: () {
-                        _restDate(context);
+                        _actDate(context);
                       },
                       child: AbsorbPointer(
                         child: Shorttextfield(
-                          controller: restDateController,
+                          controller: actDateController,
                           hintText: 'Select date',
                           obscureText: false,
                         ),
@@ -323,11 +348,11 @@ class _AddRestaurantState extends State<AddRestaurant> {
                     const SizedBox(width: 30),
                     GestureDetector(
                       onTap: () {
-                        _restTime(context);
+                        _actTime(context);
                       },
                       child: AbsorbPointer(
                         child: Shorttextfield(
-                          controller: restTimeController,
+                          controller: actTimeController,
                           hintText: 'Select time',
                           obscureText: false,
                         ),
@@ -350,29 +375,12 @@ class _AddRestaurantState extends State<AddRestaurant> {
 
                 // Address input field
                 MyTextField(
-                  controller: restAddController,
+                  controller: actAddController,
                   hintText: 'Address',
                   obscureText: false,
                 ),
 
-                const SizedBox(height: 40),
-
-                // Phone number
-                const Text(
-                  '#Confirmation : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Phone number input field
-                MyTextField(
-                  controller: restConfController,
-                  hintText: 'Enter confirmation details',
-                  obscureText: false,
-                ),
+            
 
                 const SizedBox(height: 20),
 
@@ -392,7 +400,7 @@ class _AddRestaurantState extends State<AddRestaurant> {
 
                 const SizedBox(height: 10),
 
-                // Phone number
+                // budget
                 const Text(
                   'Budget : ',
                   style: TextStyle(
@@ -402,9 +410,9 @@ class _AddRestaurantState extends State<AddRestaurant> {
                   ),
                 ),
 
-                // Phone number input field
+                // budget
                 MyTextField(
-                  controller: restBudgetController,
+                  controller: actBudgetController,
                   hintText: 'Enter budget',
                   obscureText: false,
                 ),

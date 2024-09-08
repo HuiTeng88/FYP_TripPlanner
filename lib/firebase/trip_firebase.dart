@@ -90,6 +90,31 @@ class FirestoreService {
         .snapshots();
   }
 
+  // Add new activity
+  Future<void> addNewActivity(String userEmail, String tripName, String actName, String actDate, String actTime, String actAdd, String actConf, actBudget) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).set({
+      'activityName': actName,
+      'date': actDate,
+      'time': actTime,
+      'address': actAdd,
+      'confirmation': actConf,
+      'budget': actBudget,
+    });
+  }
+
+  Stream<QuerySnapshot> getActivityStream(String userEmail, String tripName) {
+    return tripCollection
+        .doc(userEmail)
+        .collection('trips')
+        .doc(tripName)
+        .collection('Plan')
+        .doc('Activity')
+        .collection('List')
+        .orderBy('date', descending: false)
+        //.orderBy('time', descending: false)
+        .snapshots();
+  }
+
   // Add new flight
   Future<void> addNewFlight(String userEmail, String tripName, String arrivalPlace, String departPlace, String arrivalAirline, String departAirline, String departFlightNum, String arrivalFlightNum, String departTime, String arrivalTime, String departDate, String arrivalDate, String arrivalSeat, String departSeat) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('List').doc(arrivalPlace).set({

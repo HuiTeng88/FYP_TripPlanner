@@ -6,8 +6,11 @@ import 'package:fyp/pages/budget/budget.dart';
 import 'package:fyp/pages/checklist/checklist.dart';
 import 'package:fyp/pages/trip/new_trip.dart';
 import 'package:fyp/pages/trip/update_trip.dart';
+import 'package:fyp/pages/trip_activities/activity.dart';
 import 'package:fyp/pages/trip_activities/new_plan.dart';
+import 'package:fyp/pages/trip_activities/restaurant.dart';
 import 'package:intl/intl.dart';
+import 'package:rxdart/rxdart.dart';
 
 class TripDetail extends StatefulWidget {
   final String tripName;
@@ -306,37 +309,164 @@ class _TripDetailState extends State<TripDetail> {
             ),
           ),
           Expanded(
-            child: StreamBuilder<QuerySnapshot>(
-              stream: firestoreService.getRestaurantStream(user!.email!, widget.tripName),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
+            child: StreamBuilder<List<QuerySnapshot>>(
+              stream: CombineLatestStream.list([
+                firestoreService.getRestaurantStream(user!.email!, widget.tripName),
+                firestoreService.getArrivalStream(user!.email!, widget.tripName),
+                firestoreService.getActivityStream(user!.email!, widget.tripName), // Fetch activity data
+              ]),
+              builder: (context, snapshots) {
+                if (snapshots.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                // Check if snapshots are not null
+                final restaurantSnapshots = snapshots.data?[0];
+                final flightSnapshots = snapshots.data?[1];
+                final activitySnapshots = snapshots.data?[2]; // Correct index for activity data
+
+                // Check if restaurant, flight, or activity data is missing
+                if ((restaurantSnapshots == null || restaurantSnapshots.docs.isEmpty) && (flightSnapshots == null || flightSnapshots.docs.isEmpty) && (activitySnapshots == null || activitySnapshots.docs.isEmpty)) {
                   return const Center(child: Text('No plan yet.'));
                 }
 
-                final restaurants = snapshot.data!.docs;
-                return ListView.builder(
-                  itemCount: restaurants.length,
-                  itemBuilder: (context, index) {
-                    final restaurant = restaurants[index];
-                    final restaurantName = restaurant['restaurant'] as String;
-                    final restaurantDate = restaurant['date'] as String;
-                    final restaurantTime = restaurant['time'] as String;
-                    final restaurantAddress = restaurant['address'] as String;
+                // Extract restaurant data
+                final restaurantEntries = restaurantSnapshots!.docs.map((doc) {
+                  return {
+                    'type': 'restaurant',
+                    'name': doc['restaurant'],
+                    'date': doc['date'],
+                    'time': doc['time'],
+                    'address': doc['address'],
+                  };
+                }).toList();
 
-                    return ListTile(
-                      title: Text(restaurantName),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Date: $restaurantDate'),
-                          Text('Time: $restaurantTime'),
-                          Text('Address: $restaurantAddress'),
-                        ],
-                      ),
+                // Extract flight data
+                final flightEntries = flightSnapshots!.docs.map((doc) {
+                  return {
+                    'type': 'flight',
+                    'name': doc['arrivalPlace'],
+                    'date': doc['arrivalDate'],
+                    'time': doc['arrivalTime'],
+                    'address': doc['departPlace'],
+                  };
+                }).toList();
+
+                // Extract activity data
+                final activityEntries = activitySnapshots!.docs.map((doc) {
+                  return {
+                    'type': 'activity',
+                    'name': doc['activityName'], // Make sure field names match Firestore
+                    'date': doc['date'], // Use appropriate field for date
+                    'time': doc['time'], // Use appropriate field for time
+                    'address': doc['address'], // Address or activity location
+                  };
+                }).toList();
+
+                // Combine all entries
+                final combinedList = [
+                  ...restaurantEntries,
+                  ...flightEntries,
+                  ...activityEntries,
+                ];
+
+                // Sort by date and time
+                combinedList.sort((a, b) {
+                  final dateA = DateTime.parse(a['date']);
+                  final dateB = DateTime.parse(b['date']);
+                  final timeA = a['time'];
+                  final timeB = b['time'];
+
+                  if (dateA.compareTo(dateB) == 0) {
+                    return timeA.compareTo(timeB); // Sort by time if dates are equal
+                  } else {
+                    return dateA.compareTo(dateB); // Sort by date
+                  }
+                });
+
+                // Display the combined and sorted data
+                return ListView.builder(
+                  itemCount: combinedList.length,
+                  itemBuilder: (context, index) {
+                    final entry = combinedList[index];
+
+                    // Use appropriate icons and actions based on the type of entry (restaurant, flight, etc.)
+                    IconData icon;
+                    VoidCallback onTap; // Declare onTap action
+
+                    switch (entry['type']) {
+                      case 'flight':
+                        icon = Icons.flight;
+                        onTap = () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => UpdateTrip(
+                                tripName: widget.tripName,
+                                destination: entry['address'],
+                                startDate: entry['date'],
+                                endDate: entry['date'],
+                                description: entry['name'],
+                                currency: widget.currency,
+                                budget: widget.budget,
+                              ),
+                            ),
+                          );
+                        };
+                        break;
+                      case 'restaurant':
+                        icon = Icons.restaurant;
+                        onTap = () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => Restaurant(
+                                userEmail: user!.email!,
+                                tripName: widget.tripName,
+                                startDate: widget.startDate,
+                                endDate: widget.endDate,
+                                restName: entry['name'] ?? '',
+                                restDate: entry['date'] ?? '',
+                                restTime: entry['time'] ?? '',
+                                restAddress: entry['address'] ?? '',
+                                restBudget: entry['budget'] ?? '',
+                              ),
+                            ),
+                          );
+                        };
+                        break;
+                      case 'activity':
+                        icon = Icons.directions_walk;
+                        onTap = () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => Activity(
+                                userEmail: user!.email!,
+                                tripName: widget.tripName,
+                                startDate: widget.startDate,
+                                endDate: widget.endDate,
+                                actName: entry['name'] ?? '',
+                                actDate: entry['date'] ?? '',
+                                actTime: entry['time'] ?? '',
+                                actAddress: entry['address'] ?? '',
+                                actBudget: entry['budget'] ?? '',
+                              ),
+                            ),
+                          );
+                        };
+                        break;
+                      default:
+                        icon = Icons.event;
+                        onTap = () {}; // No action for other types
+                    }
+
+                    return _buildTimelineEntry(
+                      time: entry['time'], // Pass the time
+                      icon: icon,
+                      title: entry['name'],
+                      description: entry['address'] ?? '',
+                      onTap: onTap, // Pass the onTap callback
                     );
                   },
                 );
@@ -370,4 +500,61 @@ class _TripDetailState extends State<TripDetail> {
       ),
     );
   }
+}
+
+// Updated _buildTimelineEntry with onTap callback
+Widget _buildTimelineEntry({
+  required String time,
+  required IconData icon,
+  required String title,
+  required String description,
+  required VoidCallback onTap, // Add the onTap callback parameter
+}) {
+  return GestureDetector(
+    onTap: onTap, // Handle tap event
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Column(
+            children: [
+              Text(
+                time,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Icon(icon, size: 30),
+            ],
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  description,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: Colors.grey,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

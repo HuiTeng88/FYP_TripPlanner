@@ -7,19 +7,35 @@ import 'package:google_places_flutter/google_places_flutter.dart';
 import 'package:google_places_flutter/model/place_details.dart';
 import 'package:intl/intl.dart';
 
-class AddRestaurant extends StatefulWidget {
+class Restaurant extends StatefulWidget {
   final String userEmail;
   final String tripName;
   final String startDate;
   final String endDate;
+  final String restName; // Add the missing fields
+  final String restDate;
+  final String restTime;
+  final String restAddress;
+  final String restBudget;
 
-  const AddRestaurant({super.key, required this.userEmail, required this.tripName, required this.startDate, required this.endDate});
+  const Restaurant({
+    super.key, 
+    required this.userEmail, 
+    required this.tripName, 
+    required this.startDate, 
+    required this.endDate, 
+    required this.restName, // Add required keyword here
+    required this.restDate, 
+    required this.restTime,
+    required this.restAddress, // Add new field
+    required this.restBudget, // Add new field
+  });
 
   @override
-  State<AddRestaurant> createState() => _AddRestaurantState();
+  State<Restaurant> createState() => _RestaurantState();
 }
 
-class _AddRestaurantState extends State<AddRestaurant> {
+class _RestaurantState extends State<Restaurant> {
   // Firestore service
   final FirestoreService firestoreService = FirestoreService();
 
@@ -32,7 +48,15 @@ class _AddRestaurantState extends State<AddRestaurant> {
   final restConfController = TextEditingController();
   final restBudgetController = TextEditingController();
 
-  
+    @override
+  void initState() {
+    super.initState();
+    restNameController.text = widget.restName;
+    restDateController.text = widget.restDate;
+    restTimeController.text = widget.restTime;
+    restAddController.text = widget.restAddress;
+    restBudgetController.text = widget.restBudget;
+  }
 
   // Date picker
   Future<void> _restDate(BuildContext context) async {

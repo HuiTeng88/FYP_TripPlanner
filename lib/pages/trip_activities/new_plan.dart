@@ -1,8 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
-import 'package:fyp/pages/trip_activities/add_flight.dart';
-import 'package:fyp/pages/trip_activities/add_restaurant.dart';
+import 'package:fyp/pages/trip_activities/activity.dart';
+import 'package:fyp/pages/trip_activities/flight.dart';
+import 'package:fyp/pages/trip_activities/restaurant.dart';
 
 class NewPlan extends StatefulWidget {
   final String userEmail;
@@ -19,6 +20,42 @@ class NewPlan extends StatefulWidget {
 class _NewPlanState extends State<NewPlan> {
   final FirestoreService firestoreService = FirestoreService();
   final User? user = FirebaseAuth.instance.currentUser;
+
+  Widget _buildPlanOption(IconData icon, String label) {
+    return Row(
+      children: [
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color.fromARGB(255, 150, 172, 252),
+              ),
+            ),
+            Icon(
+              icon,
+              size: 40,
+              color: Colors.black,
+            ),
+          ],
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.0),
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Color.fromARGB(255, 87, 87, 87),
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,364 +108,156 @@ class _NewPlanState extends State<NewPlan> {
               children: [
                 const SizedBox(height: 10),
 
-                //clothing
+                // Flight
                 GestureDetector(
                   onTap: () {
                     if (user != null && user!.email != null) {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddFlight(userEmail: user!.email!, tripName: widget.tripName, startDate: widget.startDate, endDate: widget.endDate),
+                          builder: (context) => Flight(
+                            userEmail: user!.email!,
+                            tripName: widget.tripName,
+                            startDate: widget.startDate,
+                            endDate: widget.endDate,
+                          ),
                         ),
                       );
-                    } else {
-                      // Handle the case where user is null or email is null
                     }
                   },
-                  child: Row(
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Container(
-                            width: 60,
-                            height: 60,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color.fromARGB(255, 150, 172, 252),
-                            ),
-                          ),
-                          const Icon(
-                            Icons.flight,
-                            size: 40,
-                            color: Colors.black,
-                          ),
-                        ],
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Text(
-                          'Flight',
-                          style: TextStyle(
-                            color: Color.fromARGB(255, 87, 87, 87),
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: _buildPlanOption(Icons.flight, 'Flight'),
                 ),
                 const SizedBox(height: 30),
 
-                //document
+                // Accommodation
                 GestureDetector(
                   onTap: () {
                     if (user != null && user!.email != null) {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddRestaurant(userEmail: user!.email!, tripName: widget.tripName, startDate: widget.startDate, endDate: widget.endDate,),
+                          builder: (context) => Restaurant(
+                            userEmail: user!.email!,
+                            tripName: widget.tripName,
+                            startDate: widget.startDate,
+                            endDate: widget.endDate,
+                            restName: '',
+                            restDate: '',
+                            restTime: '',
+                            restAddress: '',
+                            restBudget: '',
+                          ),
                         ),
                       );
-                    } else {
-                      // Handle the case where user is null or email is null
                     }
                   },
-                  child: Row(
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Container(
-                            width: 60,
-                            height: 60,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color.fromARGB(255, 150, 172, 252),
-                            ),
-                          ),
-                          // Hanger icon
-                          const Icon(
-                            Icons.bed,
-                            size: 40,
-                            color: Colors.black,
-                          ),
-                        ],
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Text(
-                          'Accomodation',
-                          style: TextStyle(
-                            color: Color.fromARGB(255, 87, 87, 87),
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 30),
-
-                //devices
-                GestureDetector(
-                  onTap: () {
-                    if (user != null && user!.email != null) {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AddRestaurant(userEmail: user!.email!, tripName: widget.tripName, startDate: widget.startDate, endDate: widget.endDate,),
-                        ),
-                      );
-                    } else {
-                      // Handle the case where user is null or email is null
-                    }
-                  },
-                  child: Row(
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Container(
-                            width: 60,
-                            height: 60,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color.fromARGB(255, 150, 172, 252),
-                            ),
-                          ),
-                          // Hanger icon
-                          const Icon(
-                            Icons.restaurant,
-                            size: 40,
-                            color: Colors.black,
-                          ),
-                        ],
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Text(
-                          'Restaurant',
-                          style: TextStyle(
-                            color: Color.fromARGB(255, 87, 87, 87),
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 30),
-
-                //toiletries
-                GestureDetector(
-                  onTap: () {
-                    if (user != null && user!.email != null) {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AddRestaurant(userEmail: user!.email!, tripName: widget.tripName, startDate: widget.startDate, endDate: widget.endDate,),
-                        ),
-                      );
-                    } else {
-                      // Handle the case where user is null or email is null
-                    }
-                  },
-                  child: Row(
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Container(
-                            width: 60,
-                            height: 60,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color.fromARGB(255, 150, 172, 252),
-                            ),
-                          ),
-                          // Hanger icon
-                          const Icon(
-                            Icons.directions_walk,
-                            size: 40,
-                            color: Colors.black,
-                          ),
-                        ],
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Text(
-                          'Activity',
-                          style: TextStyle(
-                            color: Color.fromARGB(255, 87, 87, 87),
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 30),
-
-                //health
-                GestureDetector(
-                  onTap: () {
-                    if (user != null && user!.email != null) {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AddRestaurant(userEmail: user!.email!, tripName: widget.tripName, startDate: widget.startDate, endDate: widget.endDate,),
-                        ),
-                      );
-                    } else {
-                      // Handle the case where user is null or email is null
-                    }
-                  },
-                  child: Row(
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Container(
-                            width: 60,
-                            height: 60,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color.fromARGB(255, 150, 172, 252),
-                            ),
-                          ),
-                          // Hanger icon
-                          const Icon(
-                            Icons.directions_car,
-                            size: 40,
-                            color: Colors.black,
-                          ),
-                        ],
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Text(
-                          'Car Rental',
-                          style: TextStyle(
-                            color: Color.fromARGB(255, 87, 87, 87),
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 30),
-
-                //Miscellaneous
-                GestureDetector(
-                  onTap: () {
-                    if (user != null && user!.email != null) {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                         builder: (context) => AddRestaurant(userEmail: user!.email!, tripName: widget.tripName, startDate: widget.startDate, endDate: widget.endDate,),
-                        ),
-                      );
-                    } else {
-                      // Handle the case where user is null or email is null
-                    }
-                  },
-                  child: Row(
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Container(
-                            width: 60,
-                            height: 60,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color.fromARGB(255, 150, 172, 252),
-                            ),
-                          ),
-                          // Hanger icon
-                          const Icon(
-                            Icons.emoji_transportation,
-                            size: 40,
-                            color: Colors.black,
-                          ),
-                        ],
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Text(
-                          'Transportation',
-                          style: TextStyle(
-                            color: Color.fromARGB(255, 87, 87, 87),
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: _buildPlanOption(Icons.bed, 'Accommodation'),
                 ),
                 const SizedBox(height: 30),
 
-                //others
+                // Restaurant
                 GestureDetector(
                   onTap: () {
                     if (user != null && user!.email != null) {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddRestaurant(userEmail: user!.email!, tripName: widget.tripName, startDate: widget.startDate, endDate: widget.endDate,),
+                          builder: (context) => Restaurant(
+                            userEmail: user!.email!,
+                            tripName: widget.tripName,
+                            startDate: widget.startDate,
+                            endDate: widget.endDate,
+                            restName: '',
+                            restDate: '',
+                            restTime: '',
+                            restAddress: '',
+                            restBudget: '',
+                          ),
                         ),
                       );
-                    } else {
-                      // Handle the case where user is null or email is null
                     }
                   },
-                  child: Row(
-                    children: [
-                      Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Container(
-                            width: 60,
-                            height: 60,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color.fromARGB(255, 150, 172, 252),
-                            ),
-                          ),
-                          // Hanger icon
-                          const Icon(
-                            Icons.group,
-                            size: 40,
-                            color: Colors.black,
-                          ),
-                        ],
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Text(
-                          'Meeting',
-                          style: TextStyle(
-                            color: Color.fromARGB(255, 87, 87, 87),
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                  child: _buildPlanOption(Icons.restaurant, 'Restaurant'),
+                ),
+                const SizedBox(height: 30),
+
+                // Activity
+                GestureDetector(
+                  onTap: () {
+                    if (user != null && user!.email != null) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => Activity(
+                            userEmail: user!.email!,
+                            tripName: widget.tripName,
+                            startDate: widget.startDate,
+                            endDate: widget.endDate,
+                            actName: '',
+                            actDate: '',
+                            actTime: '',
+                            actAddress: '',
+                            actBudget: '',
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                      );
+                    }
+                  },
+                  child: _buildPlanOption(Icons.directions_walk, 'Activity'),
                 ),
+                const SizedBox(height: 30),
+
+                // Car Rental
+                GestureDetector(
+                  onTap: () {
+                    if (user != null && user!.email != null) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => Restaurant(
+                            userEmail: user!.email!,
+                            tripName: widget.tripName,
+                            startDate: widget.startDate,
+                            endDate: widget.endDate,
+                            restName: '',
+                            restDate: '',
+                            restTime: '',
+                            restAddress: '',
+                            restBudget: '',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  child: _buildPlanOption(Icons.directions_car, 'Car Rental'),
+                ),
+                const SizedBox(height: 30),
+
+                // Transportation
+                GestureDetector(
+                  onTap: () {
+                    if (user != null && user!.email != null) {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => Restaurant(
+                            userEmail: user!.email!,
+                            tripName: widget.tripName,
+                            startDate: widget.startDate,
+                            endDate: widget.endDate,
+                            restName: '',
+                            restDate: '',
+                            restTime: '',
+                            restAddress: '',
+                            restBudget: '',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  child: _buildPlanOption(Icons.emoji_transportation, 'Transportation'),
+                ),
+                const SizedBox(height: 30),
               ],
             ),
           ),

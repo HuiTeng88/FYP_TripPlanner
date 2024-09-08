@@ -7,19 +7,19 @@ import 'package:google_places_flutter/google_places_flutter.dart';
 import 'package:google_places_flutter/model/place_details.dart';
 import 'package:intl/intl.dart';
 
-class AddFlight extends StatefulWidget {
+class Flight extends StatefulWidget {
   final String userEmail;
   final String tripName;
   final String startDate;
   final String endDate;
 
-  const AddFlight({super.key, required this.userEmail, required this.tripName, required this.startDate, required this.endDate});
+  const Flight({super.key, required this.userEmail, required this.tripName, required this.startDate, required this.endDate});
 
   @override
-  State<AddFlight> createState() => _AddFlightState();
+  State<Flight> createState() => _FlightState();
 }
 
-class _AddFlightState extends State<AddFlight> {
+class _FlightState extends State<Flight> {
   // Firestore service
   final FirestoreService firestoreService = FirestoreService();
 
