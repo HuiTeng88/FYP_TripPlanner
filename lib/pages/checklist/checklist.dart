@@ -31,7 +31,7 @@ class Checklist extends StatefulWidget {
 
 class _ChecklistState extends State<Checklist> {
   late SharedPreferences _prefs;
-  
+
   //add new item controller
   final TextEditingController newClothController = TextEditingController();
   final TextEditingController newDocController = TextEditingController();
@@ -505,8 +505,7 @@ class _ChecklistState extends State<Checklist> {
     );
   }
 
-
- @override
+  @override
   void initState() {
     super.initState();
     _initializePrefs();
@@ -522,7 +521,11 @@ class _ChecklistState extends State<Checklist> {
       // Load states for all sections
       clothList = _loadSectionState('clothList', clothList);
       docList = _loadSectionState('docList', docList);
-      // Add other sections...
+      electroList = _loadSectionState('electroList', electroList);
+      healthList = _loadSectionState('healthList', healthList);
+      otherList = _loadSectionState('otherList', otherList);
+      miscelList = _loadSectionState('miscelList', miscelList);
+      toiletList = _loadSectionState('toiletList', toiletList);
     });
   }
 
@@ -544,7 +547,11 @@ class _ChecklistState extends State<Checklist> {
   void _saveChecklistState() {
     _saveSectionState('clothList', clothList);
     _saveSectionState('docList', docList);
-    // Add other sections...
+    _saveSectionState('electroList', electroList);
+    _saveSectionState('healthList', healthList);
+    _saveSectionState('otherList', otherList);
+    _saveSectionState('miscelList', miscelList);
+    _saveSectionState('toiletList', toiletList);
   }
 
   void _saveSectionState(String key, List<Map<String, dynamic>> sectionList) {
@@ -557,9 +564,8 @@ class _ChecklistState extends State<Checklist> {
   @override
   void setState(fn) {
     super.setState(fn);
-    _saveChecklistState(); 
+    _saveChecklistState();
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -1463,15 +1469,11 @@ class _ChecklistState extends State<Checklist> {
                   },
                 ),
               ],
-              const SizedBox(height: 10),
-
-
+              const SizedBox(height: 100),
             ],
           ),
         ),
       ),
     );
-    
   }
-  
 }

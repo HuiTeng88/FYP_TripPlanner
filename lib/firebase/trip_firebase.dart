@@ -14,15 +14,7 @@ class FirestoreService {
 
   //-----------------------TRIP-----------------------------------------------------
   // Add new trip
-  Future<void> addNewTrip(
-      String userEmail,
-      String tripName,
-      String destination,
-      String description,
-      String startDate,
-      String endDate,
-      String currency,
-      String budget) {
+  Future<void> addNewTrip(String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, String budget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).set({
       'tripName': tripName,
       'destination': destination,
@@ -40,15 +32,7 @@ class FirestoreService {
   }
 
   // Update trip
-  Future<void> updateTrip(
-      String userEmail,
-      String tripName,
-      String destination,
-      String description,
-      String startDate,
-      String endDate,
-      String currency,
-      String budget) {
+  Future<void> updateTrip(String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, String budget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).update({
       'tripName': tripName,
       'destination': destination,
@@ -82,20 +66,14 @@ class FirestoreService {
 
   //----------------PLAN---------------------------------------------------------------------------
   // Add new restaurant
-  Future<void> addNewRestaurant(
-      String userEmail,
-      String tripName,
-      String restName,
-      String restDate,
-      String restTime,
-      String restAdd,
-      String restConf) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc(restName).set({
+  Future<void> addNewRestaurant(String userEmail, String tripName, String restName, String restDate, String restTime, String restAdd, String restConf, restBudget) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Restaurant').collection('List').doc(restName).set({
       'restaurant': restName,
       'date': restDate,
       'time': restTime,
       'address': restAdd,
       'confirmation': restConf,
+      'budget': restBudget,
     });
   }
 
@@ -105,36 +83,16 @@ class FirestoreService {
         .collection('trips')
         .doc(tripName)
         .collection('Plan')
+        .doc('Restaurant')
+        .collection('List')
         .orderBy('date', descending: false)
-        //.orderBy('time', descending: false) 
+        //.orderBy('time', descending: false)
         .snapshots();
   }
 
   // Add new flight
-  Future<void> addNewFlight(
-      String userEmail,
-      String tripName,
-      String arrivalPlace,
-      String departPlace,
-      String arrivalAirline,
-      String departAirline,
-      String departFlightNum,
-      String arrivalFlightNum,
-      String departTime,
-      String arrivalTime,
-      String departDate,
-      String arrivalDate,
-      String arrivalSeat,
-      String departSeat) {
-    return tripCollection
-        .doc(userEmail)
-        .collection('trips')
-        .doc(tripName)
-        .collection('Plan')
-        .doc('Flight')
-        .collection('Itinerary')
-        .doc(arrivalPlace)
-        .set({
+  Future<void> addNewFlight(String userEmail, String tripName, String arrivalPlace, String departPlace, String arrivalAirline, String departAirline, String departFlightNum, String arrivalFlightNum, String departTime, String arrivalTime, String departDate, String arrivalDate, String arrivalSeat, String departSeat) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('List').doc(arrivalPlace).set({
       'arrivalPlace': arrivalPlace,
       'departPlace': departPlace,
       'arrivalAirline': arrivalAirline,
@@ -148,5 +106,19 @@ class FirestoreService {
       'arrivalSeat': arrivalSeat,
       'departSeat': departSeat,
     });
+  }
+
+  //display flight
+  Stream<QuerySnapshot> getArrivalStream(String userEmail, String tripName) {
+    return tripCollection
+        .doc(userEmail)
+        .collection('trips')
+        .doc(tripName)
+        .collection('Plan')
+        .doc('Flight')
+        .collection('List')
+        .orderBy('date', descending: false)
+        //.orderBy('time', descending: false)
+        .snapshots();
   }
 }

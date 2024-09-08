@@ -30,6 +30,9 @@ class _AddRestaurantState extends State<AddRestaurant> {
   final restAddController = TextEditingController();
   final restPhoneController = TextEditingController();
   final restConfController = TextEditingController();
+  final restBudgetController = TextEditingController();
+
+  
 
   // Date picker
   Future<void> _restDate(BuildContext context) async {
@@ -61,7 +64,7 @@ class _AddRestaurantState extends State<AddRestaurant> {
 
   Future<void> _save() async {
     // Check if any required fields are empty
-    if (restNameController.text.isEmpty || restDateController.text.isEmpty || restTimeController.text.isEmpty) {
+    if (restNameController.text.isEmpty || restDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
       return; // Return immediately after showing the error message
     }
@@ -101,6 +104,7 @@ class _AddRestaurantState extends State<AddRestaurant> {
         restTimeController.text,
         restAddController.text,
         restConfController.text,
+        restBudgetController.text
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -194,7 +198,7 @@ class _AddRestaurantState extends State<AddRestaurant> {
                 ),
                 // Title text
                 Text(
-                  "Add Restaurant",
+                  "Restaurant",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 25,
@@ -216,14 +220,27 @@ class _AddRestaurantState extends State<AddRestaurant> {
                 const SizedBox(height: 20),
 
                 // Restaurant name with Google Places Autocomplete
-                const Text(
-                  'Restaurant name : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                const Row(
+                  children: [
+                    Text(
+                      'Restaurant name : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
+
                 GooglePlaceAutoCompleteTextField(
                   textEditingController: restNameController,
                   googleAPIKey: "AIzaSyBdICDWX-tfLSchGycjUvwR9IYpsg4idhQ",
@@ -266,6 +283,14 @@ class _AddRestaurantState extends State<AddRestaurant> {
                       'Date : ',
                       style: TextStyle(
                         color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -351,7 +376,59 @@ class _AddRestaurantState extends State<AddRestaurant> {
                   obscureText: false,
                 ),
 
+                const SizedBox(height: 20),
+
+                Container(
+                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                  color: const Color.fromARGB(255, 211, 211, 211),
+                  alignment: Alignment.centerLeft,
+                  child: const Text(
+                    'Others ',
+                    style: TextStyle(
+                      color: Color.fromARGB(255, 87, 87, 87),
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+
                 const SizedBox(height: 10),
+
+                // Phone number
+                const Text(
+                  'Budget : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Phone number input field
+                MyTextField(
+                  controller: restBudgetController,
+                  hintText: 'Enter budget',
+                  obscureText: false,
+                ),
+
+                const SizedBox(height: 17),
+
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 15.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        '* are required fields',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 255, 79, 79),
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

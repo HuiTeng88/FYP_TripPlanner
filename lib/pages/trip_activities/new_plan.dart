@@ -1,13 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
-import 'package:fyp/pages/checklist/add_cloth.dart';
-import 'package:fyp/pages/checklist/add_doc.dart';
-import 'package:fyp/pages/checklist/add_electro.dart';
-import 'package:fyp/pages/checklist/add_health.dart';
-import 'package:fyp/pages/checklist/add_miscel.dart';
-import 'package:fyp/pages/checklist/add_other.dart';
-import 'package:fyp/pages/checklist/add_toiletries.dart';
 import 'package:fyp/pages/trip_activities/add_flight.dart';
 import 'package:fyp/pages/trip_activities/add_restaurant.dart';
 
@@ -135,7 +128,7 @@ class _NewPlanState extends State<NewPlan> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddDoc(userEmail: user!.email!, tripName: widget.tripName),
+                          builder: (context) => AddRestaurant(userEmail: user!.email!, tripName: widget.tripName, startDate: widget.startDate, endDate: widget.endDate,),
                         ),
                       );
                     } else {
@@ -239,7 +232,7 @@ class _NewPlanState extends State<NewPlan> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddToiletries(userEmail: user!.email!, tripName: widget.tripName),
+                          builder: (context) => AddRestaurant(userEmail: user!.email!, tripName: widget.tripName, startDate: widget.startDate, endDate: widget.endDate,),
                         ),
                       );
                     } else {
@@ -291,7 +284,7 @@ class _NewPlanState extends State<NewPlan> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddHealth(userEmail: user!.email!, tripName: widget.tripName),
+                          builder: (context) => AddRestaurant(userEmail: user!.email!, tripName: widget.tripName, startDate: widget.startDate, endDate: widget.endDate,),
                         ),
                       );
                     } else {
@@ -343,7 +336,7 @@ class _NewPlanState extends State<NewPlan> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddMiscel(userEmail: user!.email!, tripName: widget.tripName),
+                         builder: (context) => AddRestaurant(userEmail: user!.email!, tripName: widget.tripName, startDate: widget.startDate, endDate: widget.endDate,),
                         ),
                       );
                     } else {
@@ -394,7 +387,7 @@ class _NewPlanState extends State<NewPlan> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AddOther(userEmail: user!.email!, tripName: widget.tripName),
+                          builder: (context) => AddRestaurant(userEmail: user!.email!, tripName: widget.tripName, startDate: widget.startDate, endDate: widget.endDate,),
                         ),
                       );
                     } else {
