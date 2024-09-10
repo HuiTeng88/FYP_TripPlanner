@@ -7,6 +7,8 @@ import 'package:fyp/pages/checklist/checklist.dart';
 import 'package:fyp/pages/trip/new_trip.dart';
 import 'package:fyp/pages/trip/update_trip.dart';
 import 'package:fyp/pages/trip_activities/activity.dart';
+import 'package:fyp/pages/trip_activities/activity_details.dart';
+import 'package:fyp/pages/trip_activities/activity_edit.dart';
 import 'package:fyp/pages/trip_activities/new_plan.dart';
 import 'package:fyp/pages/trip_activities/restaurant.dart';
 import 'package:intl/intl.dart';
@@ -441,16 +443,17 @@ class _TripDetailState extends State<TripDetail> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => Activity(
+                              builder: (context) => ActivityDetails(
                                 userEmail: user!.email!,
                                 tripName: widget.tripName,
                                 startDate: widget.startDate,
                                 endDate: widget.endDate,
-                                actName: entry['name'] ?? '',
-                                actDate: entry['date'] ?? '',
-                                actTime: entry['time'] ?? '',
-                                actAddress: entry['address'] ?? '',
+                                actName: entry['name'] ?? '', // Pass correct activity name
+                                actDate: entry['date'] ?? '', // Pass correct activity date
+                                actTime: entry['time'] ?? '', // Pass correct activity time
+                                actAddress: entry['address'] ?? '', // Pass correct activity address
                                 actBudget: entry['budget'] ?? '',
+                                actNotes: entry['notes'] ?? '',
                               ),
                             ),
                           );

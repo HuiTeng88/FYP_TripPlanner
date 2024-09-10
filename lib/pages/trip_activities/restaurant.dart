@@ -19,13 +19,13 @@ class Restaurant extends StatefulWidget {
   final String restBudget;
 
   const Restaurant({
-    super.key, 
-    required this.userEmail, 
-    required this.tripName, 
-    required this.startDate, 
-    required this.endDate, 
+    super.key,
+    required this.userEmail,
+    required this.tripName,
+    required this.startDate,
+    required this.endDate,
     required this.restName, // Add required keyword here
-    required this.restDate, 
+    required this.restDate,
     required this.restTime,
     required this.restAddress, // Add new field
     required this.restBudget, // Add new field
@@ -48,7 +48,7 @@ class _RestaurantState extends State<Restaurant> {
   final restConfController = TextEditingController();
   final restBudgetController = TextEditingController();
 
-    @override
+  @override
   void initState() {
     super.initState();
     restNameController.text = widget.restName;
@@ -120,16 +120,7 @@ class _RestaurantState extends State<Restaurant> {
     }
 
     try {
-      await firestoreService.addNewRestaurant(
-        user.email!,
-        widget.tripName,
-        restNameController.text,
-        restDateController.text,
-        restTimeController.text,
-        restAddController.text,
-        restConfController.text,
-        restBudgetController.text
-      );
+      await firestoreService.addNewRestaurant(user.email!, widget.tripName, restNameController.text, restDateController.text, restTimeController.text, restAddController.text, restConfController.text, restBudgetController.text);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Restaurant saved successfully!')),
@@ -397,41 +388,6 @@ class _RestaurantState extends State<Restaurant> {
                 MyTextField(
                   controller: restConfController,
                   hintText: 'Enter confirmation details',
-                  obscureText: false,
-                ),
-
-                const SizedBox(height: 20),
-
-                Container(
-                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
-                  color: const Color.fromARGB(255, 211, 211, 211),
-                  alignment: Alignment.centerLeft,
-                  child: const Text(
-                    'Others ',
-                    style: TextStyle(
-                      color: Color.fromARGB(255, 87, 87, 87),
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                // Phone number
-                const Text(
-                  'Budget : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Phone number input field
-                MyTextField(
-                  controller: restBudgetController,
-                  hintText: 'Enter budget',
                   obscureText: false,
                 ),
 

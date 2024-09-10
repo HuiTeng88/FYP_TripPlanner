@@ -91,7 +91,7 @@ class FirestoreService {
   }
 
   // Add new activity
-  Future<void> addNewActivity(String userEmail, String tripName, String actName, String actDate, String actTime, String actAdd, String actConf, actBudget) {
+  Future<void> addNewActivity(String userEmail, String tripName, String actName, String actDate, String actTime, String actAdd, String actConf, String actBudget, String actNotes) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).set({
       'activityName': actName,
       'date': actDate,
@@ -100,6 +100,33 @@ class FirestoreService {
       'confirmation': actConf,
       'budget': actBudget,
     });
+  }
+
+  Future<void> updateNewActivity(
+    String userEmail,
+    String tripName,
+    String actName,
+    String actDate,
+    String actTime,
+    String actAdd,
+    String actConf,
+    String actBudget,
+    String actNotes,
+  ) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).update({
+      'activityName': actName,
+      'date': actDate,
+      'time': actTime,
+      'address': actAdd,
+      'confirmation': actConf,
+      'cost': actBudget,
+      'notes': actNotes,
+    });
+  }
+
+  // Delete activity
+  Future<void> deleteActivity(String userEmail, String tripName, String actName, String actDate, String actTime, String actAdd, String actConf, actBudget) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).delete();
   }
 
   Stream<QuerySnapshot> getActivityStream(String userEmail, String tripName) {

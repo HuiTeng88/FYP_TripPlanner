@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/trip_activities/activity.dart';
+import 'package:fyp/pages/trip_activities/activity_edit.dart';
 import 'package:fyp/pages/trip_activities/flight.dart';
 import 'package:fyp/pages/trip_activities/restaurant.dart';
 
@@ -193,11 +194,6 @@ class _NewPlanState extends State<NewPlan> {
                             tripName: widget.tripName,
                             startDate: widget.startDate,
                             endDate: widget.endDate,
-                            actName: '',
-                            actDate: '',
-                            actTime: '',
-                            actAddress: '',
-                            actBudget: '',
                           ),
                         ),
                       );

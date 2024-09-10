@@ -12,11 +12,6 @@ class Activity extends StatefulWidget {
   final String tripName;
   final String startDate;
   final String endDate;
-  final String actName; // Add the missing fields
-  final String actDate;
-  final String actTime;
-  final String actAddress;
-  final String actBudget;
 
   const Activity({
     super.key, 
@@ -24,11 +19,6 @@ class Activity extends StatefulWidget {
     required this.tripName, 
     required this.startDate, 
     required this.endDate, 
-    required this.actName, // Add required keyword here
-    required this.actDate, 
-    required this.actTime,
-    required this.actAddress, // Add new field
-    required this.actBudget, // Add new field
   });
 
   @override
@@ -46,16 +36,8 @@ class _ActivityState extends State<Activity> {
   final actAddController = TextEditingController();
   final actConfController = TextEditingController();
   final actBudgetController = TextEditingController();
+  final actNotesController = TextEditingController();
 
-    @override
-  void initState() {
-    super.initState();
-    actNameController.text = widget.actName;
-   actDateController.text = widget.actDate;
-    actTimeController.text = widget.actTime;
-    actAddController.text = widget.actAddress;
-    actBudgetController.text = widget.actBudget;
-  }
 
   // Date picker
   Future<void> _actDate(BuildContext context) async {
@@ -127,7 +109,8 @@ class _ActivityState extends State<Activity> {
         actTimeController.text,
         actAddController.text,
         actConfController.text,
-        actBudgetController.text
+        actBudgetController.text,
+        actNotesController.text,
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -379,28 +362,26 @@ class _ActivityState extends State<Activity> {
                   hintText: 'Address',
                   obscureText: false,
                 ),
+                const SizedBox(height: 40),
 
-            
-
-                const SizedBox(height: 20),
-
-                Container(
-                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
-                  color: const Color.fromARGB(255, 211, 211, 211),
-                  alignment: Alignment.centerLeft,
-                  child: const Text(
-                    'Others ',
-                    style: TextStyle(
-                      color: Color.fromARGB(255, 87, 87, 87),
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                // Address
+                const Text(
+                  '#Confirmation : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
 
-                const SizedBox(height: 10),
+                // Address input field
+                MyTextField(
+                  controller: actConfController,
+                  hintText: 'Address',
+                  obscureText: false,
+                ),
 
-                // budget
+
                 const Text(
                   'Budget : ',
                   style: TextStyle(
@@ -410,12 +391,16 @@ class _ActivityState extends State<Activity> {
                   ),
                 ),
 
-                // budget
+                // Address input field
                 MyTextField(
                   controller: actBudgetController,
-                  hintText: 'Enter budget',
+                  hintText: 'Address',
                   obscureText: false,
                 ),
+
+            
+
+      
 
                 const SizedBox(height: 17),
 
