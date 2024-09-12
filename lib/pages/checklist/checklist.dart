@@ -1,9 +1,12 @@
+//checklist original no problem
+
 import 'package:flutter/material.dart';
 import 'package:fyp/component/shorttextfield.dart';
 import 'package:fyp/component/to_check.dart';
 import 'package:fyp/pages/budget/budget.dart';
 import 'package:fyp/pages/trip/trip_detail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
 class Checklist extends StatefulWidget {
   final String tripName;
@@ -49,6 +52,19 @@ class _ChecklistState extends State<Checklist> {
   bool isMiscelSectionVisible = false;
   bool isOtherSectionVisible = false;
   bool isToiletSectionVisible = false;
+
+  List<Map<String, dynamic>> globalClothList = [];
+  List<Map<String, dynamic>> globalDocList = [];
+  List<Map<String, dynamic>> globalElectroList = [];
+  List<Map<String, dynamic>> globalHealthList = [];
+  List<Map<String, dynamic>> globalMiscelList = [];
+  List<Map<String, dynamic>> globalToiletList = [];
+  List<Map<String, dynamic>> globalOtherList = [];
+
+  //sort item from uncheked to checked
+  List<Map<String, dynamic>> _sortList(List<Map<String, dynamic>> list) {
+    return List.from(list)..sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
+  }
 
   //cloth list
   List<Map<String, dynamic>> clothList = [
@@ -472,6 +488,154 @@ class _ChecklistState extends State<Checklist> {
     },
   ];
 
+//for delete data entered randomly
+  // ignore: unused_element
+  void _clearAllData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.clear(); // This will remove all stored data
+    _loadChecklistState(); // Reload the state after clearing
+  }
+
+  //for delete data entered randomly
+  // ignore: unused_element
+  void _clearTripData() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    // Remove all stored data related to this trip
+    await prefs.remove('${widget.tripName}_clothList');
+    await prefs.remove('${widget.tripName}_docList');
+    await prefs.remove('${widget.tripName}_electroList');
+    await prefs.remove('${widget.tripName}_healthList');
+    await prefs.remove('${widget.tripName}_miscelList');
+    await prefs.remove('${widget.tripName}_toiletList');
+    await prefs.remove('${widget.tripName}_otherList');
+
+    // Optionally clear global lists too, if needed
+    // await prefs.remove('global_clothList');
+    // await prefs.remove('global_docList');
+    // ... etc.
+
+    // After clearing, reload the checklist state
+    _loadChecklistState();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _initializePrefs();
+  }
+
+  Future<void> _initializePrefs() async {
+    _prefs = await SharedPreferences.getInstance();
+    //_clearTripData(); //for delete data
+    _loadChecklistState();
+    //_clearAllData(); //for delete data
+  }
+
+  void _loadChecklistState() {
+    setState(() {
+      // Load global items
+      globalClothList = _loadGlobalItems('clothList');
+      globalDocList = _loadGlobalItems('docList');
+      globalElectroList = _loadGlobalItems('electroList');
+      globalHealthList = _loadGlobalItems('healthList');
+      globalMiscelList = _loadGlobalItems('miscelList');
+      globalToiletList = _loadGlobalItems('toiletList');
+      globalOtherList = _loadGlobalItems('otherList');
+
+      //New items always appear at the top
+      clothList = _loadSectionState('clothList', clothList);
+      clothList.insertAll(0, globalClothList.where((globalItem) => !clothList.any((tripItem) => tripItem['title'] == globalItem['title'])));
+
+      docList = _loadSectionState('docList', docList);
+      docList.insertAll(0, globalDocList.where((globalItem) => !docList.any((tripItem) => tripItem['title'] == globalItem['title'])));
+
+      electroList = _loadSectionState('electroList', electroList);
+      electroList.insertAll(0, globalElectroList.where((globalItem) => !electroList.any((tripItem) => tripItem['title'] == globalItem['title'])));
+
+      healthList = _loadSectionState('healthList', healthList);
+      healthList.insertAll(0, globalHealthList.where((globalItem) => !healthList.any((tripItem) => tripItem['title'] == globalItem['title'])));
+
+      miscelList = _loadSectionState('miscelList', miscelList);
+      miscelList.insertAll(0, globalMiscelList.where((globalItem) => !miscelList.any((tripItem) => tripItem['title'] == globalItem['title'])));
+
+      toiletList = _loadSectionState('toiletList', toiletList);
+      toiletList.insertAll(0, globalToiletList.where((globalItem) => !toiletList.any((tripItem) => tripItem['title'] == globalItem['title'])));
+
+      otherList = _loadSectionState('otherList', otherList);
+      otherList.insertAll(0, globalOtherList.where((globalItem) => !otherList.any((tripItem) => tripItem['title'] == globalItem['title'])));
+    });
+  }
+
+  List<Map<String, dynamic>> _loadGlobalItems(String key) {
+    List<String>? savedItems = _prefs.getStringList('global_$key');
+    if (savedItems != null) {
+      return savedItems.map((item) {
+        return jsonDecode(item) as Map<String, dynamic>;
+      }).toList();
+    }
+    return [];
+  }
+
+  void _saveGlobalItems(String key, List<Map<String, dynamic>> globalList) {
+    List<String> savedItems = globalList.map((item) {
+      return jsonEncode(item);
+    }).toList();
+    _prefs.setStringList(key, savedItems);
+  }
+
+  List<Map<String, dynamic>> _loadSectionState(String key, List<Map<String, dynamic>> defaultList) {
+    List<String>? savedItems = _prefs.getStringList(key);
+
+    // If savedItems is not null, decode them and return the resulting list.
+    if (savedItems != null) {
+      return savedItems.map((item) {
+        return jsonDecode(item) as Map<String, dynamic>;
+      }).toList();
+    }
+
+    // If savedItems is null, return the defaultList.
+    return defaultList;
+  }
+
+  void _saveChecklistState() {
+    _saveGlobalItems('clothList', clothList);
+    _saveGlobalItems('docList', docList);
+    _saveGlobalItems('electroList', electroList);
+    _saveGlobalItems('healthList', healthList);
+    _saveGlobalItems('otherList', otherList);
+    _saveGlobalItems('miscelList', miscelList);
+    _saveGlobalItems('toiletList', toiletList);
+  }
+
+  @override
+  void setState(fn) {
+    super.setState(fn);
+    _saveChecklistState();
+  }
+
+  void _addItem(String key, List<Map<String, dynamic>> globalList, List<Map<String, dynamic>> tripList, String newItemTitle) {
+    if (newItemTitle.isNotEmpty) {
+      setState(() {
+        // Add the item globally
+        globalList.insert(0, {
+          'title': newItemTitle,
+          'isChecked': false,
+          'subtitle': '',
+        });
+        _saveGlobalItems(key, globalList); // Save globally
+
+        // Add the item for the current trip
+        tripList.insert(0, {
+          'title': newItemTitle,
+          'isChecked': false,
+          'subtitle': '',
+        });
+        _saveGlobalItems(key, tripList); // Save for the current trip
+      });
+    }
+  }
+
   void _showAddRemarkDialog(int index, List<Map<String, dynamic>> list) {
     final TextEditingController subtitleController = TextEditingController();
     subtitleController.text = list[index]['subtitle'];
@@ -487,7 +651,14 @@ class _ChecklistState extends State<Checklist> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () {
+                Navigator.of(context).pop(); // Close dialog and return to the Scaffold
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Long press on item if you wish to delete it.'),
+                  ),
+                );
+              },
               child: const Text('Cancel'),
             ),
             TextButton(
@@ -505,97 +676,145 @@ class _ChecklistState extends State<Checklist> {
     );
   }
 
-  @override
-  void initState() {
-    super.initState();
-    _initializePrefs();
+  void _showDeleteConfirmationDialog(String key, List<Map<String, dynamic>> itemList, int index) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Delete Item'),
+          content: const Text('Are you sure you want to delete this item?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Close dialog
+              },
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  // Remove the item from the list in the specific trip
+                  itemList.removeAt(index);
+                  _saveGlobalItems(key, itemList); // Save the updated list for this trip
+                });
+                Navigator.of(context).pop(); // Close dialog
+              },
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
-  Future<void> _initializePrefs() async {
-    _prefs = await SharedPreferences.getInstance();
-    _loadChecklistState();
+// Build Header Function
+  Widget _header(String title, IconData icon, VoidCallback toggleVisibility) {
+    return GestureDetector(
+      onTap: toggleVisibility, // Toggle visibility when tapped
+      child: Container(
+        padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+        color: const Color.fromARGB(255, 211, 211, 211),
+        alignment: Alignment.centerLeft,
+        child: Row(
+          children: [
+            Icon(icon, color: const Color.fromARGB(255, 87, 87, 87)),
+            const SizedBox(width: 10),
+            Text(
+              title,
+              style: const TextStyle(
+                color: Color.fromARGB(255, 87, 87, 87),
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
-  void _loadChecklistState() {
-    setState(() {
-      // Load states for all sections
-      clothList = _loadSectionState('clothList', clothList);
-      docList = _loadSectionState('docList', docList);
-      electroList = _loadSectionState('electroList', electroList);
-      healthList = _loadSectionState('healthList', healthList);
-      otherList = _loadSectionState('otherList', otherList);
-      miscelList = _loadSectionState('miscelList', miscelList);
-      toiletList = _loadSectionState('toiletList', toiletList);
-    });
+// Build Category Input Function
+  Widget _categoryInput({
+    required TextEditingController controller,
+    required VoidCallback onAdd,
+    required String hintText,
+  }) {
+    return Row(
+      children: [
+        Shorttextfield(
+          controller: controller,
+          hintText: hintText,
+          obscureText: false,
+        ),
+        const SizedBox(width: 10), // spacing between input field and button
+        GestureDetector(
+          onTap: onAdd, // Add item when tapped
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: 70,
+                height: 30,
+                decoration: BoxDecoration(
+                  shape: BoxShape.rectangle,
+                  borderRadius: BorderRadius.circular(5),
+                  color: const Color.fromARGB(255, 150, 172, 252),
+                ),
+              ),
+              const Text(
+                'Add',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
-  List<Map<String, dynamic>> _loadSectionState(String key, List<Map<String, dynamic>> defaultList) {
-    List<String>? savedItems = _prefs.getStringList('${widget.tripName}_$key');
-    if (savedItems != null) {
-      return savedItems.map((item) {
-        final parts = item.split('|');
-        return {
-          'title': parts[0],
-          'isChecked': parts[1] == 'true',
-          'subtitle': parts.length > 2 ? parts[2] : '',
-        };
-      }).toList();
-    }
-    return defaultList;
-  }
-
-  void _saveChecklistState() {
-    _saveSectionState('clothList', clothList);
-    _saveSectionState('docList', docList);
-    _saveSectionState('electroList', electroList);
-    _saveSectionState('healthList', healthList);
-    _saveSectionState('otherList', otherList);
-    _saveSectionState('miscelList', miscelList);
-    _saveSectionState('toiletList', toiletList);
-  }
-
-  void _saveSectionState(String key, List<Map<String, dynamic>> sectionList) {
-    List<String> savedItems = sectionList.map((item) {
-      return '${item['title']}|${item['isChecked']}|${item['subtitle']}';
-    }).toList();
-    _prefs.setStringList('${widget.tripName}_$key', savedItems);
-  }
-
-  @override
-  void setState(fn) {
-    super.setState(fn);
-    _saveChecklistState();
+// Build Checklist View Function
+  Widget _checklistView({
+    required List<Map<String, dynamic>> sortedList,
+    required String sectionKey,
+  }) {
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(), // Disable scrolling inside ListView
+      itemCount: sortedList.length,
+      itemBuilder: (context, index) {
+        return GestureDetector(
+          onTap: () => _showAddRemarkDialog(index, sortedList), // Add remark on tap
+          onLongPress: () {
+            _showDeleteConfirmationDialog(sectionKey, sortedList, index); // Delete item on long press
+          },
+          child: ToCheck(
+            itemList: sortedList[index]['title'],
+            checkItem: sortedList[index]['isChecked'],
+            subtitle: sortedList[index]['subtitle'],
+            onChanged: (value) {
+              setState(() {
+                sortedList[index]['isChecked'] = value ?? false;
+                _saveGlobalItems(sectionKey, sortedList); // Save updated list
+              });
+            },
+          ),
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    // Sort unchecked cloth first
-    List<Map<String, dynamic>> sortedClothList = List.from(clothList);
-    sortedClothList.sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
-
-    // Sort unchecked doc first
-    List<Map<String, dynamic>> sortedDocList = List.from(docList);
-    sortedDocList.sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
-
-    // Sort unchecked electronic first
-    List<Map<String, dynamic>> sortedElectroList = List.from(electroList);
-    sortedElectroList.sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
-
-    // Sort unchecked health first
-    List<Map<String, dynamic>> sortedHealthList = List.from(healthList);
-    sortedHealthList.sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
-
-    // Sort unchecked micel first
-    List<Map<String, dynamic>> sortedMiscelList = List.from(miscelList);
-    sortedMiscelList.sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
-
-    // Sort unchecked other first
-    List<Map<String, dynamic>> sortedOtherList = List.from(otherList);
-    sortedOtherList.sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
-
-    // Sort unchecked toilet first
-    List<Map<String, dynamic>> sortedToiletList = List.from(toiletList);
-    sortedToiletList.sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
+    List<Map<String, dynamic>> sortedClothList = _sortList(clothList);
+    List<Map<String, dynamic>> sortedDocList = _sortList(docList);
+    List<Map<String, dynamic>> sortedElectroList = _sortList(electroList);
+    List<Map<String, dynamic>> sortedHealthList = _sortList(healthList);
+    List<Map<String, dynamic>> sortedMiscelList = _sortList(miscelList);
+    List<Map<String, dynamic>> sortedOtherList = _sortList(otherList);
+    List<Map<String, dynamic>> sortedToiletList = _sortList(toiletList);
 
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
@@ -804,16 +1023,8 @@ class _ChecklistState extends State<Checklist> {
                     const SizedBox(width: 10), // spacing between input field and button
                     GestureDetector(
                       onTap: () {
-                        if (newClothController.text.isNotEmpty) {
-                          setState(() {
-                            clothList.insert(0, {
-                              'title': newClothController.text,
-                              'isChecked': false,
-                              'subtitle': '',
-                            });
-                            newClothController.clear();
-                          });
-                        }
+                        _addItem('clothList', globalClothList, clothList, newClothController.text);
+                        newClothController.clear();
                       },
                       child: Stack(
                         alignment: Alignment.center,
@@ -847,6 +1058,9 @@ class _ChecklistState extends State<Checklist> {
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       onTap: () => _showAddRemarkDialog(index, sortedClothList),
+                      onLongPress: () {
+                        _showDeleteConfirmationDialog('clothList', clothList, index);
+                      },
                       child: ToCheck(
                         itemList: sortedClothList[index]['title'],
                         checkItem: sortedClothList[index]['isChecked'],
@@ -946,6 +1160,9 @@ class _ChecklistState extends State<Checklist> {
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       onTap: () => _showAddRemarkDialog(index, sortedDocList),
+                      onLongPress: () {
+                        _showDeleteConfirmationDialog('doclist', docList, index);
+                      },
                       child: ToCheck(
                         itemList: sortedDocList[index]['title'],
                         checkItem: sortedDocList[index]['isChecked'],

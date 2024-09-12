@@ -9,6 +9,7 @@ import 'package:fyp/pages/trip/update_trip.dart';
 import 'package:fyp/pages/trip_activities/activity.dart';
 import 'package:fyp/pages/trip_activities/activity_details.dart';
 import 'package:fyp/pages/trip_activities/activity_edit.dart';
+import 'package:fyp/pages/trip_activities/flight.dart';
 import 'package:fyp/pages/trip_activities/new_plan.dart';
 import 'package:fyp/pages/trip_activities/restaurant.dart';
 import 'package:intl/intl.dart';
@@ -365,7 +366,7 @@ class _TripDetailState extends State<TripDetail> {
                   };
                 }).toList();
 
-                // Combine all entries
+                // Combine all entries 
                 final combinedList = [
                   ...restaurantEntries,
                   ...flightEntries,
@@ -403,14 +404,11 @@ class _TripDetailState extends State<TripDetail> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => UpdateTrip(
+                              builder: (context) => Flight(
                                 tripName: widget.tripName,
-                                destination: entry['address'],
                                 startDate: entry['date'],
                                 endDate: entry['date'],
-                                description: entry['name'],
-                                currency: widget.currency,
-                                budget: widget.budget,
+                                userEmail: '',
                               ),
                             ),
                           );
