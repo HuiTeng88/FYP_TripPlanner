@@ -1,10 +1,9 @@
-//checklist original no problem
-
 import 'package:flutter/material.dart';
 import 'package:fyp/component/shorttextfield.dart';
 import 'package:fyp/component/to_check.dart';
 import 'package:fyp/pages/budget/budget.dart';
 import 'package:fyp/pages/trip/trip_detail.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
@@ -44,7 +43,7 @@ class _ChecklistState extends State<Checklist> {
   final TextEditingController newOtherController = TextEditingController();
   final TextEditingController newToiletController = TextEditingController();
 
-  //checklist dropdow
+  //checklist visibility
   bool isClothingSectionVisible = true;
   bool isDocSectionVisible = false;
   bool isElectroSectionVisible = false;
@@ -53,6 +52,7 @@ class _ChecklistState extends State<Checklist> {
   bool isOtherSectionVisible = false;
   bool isToiletSectionVisible = false;
 
+  //item list
   List<Map<String, dynamic>> globalClothList = [];
   List<Map<String, dynamic>> globalDocList = [];
   List<Map<String, dynamic>> globalElectroList = [];
@@ -60,11 +60,6 @@ class _ChecklistState extends State<Checklist> {
   List<Map<String, dynamic>> globalMiscelList = [];
   List<Map<String, dynamic>> globalToiletList = [];
   List<Map<String, dynamic>> globalOtherList = [];
-
-  //sort item from uncheked to checked
-  List<Map<String, dynamic>> _sortList(List<Map<String, dynamic>> list) {
-    return List.from(list)..sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
-  }
 
   //cloth list
   List<Map<String, dynamic>> clothList = [
@@ -509,13 +504,6 @@ class _ChecklistState extends State<Checklist> {
     await prefs.remove('${widget.tripName}_miscelList');
     await prefs.remove('${widget.tripName}_toiletList');
     await prefs.remove('${widget.tripName}_otherList');
-
-    // Optionally clear global lists too, if needed
-    // await prefs.remove('global_clothList');
-    // await prefs.remove('global_docList');
-    // ... etc.
-
-    // After clearing, reload the checklist state
     _loadChecklistState();
   }
 
@@ -528,13 +516,13 @@ class _ChecklistState extends State<Checklist> {
   Future<void> _initializePrefs() async {
     _prefs = await SharedPreferences.getInstance();
     //_clearTripData(); //for delete data
-    _loadChecklistState();
     //_clearAllData(); //for delete data
+    _loadChecklistState();
   }
 
   void _loadChecklistState() {
     setState(() {
-      // Load global items
+      // Load global items (for adding and deleting)
       globalClothList = _loadGlobalItems('clothList');
       globalDocList = _loadGlobalItems('docList');
       globalElectroList = _loadGlobalItems('electroList');
@@ -543,30 +531,27 @@ class _ChecklistState extends State<Checklist> {
       globalToiletList = _loadGlobalItems('toiletList');
       globalOtherList = _loadGlobalItems('otherList');
 
-      //New items always appear at the top
-      clothList = _loadSectionState('clothList', clothList);
+      // Load trip-specific checked/unchecked states
+      clothList = _loadTripSectionState('clothList', clothList);
+      docList = _loadTripSectionState('docList', docList);
+      electroList = _loadTripSectionState('electroList', electroList);
+      healthList = _loadTripSectionState('healthList', healthList);
+      miscelList = _loadTripSectionState('miscelList', miscelList);
+      toiletList = _loadTripSectionState('toiletList', toiletList);
+      otherList = _loadTripSectionState('otherList', otherList);
+
+      // Merge global items into the trip-specific list if not already in
       clothList.insertAll(0, globalClothList.where((globalItem) => !clothList.any((tripItem) => tripItem['title'] == globalItem['title'])));
-
-      docList = _loadSectionState('docList', docList);
       docList.insertAll(0, globalDocList.where((globalItem) => !docList.any((tripItem) => tripItem['title'] == globalItem['title'])));
-
-      electroList = _loadSectionState('electroList', electroList);
       electroList.insertAll(0, globalElectroList.where((globalItem) => !electroList.any((tripItem) => tripItem['title'] == globalItem['title'])));
-
-      healthList = _loadSectionState('healthList', healthList);
       healthList.insertAll(0, globalHealthList.where((globalItem) => !healthList.any((tripItem) => tripItem['title'] == globalItem['title'])));
-
-      miscelList = _loadSectionState('miscelList', miscelList);
       miscelList.insertAll(0, globalMiscelList.where((globalItem) => !miscelList.any((tripItem) => tripItem['title'] == globalItem['title'])));
-
-      toiletList = _loadSectionState('toiletList', toiletList);
       toiletList.insertAll(0, globalToiletList.where((globalItem) => !toiletList.any((tripItem) => tripItem['title'] == globalItem['title'])));
-
-      otherList = _loadSectionState('otherList', otherList);
       otherList.insertAll(0, globalOtherList.where((globalItem) => !otherList.any((tripItem) => tripItem['title'] == globalItem['title'])));
     });
   }
 
+  // Global items loading (unchanged)
   List<Map<String, dynamic>> _loadGlobalItems(String key) {
     List<String>? savedItems = _prefs.getStringList('global_$key');
     if (savedItems != null) {
@@ -577,65 +562,53 @@ class _ChecklistState extends State<Checklist> {
     return [];
   }
 
-  void _saveGlobalItems(String key, List<Map<String, dynamic>> globalList) {
-    List<String> savedItems = globalList.map((item) {
-      return jsonEncode(item);
-    }).toList();
-    _prefs.setStringList(key, savedItems);
-  }
-
-  List<Map<String, dynamic>> _loadSectionState(String key, List<Map<String, dynamic>> defaultList) {
-    List<String>? savedItems = _prefs.getStringList(key);
-
-    // If savedItems is not null, decode them and return the resulting list.
+  // Load trip-specific state
+  List<Map<String, dynamic>> _loadTripSectionState(String key, List<Map<String, dynamic>> defaultList) {
+    List<String>? savedItems = _prefs.getStringList('${widget.tripName}_$key');
     if (savedItems != null) {
       return savedItems.map((item) {
         return jsonDecode(item) as Map<String, dynamic>;
       }).toList();
     }
-
-    // If savedItems is null, return the defaultList.
     return defaultList;
   }
 
-  void _saveChecklistState() {
-    _saveGlobalItems('clothList', clothList);
-    _saveGlobalItems('docList', docList);
-    _saveGlobalItems('electroList', electroList);
-    _saveGlobalItems('healthList', healthList);
-    _saveGlobalItems('otherList', otherList);
-    _saveGlobalItems('miscelList', miscelList);
-    _saveGlobalItems('toiletList', toiletList);
+  // Save global items (add/delete functionality remains the same)
+  void _saveGlobalItems(String key, List<Map<String, dynamic>> globalList) {
+    List<String> savedItems = globalList.map((item) {
+      return jsonEncode(item);
+    }).toList();
+    _prefs.setStringList('global_$key', savedItems);
   }
 
-  @override
-  void setState(fn) {
-    super.setState(fn);
-    _saveChecklistState();
+  // Save trip-specific checked/unchecked items
+  void _saveTripItems(String key, List<Map<String, dynamic>> tripList) {
+    List<String> savedItems = tripList.map((item) {
+      return jsonEncode(item);
+    }).toList();
+    _prefs.setStringList('${widget.tripName}_$key', savedItems);
   }
 
   void _addItem(String key, List<Map<String, dynamic>> globalList, List<Map<String, dynamic>> tripList, String newItemTitle) {
     if (newItemTitle.isNotEmpty) {
       setState(() {
-        // Add the item globally
         globalList.insert(0, {
           'title': newItemTitle,
           'isChecked': false,
-          'subtitle': '',
+          'subtitle': ''
         });
-        _saveGlobalItems(key, globalList); // Save globally
-
-        // Add the item for the current trip
         tripList.insert(0, {
           'title': newItemTitle,
           'isChecked': false,
-          'subtitle': '',
+          'subtitle': ''
         });
-        _saveGlobalItems(key, tripList); // Save for the current trip
+        _saveGlobalItems(key, globalList);
+        _saveTripItems(key, tripList);
       });
     }
   }
 
+  //add remark popup
   void _showAddRemarkDialog(int index, List<Map<String, dynamic>> list) {
     final TextEditingController subtitleController = TextEditingController();
     subtitleController.text = list[index]['subtitle'];
@@ -676,38 +649,44 @@ class _ChecklistState extends State<Checklist> {
     );
   }
 
-  void _showDeleteConfirmationDialog(String key, List<Map<String, dynamic>> itemList, int index) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Delete Item'),
-          content: const Text('Are you sure you want to delete this item?'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(); // Close dialog
-              },
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                setState(() {
-                  // Remove the item from the list in the specific trip
-                  itemList.removeAt(index);
-                  _saveGlobalItems(key, itemList); // Save the updated list for this trip
-                });
-                Navigator.of(context).pop(); // Close dialog
-              },
-              child: const Text('Delete'),
-            ),
-          ],
-        );
-      },
-    );
-  }
+  //delete item popup
+void _showDeleteConfirmationDialog(String key, List<Map<String, dynamic>> itemList, int index) {
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: const Text('Delete Item'),
+        content: const Text('Are you sure you want to delete this item?'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop(); // Close dialog
+            },
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              setState(() {
+                // Remove the item from the list in the specific trip
+                itemList.removeAt(index);
 
-// Build Header Function
+                // Save the updated list for this trip
+                _saveTripItems(key, itemList); // Save the trip-specific list
+                _saveGlobalItems(key, itemList); // Save the global list (if needed)
+              });
+
+              Navigator.of(context).pop(); // Close dialog
+            },
+            child: const Text('Delete'),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+
+  //header
   Widget _header(String title, IconData icon, VoidCallback toggleVisibility) {
     return GestureDetector(
       onTap: toggleVisibility, // Toggle visibility when tapped
@@ -733,7 +712,7 @@ class _ChecklistState extends State<Checklist> {
     );
   }
 
-// Build Category Input Function
+  //input new item
   Widget _categoryInput({
     required TextEditingController controller,
     required VoidCallback onAdd,
@@ -775,7 +754,7 @@ class _ChecklistState extends State<Checklist> {
     );
   }
 
-// Build Checklist View Function
+  //checklist view
   Widget _checklistView({
     required List<Map<String, dynamic>> sortedList,
     required String sectionKey,
@@ -806,8 +785,21 @@ class _ChecklistState extends State<Checklist> {
     );
   }
 
+  String formatDate(String date) {
+    DateTime parsedDate = DateTime.parse(date);
+    return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
+  }
+
+  //sort item from uncheked to checked
+  List<Map<String, dynamic>> _sortList(List<Map<String, dynamic>> list) {
+    return List.from(list)..sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
+  }
+
   @override
   Widget build(BuildContext context) {
+    String formattedStartDate = formatDate(widget.startDate);
+    String formattedEndDate = formatDate(widget.endDate);
+
     List<Map<String, dynamic>> sortedClothList = _sortList(clothList);
     List<Map<String, dynamic>> sortedDocList = _sortList(docList);
     List<Map<String, dynamic>> sortedElectroList = _sortList(electroList);
@@ -874,7 +866,7 @@ class _ChecklistState extends State<Checklist> {
               ),
               const SizedBox(height: 10),
               Text(
-                '${widget.startDate} - ${widget.endDate}',
+                '$formattedStartDate - $formattedEndDate',
                 style: const TextStyle(fontSize: 18),
               ),
               const SizedBox(height: 10),
