@@ -14,11 +14,11 @@ class Activity extends StatefulWidget {
   final String endDate;
 
   const Activity({
-    super.key, 
-    required this.userEmail, 
-    required this.tripName, 
-    required this.startDate, 
-    required this.endDate, 
+    super.key,
+    required this.userEmail,
+    required this.tripName,
+    required this.startDate,
+    required this.endDate,
   });
 
   @override
@@ -35,9 +35,8 @@ class _ActivityState extends State<Activity> {
   final actDateController = TextEditingController();
   final actAddController = TextEditingController();
   final actConfController = TextEditingController();
-  final actBudgetController = TextEditingController();
+  final actCostController = TextEditingController();
   final actNotesController = TextEditingController();
-
 
   // Date picker
   Future<void> _actDate(BuildContext context) async {
@@ -73,7 +72,7 @@ class _ActivityState extends State<Activity> {
       errorMsg("Please enter all required fields.");
       return; // Return immediately after showing the error message
     }
-
+ print('Comfirmation : ${actConfController.text}');
     // Parse the dates only after confirming that the date field is not empty
     try {
       final selectedDate = DateTime.parse(actDateController.text);
@@ -109,9 +108,10 @@ class _ActivityState extends State<Activity> {
         actTimeController.text,
         actAddController.text,
         actConfController.text,
-        actBudgetController.text,
+        actCostController.text,
         actNotesController.text,
       );
+       print(actConfController.text);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Activity saved successfully!')),
@@ -274,7 +274,7 @@ class _ActivityState extends State<Activity> {
                   },
                   itemClick: (prediction) {
                     actNameController.text = prediction.structuredFormatting?.mainText ?? '';
-                   actAddController.text = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
+                    actAddController.text = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
                     actNameController.selection = TextSelection.fromPosition(
                       TextPosition(offset: actNameController.text.length),
                     );
@@ -364,7 +364,7 @@ class _ActivityState extends State<Activity> {
                 ),
                 const SizedBox(height: 40),
 
-                // Address
+                // Confirmation
                 const Text(
                   '#Confirmation : ',
                   style: TextStyle(
@@ -374,33 +374,12 @@ class _ActivityState extends State<Activity> {
                   ),
                 ),
 
-                // Address input field
+                // Confirmation input field
                 MyTextField(
                   controller: actConfController,
-                  hintText: 'Address',
+                  hintText: 'Confirmation Details',
                   obscureText: false,
                 ),
-
-
-                const Text(
-                  'Budget : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Address input field
-                MyTextField(
-                  controller: actBudgetController,
-                  hintText: 'Address',
-                  obscureText: false,
-                ),
-
-            
-
-      
 
                 const SizedBox(height: 17),
 

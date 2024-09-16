@@ -90,42 +90,59 @@ class FirestoreService {
         .snapshots();
   }
 
-  // Add new activity
-  Future<void> addNewActivity(String userEmail, String tripName, String actName, String actDate, String actTime, String actAdd, String actConf, String actBudget, String actNotes) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).set({
-      'activityName': actName,
-      'date': actDate,
-      'time': actTime,
-      'address': actAdd,
-      'confirmation': actConf,
-      'budget': actBudget,
-    });
-  }
+ // Add new activity
+Future<void> addNewActivity(
+  String userEmail,
+  String tripName,
+  String actName,
+  String actDate,
+  String actTime,
+  String actAdd,
+  String actConf,
+  String actCost,
+  String actNotes,
+) {
+  return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).set({
+    'activityName': actName,
+    'date': actDate,
+    'time': actTime,
+    'address': actAdd,
+    'confirmation': actConf,
+    'cost': actCost,
+    'notes': actNotes, // Ensure that notes are included in both methods
+  }).catchError((error) {
+    print('Failed to add activity: $error');
+  });
+}
 
-  Future<void> updateNewActivity(
-    String userEmail,
-    String tripName,
-    String actName,
-    String actDate,
-    String actTime,
-    String actAdd,
-    String actConf,
-    String actBudget,
-    String actNotes,
-  ) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).update({
-      'activityName': actName,
-      'date': actDate,
-      'time': actTime,
-      'address': actAdd,
-      'confirmation': actConf,
-      'cost': actBudget,
-      'notes': actNotes,
-    });
-  }
+// Update existing activity
+Future<void> updateNewActivity(
+  String userEmail,
+  String tripName,
+  String actName,
+  String actDate,
+  String actTime,
+  String actAdd,
+  String actConf,
+  String actCost,
+  String actNotes,
+) {
+  return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).update({
+    'activityName': actName,
+    'date': actDate,
+    'time': actTime,
+    'address': actAdd,
+    'confirmation': actConf,
+    'cost': actCost,
+    'notes': actNotes,
+  }).catchError((error) {
+    print('Failed to update activity: $error');
+  });
+}
+
 
   // Delete activity
-  Future<void> deleteActivity(String userEmail, String tripName, String actName, String actDate, String actTime, String actAdd, String actConf, actBudget) {
+  Future<void> deleteActivity(String userEmail, String tripName, String actName, String actDate, String actTime, String actAdd, String actConf, actCost) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).delete();
   }
 

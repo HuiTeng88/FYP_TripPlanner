@@ -4,11 +4,9 @@ import 'package:fyp/component/shorttextfield.dart';
 import 'package:fyp/component/textfield.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:google_places_flutter/google_places_flutter.dart';
-import 'package:google_places_flutter/model/place_details.dart';
 import 'package:intl/intl.dart';
 
-class ActivityEdit extends StatefulWidget {
-  final String userEmail;
+class EditActivity extends StatefulWidget {
   final String tripName;
   final String startDate;
   final String endDate;
@@ -16,51 +14,56 @@ class ActivityEdit extends StatefulWidget {
   final String actDate;
   final String actTime;
   final String actAddress;
-  final String actBudget;
+  final String actCost;
   final String actNotes;
+  final String actConf;
 
-  const ActivityEdit({
+  const EditActivity({
     super.key,
-    required this.userEmail,
     required this.tripName,
     required this.startDate,
     required this.endDate,
-    required this.actName, // Add required keyword here
+    required this.actName,
     required this.actDate,
     required this.actTime,
-    required this.actAddress, // Add new field
-    required this.actBudget,
-    required this.actNotes, // Add new field
+    required this.actAddress,
+    required this.actCost,
+    required this.actNotes,
+    required this.actConf,
   });
 
   @override
-  State<ActivityEdit> createState() => _ActivityEditState();
+  State<EditActivity> createState() => _EditActivityState();
 }
 
-class _ActivityEditState extends State<ActivityEdit> {
+class _EditActivityState extends State<EditActivity> {
   // Firestore service
   final FirestoreService firestoreService = FirestoreService();
 
   // Text editing controllers
-  final actNameController = TextEditingController();
-  final actTimeController = TextEditingController();
-  final actDateController = TextEditingController();
-  final actAddController = TextEditingController();
-  final actConfController = TextEditingController();
-  final actBudgetController = TextEditingController();
-  final actNotesController = TextEditingController();
+  var actNameController = TextEditingController();
+  var actTimeController = TextEditingController();
+  var actDateController = TextEditingController();
+  var actAddController = TextEditingController();
+  var actConfController = TextEditingController();
+  var actCostController = TextEditingController();
+  var actNotesController = TextEditingController();
 
   @override
-  void initState() {
-    super.initState();
-    // Initialize text controllers with activity details
-    actNameController.text = widget.actName;
-    actDateController.text = widget.actDate;
-    actTimeController.text = widget.actTime;
-    actAddController.text = widget.actAddress;
-    actBudgetController.text = widget.actBudget;
-    actNotesController.text = widget.actNotes;
-  }
+  @override
+void initState() {
+  super.initState();
+print('Initial Confirmation value: ${widget.actConf}'); // Debug print
+  // Initialize controllers with current activity data
+  actNameController = TextEditingController(text: widget.actName);
+  actDateController = TextEditingController(text: widget.actDate);
+  actTimeController = TextEditingController(text: widget.actTime);
+  actAddController = TextEditingController(text: widget.actAddress);
+  actCostController = TextEditingController(text: widget.actCost);
+  actNotesController = TextEditingController(text: widget.actNotes);
+  actConfController = TextEditingController(text: widget.actConf); // Ensure actConf is initialized here
+}
+
 
   // Date picker
   Future<void> _actDate(BuildContext context) async {
@@ -94,6 +97,7 @@ class _ActivityEditState extends State<ActivityEdit> {
     // Check if any required fields are empty
     if (actNameController.text.isEmpty || actDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
+      return; // Return immediately after showing the error message
     }
 
     // Parse the dates only after confirming that the date field is not empty
@@ -123,29 +127,26 @@ class _ActivityEditState extends State<ActivityEdit> {
     }
 
     try {
-      await firestoreService.updateNewActivity(
+      await firestoreService.addNewActivity(
         user.email!,
         widget.tripName,
         actNameController.text,
         actDateController.text,
         actTimeController.text,
         actAddController.text,
-        actConfController.text, // If this is not used, ensure it's handled correctly.
-        actBudgetController.text,
+        actConfController.text,
+        actCostController.text,
         actNotesController.text,
       );
 
-      // After saving, optionally reload data or update the UI
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Activity updated successfully!')),
+        const SnackBar(content: Text('Activity saved successfully!')),
       );
 
-      // Optionally, fetch updated data and refresh UI
       Navigator.pop(context);
     } catch (e) {
       errorMsg('Failed to save activity');
     }
-    // Check if any required fields are empty
   }
 
   void errorMsg(String text) {
@@ -229,7 +230,7 @@ class _ActivityEditState extends State<ActivityEdit> {
                 ),
                 // Title text
                 Text(
-                  "Edit Activity",
+                  "Activity",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 25,
@@ -272,11 +273,38 @@ class _ActivityEditState extends State<ActivityEdit> {
                   ],
                 ),
 
-                MyTextField(
-                  controller: actNameController,
-                  hintText: 'Activity name',
-                  obscureText: false,
-                  readOnly: true, // Make it read-only
+                GooglePlaceAutoCompleteTextField(
+                  textEditingController: actNameController,
+                  googleAPIKey: "AIzaSyBdICDWX-tfLSchGycjUvwR9IYpsg4idhQ",
+                  inputDecoration: InputDecoration(
+                    hintText: 'Enter activity place',
+                    hintStyle: TextStyle(color: Colors.grey[500]),
+                    filled: false,
+                    fillColor: const Color.fromARGB(255, 220, 228, 255),
+                    border: InputBorder.none,
+                    enabledBorder: const UnderlineInputBorder(
+                      borderSide: BorderSide(color: Color.fromARGB(255, 155, 181, 206)),
+                    ),
+                    focusedBorder: const UnderlineInputBorder(
+                      borderSide: BorderSide(color: Color.fromARGB(255, 0, 55, 255)),
+                    ),
+                  ),
+                  debounceTime: 300,
+                  isLatLngRequired: true,
+                  getPlaceDetailWithLatLng: (prediction) {
+                    String mainText = prediction.structuredFormatting?.mainText ?? '';
+                    String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
+
+                    actNameController.text = mainText;
+                    actAddController.text = secondaryText;
+                  },
+                  itemClick: (prediction) {
+                    actNameController.text = prediction.structuredFormatting?.mainText ?? '';
+                    actAddController.text = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
+                    actNameController.selection = TextSelection.fromPosition(
+                      TextPosition(offset: actNameController.text.length),
+                    );
+                  },
                 ),
 
                 const SizedBox(height: 40),
@@ -362,9 +390,9 @@ class _ActivityEditState extends State<ActivityEdit> {
                 ),
                 const SizedBox(height: 40),
 
-                // Address
+                // Confirmation
                 const Text(
-                  'Confrimation : ',
+                  '#Confirmation : ',
                   style: TextStyle(
                     color: Color.fromARGB(255, 87, 87, 87),
                     fontSize: 18,
@@ -372,62 +400,10 @@ class _ActivityEditState extends State<ActivityEdit> {
                   ),
                 ),
 
-                // Address input field
+                // Confirmation input field
                 MyTextField(
                   controller: actConfController,
-                  hintText: 'Address',
-                  obscureText: false,
-                ),
-
-                const SizedBox(height: 20),
-
-                Container(
-                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
-                  color: const Color.fromARGB(255, 211, 211, 211),
-                  alignment: Alignment.centerLeft,
-                  child: const Text(
-                    'Others ',
-                    style: TextStyle(
-                      color: Color.fromARGB(255, 87, 87, 87),
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                // budget
-                const Text(
-                  'Cost : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // budget
-                MyTextField(
-                  controller: actBudgetController,
-                  hintText: 'Enter cost',
-                  obscureText: false,
-                ),
-                const SizedBox(height: 20),
-
-                const Text(
-                  'Notes : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // notes
-                MyTextField(
-                  controller: actNotesController,
-                  hintText: 'Enter notes',
+                  hintText: 'Confirmation Details',
                   obscureText: false,
                 ),
 

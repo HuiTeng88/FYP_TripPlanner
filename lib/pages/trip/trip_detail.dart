@@ -7,8 +7,8 @@ import 'package:fyp/pages/checklist/checklist.dart';
 import 'package:fyp/pages/trip/new_trip.dart';
 import 'package:fyp/pages/trip/update_trip.dart';
 import 'package:fyp/pages/trip_activities/activity.dart';
-import 'package:fyp/pages/trip_activities/activity_details.dart';
-import 'package:fyp/pages/trip_activities/activity_edit.dart';
+import 'package:fyp/pages/trip_activities/1activity_details.dart';
+import 'package:fyp/pages/trip_activities/1activity_edit.dart';
 import 'package:fyp/pages/trip_activities/flight.dart';
 import 'package:fyp/pages/trip_activities/new_plan.dart';
 import 'package:fyp/pages/trip_activities/restaurant.dart';
@@ -450,8 +450,9 @@ class _TripDetailState extends State<TripDetail> {
                                 actDate: entry['date'] ?? '', // Pass correct activity date
                                 actTime: entry['time'] ?? '', // Pass correct activity time
                                 actAddress: entry['address'] ?? '', // Pass correct activity address
-                                actBudget: entry['budget'] ?? '',
-                                actNotes: entry['notes'] ?? '',
+                                actCost: entry['budget'] ?? '',
+                                actNotes: entry['notes'] ?? '', 
+                                actConf: entry['confirmation'] ?? '', 
                               ),
                             ),
                           );
