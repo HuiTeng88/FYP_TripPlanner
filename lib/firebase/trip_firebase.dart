@@ -54,12 +54,12 @@ class FirestoreService {
   // Add new restaurant
   Future<void> addNewRestaurant(String userEmail, String tripName, String restName, String restDate, String restTime, String restAdd, String restConf, restBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Restaurant').collection('List').doc(restName).set({
-      'restaurant': restName,
+      'name': restName,
       'date': restDate,
       'time': restTime,
       'address': restAdd,
       'confirmation': restConf,
-      'budget': restBudget,
+      'cost': restBudget,
     });
   }
 
@@ -77,34 +77,34 @@ class FirestoreService {
   }
   //----------------ACTIVITY---------------------------------------------------------------------------
   //Add activity
-  Future<void> newActivity(String userEmail, String tripName, String actName, String actStartDate, String actStartTime, String actEndDate, String actEndTime,String actAdd, String actConf, String actCost, String actNotes, String actPlace) {
+  Future<void> newActivity(String userEmail, String tripName, String actName, String actPlace, String actStartDate, String actStartTime, String actEndDate, String actEndTime,String actAdd, String actConf, String actCost, String actNotes) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).set({
-      'actName': actName,
-      'actPlace' : actPlace,
-      'actStartDate': actStartDate,
-      'actStartTime': actStartTime,
-      'actEndDate': actEndDate,
-      'actEndTime': actEndTime,
-      'actAddress': actAdd,
-      'actConfirmation': actConf,
-      'actCost': actCost,
-      'actNotes': actNotes,
+      'name': actName,
+      'place' : actPlace,
+      'date': actStartDate,
+      'time': actStartTime,
+      'endDate': actEndDate,
+      'endTime': actEndTime,
+      'address': actAdd,
+      'confirmation': actConf,
+      'cost': actCost,
+      'notes': actNotes,
     });
   }
 
 // Update existing activity
-  Future<void> updateNewActivity(String userEmail, String tripName, String actName, String actStartDate, String actStartTime, String actEndDate, String actEndTime,String actAdd, String actConf, String actCost, String actNotes, String actPlace){
+  Future<void> updateNewActivity(String userEmail, String tripName, String actName, String actPlace, String actStartDate, String actStartTime, String actEndDate, String actEndTime,String actAdd, String actConf, String actCost, String actNotes){
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).update({
-      'actName': actName,
+      'name': actName,
       'place' : actPlace,
       'date': actStartDate,
       'time': actStartTime,
-      'actEndDate': actEndDate,
-      'actEndTime': actEndTime,
+      'endDate': actEndDate,
+      'endTime': actEndTime,
       'address': actAdd,
-      'actConfirmation': actConf,
-      'actCost': actCost,
-      'actNotes': actNotes,
+      'confirmation': actConf,
+      'cost': actCost,
+      'notes': actNotes,
     });
   }
 
@@ -112,7 +112,7 @@ class FirestoreService {
   Future<Map<String, dynamic>> getActivityData(String userEmail, String tripName, String activityName) async {
     DocumentSnapshot snapshot = await tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(activityName).get();
 
-    return snapshot.data() as Map<String, dynamic>? ?? {}; // Return empty map if data is null
+    return snapshot.data() as Map<String, dynamic>? ?? {}; 
   }
 
   // Delete activity
@@ -129,7 +129,7 @@ class FirestoreService {
         .collection('Plan')
         .doc('Activity')
         .collection('List')
-        .orderBy('actStartDate', descending: false)
+        .orderBy('date', descending: false)
         .snapshots();
   }
 //----------------FLIGHT---------------------------------------------------------------------------

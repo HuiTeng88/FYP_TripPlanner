@@ -40,7 +40,7 @@ class _NewActivityState extends State<NewActivity> {
 
   Future<void> _save() async {
     // Check if any required fields are empty
-    if (actPlaceController.text.isEmpty || actStartDateController.text.isEmpty ) {
+    if (actPlaceController.text.isEmpty || actStartDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
       return; // Return immediately after showing the error message
     }
@@ -76,15 +76,15 @@ class _NewActivityState extends State<NewActivity> {
         user.email!,
         widget.tripName,
         actNameController.text,
+        actPlaceController.text,
         actStartDateController.text,
-        actEndTimeController.text,
-        actEndDateController.text,
         actStartTimeController.text,
+        actEndDateController.text,
+        actEndTimeController.text,
         actAddController.text,
         actConfController.text,
         actCostController.text,
         actNotesController.text,
-        actPlaceController.text
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -101,7 +101,7 @@ class _NewActivityState extends State<NewActivity> {
         'actAddress': actAddController.text,
         'actCost': actCostController.text,
         'actNotes': actNotesController.text,
-        'actConf': actConfController.text, 
+        'actConf': actConfController.text,
       });
     } catch (e) {
       errorMsg('Failed to save activity');
@@ -137,88 +137,84 @@ class _NewActivityState extends State<NewActivity> {
   }
 
   // Date picker for start date
-Future<void> _actDate(BuildContext context) async {
-  final DateTime? pickedDate = await showDatePicker(
-    context: context,
-    initialDate: DateTime.now(),
-    firstDate: DateTime(2000),
-    lastDate: DateTime(3000),
-  );
+  Future<void> _actDate(BuildContext context) async {
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(3000),
+    );
 
-  if (pickedDate != null) {
-    setState(() {
-      // Set the start date
-      actStartDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
+    if (pickedDate != null) {
+      setState(() {
+        // Set the start date
+        actStartDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
 
-      // If the end date controller is empty, set it to the same value as the start date
-      if (actEndDateController.text.isEmpty) {
-        actEndDateController.text = actStartDateController.text;
-      }
-    });
+        // If the end date controller is empty, set it to the same value as the start date
+        if (actEndDateController.text.isEmpty) {
+          actEndDateController.text = actStartDateController.text;
+        }
+      });
+    }
   }
-}
 
 // Date picker for end date
-Future<void> _actEndDate(BuildContext context) async {
-  final DateTime? pickedEndDate = await showDatePicker(
-    context: context,
-    initialDate: DateTime.now(),
-    firstDate: DateTime(2000),
-    lastDate: DateTime(3000),
-  );
+  Future<void> _actEndDate(BuildContext context) async {
+    final DateTime? pickedEndDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(3000),
+    );
 
-  if (pickedEndDate != null) {
-    setState(() {
-      // Set the end date
-      actEndDateController.text = DateFormat('yyyy-MM-dd').format(pickedEndDate);
-    });
+    if (pickedEndDate != null) {
+      setState(() {
+        // Set the end date
+        actEndDateController.text = DateFormat('yyyy-MM-dd').format(pickedEndDate);
+      });
+    }
   }
-}
-
 
   // Time picker for start time
-Future<void> _actTime(BuildContext context) async {
-  final TimeOfDay? pickedTime = await showTimePicker(
-    context: context,
-    initialTime: TimeOfDay.now(),
-  );
+  Future<void> _actTime(BuildContext context) async {
+    final TimeOfDay? pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
 
-  if (pickedTime != null) {
-    setState(() {
-      // Set the picked time as the start time
-      actStartTimeController.text = pickedTime.format(context);
+    if (pickedTime != null) {
+      setState(() {
+        // Set the picked time as the start time
+        actStartTimeController.text = pickedTime.format(context);
 
-      // Convert the TimeOfDay to DateTime
-      final now = DateTime.now();
-      final startDateTime = DateTime(now.year, now.month, now.day, pickedTime.hour, pickedTime.minute);
+        // Convert the TimeOfDay to DateTime
+        final now = DateTime.now();
+        final startDateTime = DateTime(now.year, now.month, now.day, pickedTime.hour, pickedTime.minute);
 
-      // If endTime is not already edited by the user, set it to one hour after startTime
-      if (actEndTimeController.text.isEmpty) {
-        final endDateTime = startDateTime.add(const Duration(hours: 1));
-        final endTime = TimeOfDay.fromDateTime(endDateTime);
-        actEndTimeController.text = endTime.format(context);
-      }
-    });
+        // If endTime is not already edited by the user, set it to one hour after startTime
+        if (actEndTimeController.text.isEmpty) {
+          final endDateTime = startDateTime.add(const Duration(hours: 1));
+          final endTime = TimeOfDay.fromDateTime(endDateTime);
+          actEndTimeController.text = endTime.format(context);
+        }
+      });
+    }
   }
-}
 
 // Time picker for end time
-Future<void> _actEndTime(BuildContext context) async {
-  final TimeOfDay? pickedEndTime = await showTimePicker(
-    context: context,
-    initialTime: TimeOfDay.now(),
-  );
+  Future<void> _actEndTime(BuildContext context) async {
+    final TimeOfDay? pickedEndTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
 
-  if (pickedEndTime != null) {
-    setState(() {
-      // Set the picked time as the end time
-      actEndTimeController.text = pickedEndTime.format(context);
-    });
+    if (pickedEndTime != null) {
+      setState(() {
+        // Set the picked time as the end time
+        actEndTimeController.text = pickedEndTime.format(context);
+      });
+    }
   }
-}
-
-
-
 
   @override
   Widget build(BuildContext context) {

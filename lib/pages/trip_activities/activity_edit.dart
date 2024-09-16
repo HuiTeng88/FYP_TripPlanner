@@ -71,33 +71,8 @@ class _EditActivityState extends State<EditActivity> {
     actNotesController.text = widget.actNotes;
   }
 
-  Future<void> _selectDate(BuildContext context) async {
-    final DateTime? pickedDate = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(3000),
-    );
-    if (pickedDate != null) {
-      setState(() {
-        actStartDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
-      });
-    }
-  }
-
-  Future<void> _selectTime(BuildContext context) async {
-    final TimeOfDay? pickedTime = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-    if (pickedTime != null) {
-      setState(() {
-        actStartTimeController.text = pickedTime.format(context);
-      });
-    }
-  }
-
   Future<void> _save() async {
+    // Ensure all required fields are filled
     if (actNameController.text.isEmpty || actStartDateController.text.isEmpty) {
       _showErrorDialog("Please enter all required fields.");
       return;
@@ -149,12 +124,14 @@ class _EditActivityState extends State<EditActivity> {
       Navigator.pop(context, {
         'actName': actNameController.text,
         'actPlace': actPlaceController.text,
-        'actDate': actStartDateController.text,
-        'actTime': actStartTimeController.text,
+        'actStartDate': actStartDateController.text,
+        'actStartTime': actStartTimeController.text,
+        'actEndDate': actEndDateController.text,
+        'actEndTime': actEndTimeController.text,
         'actAddress': actAddController.text,
+        'actConf': actConfController.text,
         'actCost': actCostController.text,
         'actNotes': actNotesController.text,
-        'actConf': actConfController.text,
       });
     } catch (e) {
       _showErrorDialog('Failed to save activity');
@@ -189,6 +166,86 @@ class _EditActivityState extends State<EditActivity> {
     );
   }
 
+  // Date picker for start date
+  Future<void> _actDate(BuildContext context) async {
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(3000),
+    );
+
+    if (pickedDate != null) {
+      setState(() {
+        // Set the start date
+        actStartDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
+
+        // If the end date controller is empty, set it to the same value as the start date
+        if (actEndDateController.text.isEmpty) {
+          actEndDateController.text = actStartDateController.text;
+        }
+      });
+    }
+  }
+
+// Date picker for end date
+  Future<void> _actEndDate(BuildContext context) async {
+    final DateTime? pickedEndDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(3000),
+    );
+
+    if (pickedEndDate != null) {
+      setState(() {
+        // Set the end date
+        actEndDateController.text = DateFormat('yyyy-MM-dd').format(pickedEndDate);
+      });
+    }
+  }
+
+  // Time picker for start time
+  Future<void> _actTime(BuildContext context) async {
+    final TimeOfDay? pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (pickedTime != null) {
+      setState(() {
+        // Set the picked time as the start time
+        actStartTimeController.text = pickedTime.format(context);
+
+        // Convert the TimeOfDay to DateTime
+        final now = DateTime.now();
+        final startDateTime = DateTime(now.year, now.month, now.day, pickedTime.hour, pickedTime.minute);
+
+        // If endTime is not already edited by the user, set it to one hour after startTime
+        if (actEndTimeController.text.isEmpty) {
+          final endDateTime = startDateTime.add(const Duration(hours: 1));
+          final endTime = TimeOfDay.fromDateTime(endDateTime);
+          actEndTimeController.text = endTime.format(context);
+        }
+      });
+    }
+  }
+
+// Time picker for end time
+  Future<void> _actEndTime(BuildContext context) async {
+    final TimeOfDay? pickedEndTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (pickedEndTime != null) {
+      setState(() {
+        // Set the picked time as the end time
+        actEndTimeController.text = pickedEndTime.format(context);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -213,12 +270,15 @@ class _EditActivityState extends State<EditActivity> {
               onPressed: () {
                 Navigator.pop(context, {
                   'actName': actNameController.text,
-                  'actDate': actStartDateController.text,
-                  'actTime': actStartTimeController.text,
+                  'actPlace': actPlaceController.text,
+                  'actStartDate': actStartDateController.text,
+                  'actStartTime': actStartTimeController.text,
+                  'actEndDate': actEndDateController.text,
+                  'actEndTime': actEndTimeController.text,
                   'actAddress': actAddController.text,
+                  'actConf': actConfController.text,
                   'actCost': actCostController.text,
                   'actNotes': actNotesController.text,
-                  'actConf': actConfController.text,
                 });
               },
             ),
@@ -230,7 +290,7 @@ class _EditActivityState extends State<EditActivity> {
                 Icon(Icons.directions_walk, size: 30),
                 SizedBox(width: 10),
                 Text(
-                  "Activity",
+                  "Edit Activity",
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
                 ),
               ],
@@ -266,12 +326,14 @@ class _EditActivityState extends State<EditActivity> {
                     ),
                   ],
                 ),
+
                 MyTextField(
                   controller: actNameController,
                   hintText: 'Activity name',
                   obscureText: false,
                 ),
                 const SizedBox(height: 40),
+
                 const Row(
                   children: [
                     Text(
@@ -292,6 +354,7 @@ class _EditActivityState extends State<EditActivity> {
                     ),
                   ],
                 ),
+
                 GooglePlaceAutoCompleteTextField(
                   textEditingController: actPlaceController,
                   googleAPIKey: "AIzaSyBdICDWX-tfLSchGycjUvwR9IYpsg4idhQ",
@@ -325,11 +388,13 @@ class _EditActivityState extends State<EditActivity> {
                     );
                   },
                 ),
+
                 const SizedBox(height: 40),
+
                 const Row(
                   children: [
                     Text(
-                      'Date : ',
+                      'Start Date : ',
                       style: TextStyle(
                         color: Color.fromARGB(255, 87, 87, 87),
                         fontSize: 18,
@@ -344,9 +409,9 @@ class _EditActivityState extends State<EditActivity> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    SizedBox(width: 120),
+                    SizedBox(width: 100),
                     Text(
-                      'Time : ',
+                      'Start Time : ',
                       style: TextStyle(
                         color: Color.fromARGB(255, 87, 87, 87),
                         fontSize: 18,
@@ -355,32 +420,96 @@ class _EditActivityState extends State<EditActivity> {
                     ),
                   ],
                 ),
+
+                // Date and Time selection
                 Row(
                   children: [
                     GestureDetector(
-                      onTap: () => _selectDate(context),
+                      onTap: () {
+                        _actDate(context);
+                      },
                       child: AbsorbPointer(
                         child: Shorttextfield(
                           controller: actStartDateController,
-                          hintText: 'Select date',
+                          hintText: 'Select start date',
                           obscureText: false,
                         ),
                       ),
                     ),
                     const SizedBox(width: 30),
                     GestureDetector(
-                      onTap: () => _selectTime(context),
+                      onTap: () {
+                        _actTime(context);
+                      },
                       child: AbsorbPointer(
                         child: Shorttextfield(
                           controller: actStartTimeController,
-                          hintText: 'Select time',
+                          hintText: 'Select start time',
                           obscureText: false,
                         ),
                       ),
                     ),
                   ],
                 ),
+
                 const SizedBox(height: 40),
+
+                const Row(
+                  children: [
+                    Text(
+                      'End Date : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(width: 120),
+                    Text(
+                      'End Time : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Date and Time selection
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        _actEndDate(context);
+                      },
+                      child: AbsorbPointer(
+                        child: Shorttextfield(
+                          controller: actEndDateController,
+                          hintText: 'Select end date',
+                          obscureText: false,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 30),
+                    GestureDetector(
+                      onTap: () {
+                        _actEndTime(context);
+                      },
+                      child: AbsorbPointer(
+                        child: Shorttextfield(
+                          controller: actEndTimeController,
+                          hintText: 'Select end time',
+                          obscureText: false,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 40),
+
+                // Address
                 const Text(
                   'Address : ',
                   style: TextStyle(
@@ -389,26 +518,35 @@ class _EditActivityState extends State<EditActivity> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
+                // Address input field
                 MyTextField(
                   controller: actAddController,
                   hintText: 'Address',
                   obscureText: false,
                 ),
                 const SizedBox(height: 40),
+
+                // Confirmation
                 const Text(
-                  'Confirmation : ',
+                  '#Confirmation : ',
                   style: TextStyle(
                     color: Color.fromARGB(255, 87, 87, 87),
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
+                // Confirmation input field
                 MyTextField(
                   controller: actConfController,
                   hintText: 'Confirmation Details',
                   obscureText: false,
                 ),
+
                 const SizedBox(height: 40),
+
+                // cost
                 const Text(
                   'Cost : ',
                   style: TextStyle(
@@ -417,12 +555,17 @@ class _EditActivityState extends State<EditActivity> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
+                // Confirmation input field
                 MyTextField(
                   controller: actCostController,
                   hintText: 'Cost',
                   obscureText: false,
                 ),
+
                 const SizedBox(height: 40),
+
+                // notes
                 const Text(
                   'Notes : ',
                   style: TextStyle(
@@ -431,12 +574,16 @@ class _EditActivityState extends State<EditActivity> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
+                // Confirmation input field
                 MyTextField(
                   controller: actNotesController,
                   hintText: 'Notes',
                   obscureText: false,
                 ),
+
                 const SizedBox(height: 17),
+
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 15.0),
                   child: Row(

@@ -36,9 +36,9 @@ class ActivityDetails extends StatefulWidget {
     required this.actAddress,
     required this.actCost,
     required this.actNotes,
-    required this.actConf,
+    required this.actConf, 
   });
-  
+
 
 
   @override
@@ -71,16 +71,19 @@ class _ActivityDetailsState extends State<ActivityDetails> {
 
   // Check if document exists and has the necessary fields
   final data = snapshot.data() as Map<String, dynamic>? ?? {};
-  
+
   // Ensure the data has required fields and set defaults if not present
   return {
-    'activityName': data['activityName'] ?? widget.actName,
+    'name': data['name'] ?? widget.actName,
     'date': data['date'] ?? widget.actStartDate,
     'time': data['time'] ?? widget.actStartTime,
+    'endDate': data['endDate'] ?? widget.actEndDate,
+    'endTime': data['endTime'] ?? widget.actEndTime,
     'address': data['address'] ?? widget.actAddress,
     'cost': data['cost'] ?? widget.actCost,
     'notes': data['notes'] ?? widget.actNotes,
     'confirmation': data['confirmation'] ?? widget.actConf,
+    'place': data['place'] ?? widget.actPlace,
   };
 }
 
@@ -95,7 +98,7 @@ class _ActivityDetailsState extends State<ActivityDetails> {
     }
   }
 
- Future<void> editAct() async {
+Future<void> editAct() async {
   final updatedData = await Navigator.push(
     context,
     MaterialPageRoute(
@@ -110,27 +113,30 @@ class _ActivityDetailsState extends State<ActivityDetails> {
         actEndDate: widget.actEndDate,
         actEndTime: widget.actEndTime,
         actAddress: widget.actAddress,
+        actConf: widget.actConf,
         actCost: widget.actCost,
         actNotes: widget.actNotes,
-        actConf: widget.actConf,
       ),
     ),
   );
 
   if (updatedData != null && updatedData is Map<String, dynamic>) {
     setState(() {
-      widget.actName = updatedData['actName'] ?? widget.actName;
-      widget.actStartDate = updatedData['actStartDate'] ?? widget.startDate;
-      widget.actStartTime = updatedData['actStartTime'] ?? widget.actStartTime;
-      widget.actEndDate = updatedData['actEndDate'] ?? widget.actEndDate;
-      widget.actEndTime = updatedData['actEndTime'] ?? widget.actEndTime;
-      widget.actAddress = updatedData['actAddress'] ?? widget.actAddress;
-      widget.actCost = updatedData['actCost'] ?? widget.actCost;
-      widget.actNotes = updatedData['actNotes'] ?? widget.actNotes;
-      widget.actConf = updatedData['actConf'] ?? widget.actConf;
-    });
-  } 
+      widget.actName = updatedData['name'] ?? widget.actName;
+      widget.actPlace = updatedData['place'] ?? widget.actPlace;
+      widget.actStartDate = updatedData['date'] ?? widget.actStartDate;
+      widget.actStartTime = updatedData['time'] ?? widget.actStartTime;
+      widget.actEndDate = updatedData['endDate'] ?? widget.actEndDate;
+      widget.actEndTime = updatedData['endTime'] ?? widget.actEndTime;
+      widget.actAddress = updatedData['address'] ?? widget.actAddress;
+      widget.actConf = updatedData['confirmation'] ?? widget.actConf;
+      widget.actCost = updatedData['cost'] ?? widget.actCost;
+      widget.actNotes = updatedData['notes'] ?? widget.actNotes;
+      
+    });await fetchActivityData();
+  }
 }
+
 
 
   void errorMsg(String text) {
@@ -161,10 +167,21 @@ class _ActivityDetailsState extends State<ActivityDetails> {
     );
   }
 
-  String formatDate(String date) {
-    DateTime parsedDate = DateTime.parse(date);
+ String formatDate(String date) {
+  try {
+    // Assuming 'date' is in a format like 'yyyy-MM-dd' or 'dd-MM-yyyy'
+    DateFormat inputFormat = DateFormat('yyyy-MM-dd'); // Change format according to your date format
+    DateTime parsedDate = inputFormat.parse(date);
     return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
+  } catch (e) {
+    // Handle the parsing error or log it
+    print('Date parsing error: $e');
+    return 'Invalid Date';
   }
+}
+
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -239,7 +256,7 @@ class _ActivityDetailsState extends State<ActivityDetails> {
 
           final data = snapshot.data!;
 
-          String formattedDate = formatDate(data['actStartdate'] ?? '');
+          String formattedDate = formatDate(data['date'] ?? '');
 
           return SafeArea(
             child: SingleChildScrollView(
@@ -250,7 +267,7 @@ class _ActivityDetailsState extends State<ActivityDetails> {
                   children: [
                     const SizedBox(height: 20),
                     Text(
-                      data['activityName'] ?? '',
+                      data['name'] ?? '',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
                     ),
                     Text(

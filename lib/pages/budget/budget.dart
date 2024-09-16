@@ -41,10 +41,19 @@ class _BudgetState extends State<Budget> {
   final User? user = FirebaseAuth.instance.currentUser;
 
   // Format date function
-  String formatDate(String date) {
-    DateTime parsedDate = DateTime.parse(date);
+   String formatDate(String date) {
+  try {
+    // Assuming 'date' is in a format like 'yyyy-MM-dd' or 'dd-MM-yyyy'
+    DateFormat inputFormat = DateFormat('yyyy-MM-dd'); // Change format according to your date format
+    DateTime parsedDate = inputFormat.parse(date);
     return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
+  } catch (e) {
+    // Handle the parsing error or log it
+    print('Date parsing error: $e');
+    return 'Invalid Date';
   }
+}
+
 
   @override
   Widget build(BuildContext context) {
@@ -242,7 +251,7 @@ class _BudgetState extends State<Budget> {
                 final restaurantEntries = restaurantSnapshots!.docs.map((doc) {
                   return {
                     'type': 'restaurant',
-                    'name': doc['restaurant'],
+                    'name': doc['name'],
                     'date': doc['date'],
                     'time': doc['time'],
                     'address': doc['address'],
@@ -264,10 +273,10 @@ class _BudgetState extends State<Budget> {
                 final activityEntries = activitySnapshots!.docs.map((doc) {
                   return {
                     'type': 'activity',
-                    'name': doc['activityName'], 
-                    'place': doc['place'], // Make sure field names match Firestore
-                    'date': doc['date'], // Use appropriate field for date
-                    'time': doc['time'], // Use appropriate field for time
+                    'name': doc['name'], 
+                    'place': doc['place'], 
+                    'date': doc['date'], 
+                    'time': doc['time'], 
                     'address': doc['address'],
                     'cost': doc['cost'],
                     'confirmation': doc['confirmation'],
@@ -338,7 +347,7 @@ class _BudgetState extends State<Budget> {
                                 restDate: entry['date'] ?? '',
                                 restTime: entry['time'] ?? '',
                                 restAddress: entry['address'] ?? '',
-                                restBudget: entry['budget'] ?? '',
+                                restBudget: entry['cost'] ?? '',
                               ),
                             ),
                           );
@@ -359,8 +368,8 @@ class _BudgetState extends State<Budget> {
                                 actPlace: entry['place'] ?? '', // Pass correct activity name
                                 actStartDate: entry['date'] ?? '', // Pass correct activity date
                                 actStartTime: entry['time'] ?? '', // Pass correct activity  time
-                                actEndDate: entry['date'] ?? '', // Pass correct activity date
-                                actEndTime: entry['time'] ?? '', // Pass correct activity  time
+                                actEndDate: entry['endDate'] ?? '', // Pass correct activity date
+                                actEndTime: entry['endTime'] ?? '', // Pass correct activity  time
                                 actAddress: entry['address'] ?? '', // Pass correct activity address
                                 actCost: entry['cost'] ?? '',
                                 actNotes: entry['notes'] ?? '',
