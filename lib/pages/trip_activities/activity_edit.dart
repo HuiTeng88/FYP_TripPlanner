@@ -10,63 +10,68 @@ class EditActivity extends StatefulWidget {
   final String tripName;
   final String startDate;
   final String endDate;
-  final String actName; // Add the missing fields
-  final String actDate;
-  final String actTime;
+  final String actName;
+  final String actPlace;
+  final String actStartDate;
+  final String actStartTime;
+  final String actEndDate;
+  final String actEndTime;
   final String actAddress;
   final String actCost;
   final String actNotes;
   final String actConf;
 
   const EditActivity({
-    super.key,
+    Key? key,
     required this.tripName,
     required this.startDate,
     required this.endDate,
     required this.actName,
-    required this.actDate,
-    required this.actTime,
+    required this.actPlace,
+    required this.actStartDate,
+    required this.actStartTime,
+    required this.actEndDate,
+    required this.actEndTime,
     required this.actAddress,
     required this.actCost,
     required this.actNotes,
     required this.actConf,
-  });
+  }) : super(key: key);
 
   @override
   State<EditActivity> createState() => _EditActivityState();
 }
 
 class _EditActivityState extends State<EditActivity> {
-  // Firestore service
   final FirestoreService firestoreService = FirestoreService();
 
-  // Text editing controllers
-  var actNameController = TextEditingController();
-  var actTimeController = TextEditingController();
-  var actDateController = TextEditingController();
-  var actAddController = TextEditingController();
-  var actConfController = TextEditingController();
-  var actCostController = TextEditingController();
-  var actNotesController = TextEditingController();
+  final TextEditingController actNameController = TextEditingController();
+  final TextEditingController actPlaceController = TextEditingController();
+  final TextEditingController actStartDateController = TextEditingController();
+  final TextEditingController actStartTimeController = TextEditingController();
+  final TextEditingController actEndDateController = TextEditingController();
+  final TextEditingController actEndTimeController = TextEditingController();
+  final TextEditingController actAddController = TextEditingController();
+  final TextEditingController actConfController = TextEditingController();
+  final TextEditingController actCostController = TextEditingController();
+  final TextEditingController actNotesController = TextEditingController();
 
   @override
-  @override
-void initState() {
-  super.initState();
-print('Initial Confirmation value: ${widget.actConf}'); // Debug print
-  // Initialize controllers with current activity data
-  actNameController = TextEditingController(text: widget.actName);
-  actDateController = TextEditingController(text: widget.actDate);
-  actTimeController = TextEditingController(text: widget.actTime);
-  actAddController = TextEditingController(text: widget.actAddress);
-  actCostController = TextEditingController(text: widget.actCost);
-  actNotesController = TextEditingController(text: widget.actNotes);
-  actConfController = TextEditingController(text: widget.actConf); // Ensure actConf is initialized here
-}
+  void initState() {
+    super.initState();
+    actNameController.text = widget.actName;
+    actPlaceController.text = widget.actPlace;
+    actStartDateController.text = widget.actStartDate;
+    actStartTimeController.text = widget.actStartTime;
+    actEndDateController.text = widget.actEndDate;
+    actEndTimeController.text = widget.actEndTime;
+    actAddController.text = widget.actAddress;
+    actConfController.text = widget.actConf;
+    actCostController.text = widget.actCost;
+    actNotesController.text = widget.actNotes;
+  }
 
-
-  // Date picker
-  Future<void> _actDate(BuildContext context) async {
+  Future<void> _selectDate(BuildContext context) async {
     final DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
@@ -75,64 +80,62 @@ print('Initial Confirmation value: ${widget.actConf}'); // Debug print
     );
     if (pickedDate != null) {
       setState(() {
-        actDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
+        actStartDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
       });
     }
   }
 
-  // Time picker
-  Future<void> _actTime(BuildContext context) async {
+  Future<void> _selectTime(BuildContext context) async {
     final TimeOfDay? pickedTime = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.now(),
     );
     if (pickedTime != null) {
       setState(() {
-        actTimeController.text = pickedTime.format(context);
+        actStartTimeController.text = pickedTime.format(context);
       });
     }
   }
 
   Future<void> _save() async {
-    // Check if any required fields are empty
-    if (actNameController.text.isEmpty || actDateController.text.isEmpty) {
-      errorMsg("Please enter all required fields.");
-      return; // Return immediately after showing the error message
+    if (actNameController.text.isEmpty || actStartDateController.text.isEmpty) {
+      _showErrorDialog("Please enter all required fields.");
+      return;
     }
 
-    // Parse the dates only after confirming that the date field is not empty
     try {
-      final selectedDate = DateTime.parse(actDateController.text);
+      final selectedDate = DateTime.parse(actStartDateController.text);
       final startDate = DateTime.parse(widget.startDate);
       final endDate = DateTime.parse(widget.endDate);
 
-      // Validate the selected date
       if (selectedDate.isBefore(startDate)) {
-        errorMsg('The date cannot be earlier than your trip start date.');
+        _showErrorDialog('The date cannot be earlier than your trip start date.');
         return;
       } else if (selectedDate.isAfter(endDate)) {
-        errorMsg('The date cannot be later than your trip end date.');
+        _showErrorDialog('The date cannot be later than your trip end date.');
         return;
       }
     } catch (e) {
-      errorMsg('Invalid date format. Please select a valid date.');
+      _showErrorDialog('Invalid date format. Please select a valid date.');
       return;
     }
 
-    // Continue with saving the data if all checks pass
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      errorMsg("User not authenticated.");
+      _showErrorDialog("User not authenticated.");
       return;
     }
 
     try {
-      await firestoreService.addNewActivity(
+      await firestoreService.updateNewActivity(
         user.email!,
         widget.tripName,
         actNameController.text,
-        actDateController.text,
-        actTimeController.text,
+        actPlaceController.text,
+        actStartDateController.text,
+        actStartTimeController.text,
+        actEndDateController.text,
+        actEndTimeController.text,
         actAddController.text,
         actConfController.text,
         actCostController.text,
@@ -143,13 +146,22 @@ print('Initial Confirmation value: ${widget.actConf}'); // Debug print
         const SnackBar(content: Text('Activity saved successfully!')),
       );
 
-      Navigator.pop(context);
+      Navigator.pop(context, {
+        'actName': actNameController.text,
+        'actPlace': actPlaceController.text,
+        'actDate': actStartDateController.text,
+        'actTime': actStartTimeController.text,
+        'actAddress': actAddController.text,
+        'actCost': actCostController.text,
+        'actNotes': actNotesController.text,
+        'actConf': actConfController.text,
+      });
     } catch (e) {
-      errorMsg('Failed to save activity');
+      _showErrorDialog('Failed to save activity');
     }
   }
 
-  void errorMsg(String text) {
+  void _showErrorDialog(String message) {
     showDialog(
       context: context,
       builder: (context) {
@@ -162,7 +174,7 @@ print('Initial Confirmation value: ${widget.actConf}'); // Debug print
             ),
           ),
           content: Text(
-            text,
+            message,
             style: const TextStyle(fontSize: 20, color: Colors.white),
             textAlign: TextAlign.center,
           ),
@@ -181,8 +193,6 @@ print('Initial Confirmation value: ${widget.actConf}'); // Debug print
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
-
-      // App bar
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(80.0),
         child: AppBar(
@@ -191,57 +201,43 @@ print('Initial Confirmation value: ${widget.actConf}'); // Debug print
             Padding(
               padding: const EdgeInsets.only(top: 10.0, right: 20.0),
               child: IconButton(
-                icon: const Icon(
-                  Icons.save,
-                  size: 35,
-                  color: Colors.black,
-                ),
+                icon: const Icon(Icons.save, size: 35, color: Colors.black),
                 onPressed: _save,
               ),
             ),
           ],
-
-          // Leading back button with padding
           leading: Padding(
             padding: const EdgeInsets.only(top: 20.0, left: 20.0),
             child: IconButton(
-              icon: const Icon(
-                Icons.arrow_back,
-                size: 30,
-                color: Colors.black,
-              ),
+              icon: const Icon(Icons.arrow_back, size: 30, color: Colors.black),
               onPressed: () {
-                Navigator.pop(context); // Go back to the previous screen
+                Navigator.pop(context, {
+                  'actName': actNameController.text,
+                  'actDate': actStartDateController.text,
+                  'actTime': actStartTimeController.text,
+                  'actAddress': actAddController.text,
+                  'actCost': actCostController.text,
+                  'actNotes': actNotesController.text,
+                  'actConf': actConfController.text,
+                });
               },
             ),
           ),
-
-          // Title
           title: const Padding(
             padding: EdgeInsets.only(top: 30.0, right: 10.0),
             child: Row(
               children: [
-                Icon(
-                  Icons.directions_walk,
-                  size: 30,
-                ),
-                SizedBox(
-                  width: 10,
-                ),
-                // Title text
+                Icon(Icons.directions_walk, size: 30),
+                SizedBox(width: 10),
                 Text(
                   "Activity",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 25,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
                 ),
               ],
             ),
           ),
         ),
       ),
-
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -250,8 +246,6 @@ print('Initial Confirmation value: ${widget.actConf}'); // Debug print
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 20),
-
-                // Activity name with Google Places Autocomplete
                 const Row(
                   children: [
                     Text(
@@ -272,9 +266,34 @@ print('Initial Confirmation value: ${widget.actConf}'); // Debug print
                     ),
                   ],
                 ),
-
+                MyTextField(
+                  controller: actNameController,
+                  hintText: 'Activity name',
+                  obscureText: false,
+                ),
+                const SizedBox(height: 40),
+                const Row(
+                  children: [
+                    Text(
+                      'Activity place : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
                 GooglePlaceAutoCompleteTextField(
-                  textEditingController: actNameController,
+                  textEditingController: actPlaceController,
                   googleAPIKey: "AIzaSyBdICDWX-tfLSchGycjUvwR9IYpsg4idhQ",
                   inputDecoration: InputDecoration(
                     hintText: 'Enter activity place',
@@ -295,20 +314,18 @@ print('Initial Confirmation value: ${widget.actConf}'); // Debug print
                     String mainText = prediction.structuredFormatting?.mainText ?? '';
                     String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
 
-                    actNameController.text = mainText;
+                    actPlaceController.text = mainText;
                     actAddController.text = secondaryText;
                   },
                   itemClick: (prediction) {
-                    actNameController.text = prediction.structuredFormatting?.mainText ?? '';
+                    actPlaceController.text = prediction.structuredFormatting?.mainText ?? '';
                     actAddController.text = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
-                    actNameController.selection = TextSelection.fromPosition(
-                      TextPosition(offset: actNameController.text.length),
+                    actPlaceController.selection = TextSelection.fromPosition(
+                      TextPosition(offset: actPlaceController.text.length),
                     );
                   },
                 ),
-
                 const SizedBox(height: 40),
-
                 const Row(
                   children: [
                     Text(
@@ -338,17 +355,13 @@ print('Initial Confirmation value: ${widget.actConf}'); // Debug print
                     ),
                   ],
                 ),
-
-                // Date and Time selection
                 Row(
                   children: [
                     GestureDetector(
-                      onTap: () {
-                        _actDate(context);
-                      },
+                      onTap: () => _selectDate(context),
                       child: AbsorbPointer(
                         child: Shorttextfield(
-                          controller: actDateController,
+                          controller: actStartDateController,
                           hintText: 'Select date',
                           obscureText: false,
                         ),
@@ -356,12 +369,10 @@ print('Initial Confirmation value: ${widget.actConf}'); // Debug print
                     ),
                     const SizedBox(width: 30),
                     GestureDetector(
-                      onTap: () {
-                        _actTime(context);
-                      },
+                      onTap: () => _selectTime(context),
                       child: AbsorbPointer(
                         child: Shorttextfield(
-                          controller: actTimeController,
+                          controller: actStartTimeController,
                           hintText: 'Select time',
                           obscureText: false,
                         ),
@@ -369,10 +380,7 @@ print('Initial Confirmation value: ${widget.actConf}'); // Debug print
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 40),
-
-                // Address
                 const Text(
                   'Address : ',
                   style: TextStyle(
@@ -381,34 +389,54 @@ print('Initial Confirmation value: ${widget.actConf}'); // Debug print
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
-                // Address input field
                 MyTextField(
                   controller: actAddController,
                   hintText: 'Address',
                   obscureText: false,
                 ),
                 const SizedBox(height: 40),
-
-                // Confirmation
                 const Text(
-                  '#Confirmation : ',
+                  'Confirmation : ',
                   style: TextStyle(
                     color: Color.fromARGB(255, 87, 87, 87),
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-
-                // Confirmation input field
                 MyTextField(
                   controller: actConfController,
                   hintText: 'Confirmation Details',
                   obscureText: false,
                 ),
-
+                const SizedBox(height: 40),
+                const Text(
+                  'Cost : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                MyTextField(
+                  controller: actCostController,
+                  hintText: 'Cost',
+                  obscureText: false,
+                ),
+                const SizedBox(height: 40),
+                const Text(
+                  'Notes : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                MyTextField(
+                  controller: actNotesController,
+                  hintText: 'Notes',
+                  obscureText: false,
+                ),
                 const SizedBox(height: 17),
-
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 15.0),
                   child: Row(

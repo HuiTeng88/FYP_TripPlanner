@@ -1,8 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
-import 'package:fyp/pages/trip_activities/activity.dart'; // Import the Activity screen
 import 'package:fyp/pages/trip_activities/flight.dart';
+import 'package:fyp/pages/trip_activities/activity.dart';
 import 'package:fyp/pages/trip_activities/restaurant.dart';
 
 class NewPlan extends StatefulWidget {
@@ -188,7 +188,7 @@ class _NewPlanState extends State<NewPlan> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => Activity(
+                          builder: (context) => NewActivity(
                             userEmail: user!.email!,
                             tripName: widget.tripName,
                             startDate: widget.startDate,

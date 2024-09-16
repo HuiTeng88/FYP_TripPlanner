@@ -49,22 +49,8 @@ class FirestoreService {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).delete();
   }
 
-  //-----------------------CHECKLIST-----------------------------------------------------
-  // Add new cloth checklist
-  Future<void> newChecklist(String userEmail, String tripName, String checklistItem) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Checklist').doc('Cloth').collection('Checked').doc(checklistItem).set({
-      'item': checklistItem,
-      'checked': false,
-      'timestamp': FieldValue.serverTimestamp(),
-    });
-  }
 
-  // Read cloth checklist
-  Stream<QuerySnapshot> getChecklistStream(String userEmail, String tripName) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Checklist').doc('Cloth').collection('Checked').orderBy('timestamp', descending: true).snapshots();
-  }
-
-  //----------------PLAN---------------------------------------------------------------------------
+  //----------------RESTAURANT---------------------------------------------------------------------------
   // Add new restaurant
   Future<void> addNewRestaurant(String userEmail, String tripName, String restName, String restDate, String restTime, String restAdd, String restConf, restBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Restaurant').collection('List').doc(restName).set({
@@ -89,63 +75,52 @@ class FirestoreService {
         //.orderBy('time', descending: false)
         .snapshots();
   }
-
- // Add new activity
-Future<void> addNewActivity(
-  String userEmail,
-  String tripName,
-  String actName,
-  String actDate,
-  String actTime,
-  String actAdd,
-  String actConf,
-  String actCost,
-  String actNotes,
-) {
-  return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).set({
-    'activityName': actName,
-    'date': actDate,
-    'time': actTime,
-    'address': actAdd,
-    'confirmation': actConf,
-    'cost': actCost,
-    'notes': actNotes, // Ensure that notes are included in both methods
-  }).catchError((error) {
-    print('Failed to add activity: $error');
-  });
-}
+  //----------------ACTIVITY---------------------------------------------------------------------------
+  //Add activity
+  Future<void> newActivity(String userEmail, String tripName, String actName, String actStartDate, String actStartTime, String actEndDate, String actEndTime,String actAdd, String actConf, String actCost, String actNotes, String actPlace) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).set({
+      'actName': actName,
+      'actPlace' : actPlace,
+      'actStartDate': actStartDate,
+      'actStartTime': actStartTime,
+      'actEndDate': actEndDate,
+      'actEndTime': actEndTime,
+      'actAddress': actAdd,
+      'actConfirmation': actConf,
+      'actCost': actCost,
+      'actNotes': actNotes,
+    });
+  }
 
 // Update existing activity
-Future<void> updateNewActivity(
-  String userEmail,
-  String tripName,
-  String actName,
-  String actDate,
-  String actTime,
-  String actAdd,
-  String actConf,
-  String actCost,
-  String actNotes,
-) {
-  return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).update({
-    'activityName': actName,
-    'date': actDate,
-    'time': actTime,
-    'address': actAdd,
-    'confirmation': actConf,
-    'cost': actCost,
-    'notes': actNotes,
-  }).catchError((error) {
-    print('Failed to update activity: $error');
-  });
-}
+  Future<void> updateNewActivity(String userEmail, String tripName, String actName, String actStartDate, String actStartTime, String actEndDate, String actEndTime,String actAdd, String actConf, String actCost, String actNotes, String actPlace){
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).update({
+      'actName': actName,
+      'place' : actPlace,
+      'date': actStartDate,
+      'time': actStartTime,
+      'actEndDate': actEndDate,
+      'actEndTime': actEndTime,
+      'address': actAdd,
+      'actConfirmation': actConf,
+      'actCost': actCost,
+      'actNotes': actNotes,
+    });
+  }
 
+  //retrive data
+  Future<Map<String, dynamic>> getActivityData(String userEmail, String tripName, String activityName) async {
+    DocumentSnapshot snapshot = await tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(activityName).get();
+
+    return snapshot.data() as Map<String, dynamic>? ?? {}; // Return empty map if data is null
+  }
 
   // Delete activity
-  Future<void> deleteActivity(String userEmail, String tripName, String actName, String actDate, String actTime, String actAdd, String actConf, actCost) {
+  Future<void> deleteActivity(String userEmail, String tripName, String actName, String actStartDate, String actStartTime, String actEndDate, String actEndTime,String actAdd, String actConf, String actCost, String actNotes, String actPlace) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).delete();
   }
 
+  //retrive data for trip details
   Stream<QuerySnapshot> getActivityStream(String userEmail, String tripName) {
     return tripCollection
         .doc(userEmail)
@@ -154,11 +129,10 @@ Future<void> updateNewActivity(
         .collection('Plan')
         .doc('Activity')
         .collection('List')
-        .orderBy('date', descending: false)
-        //.orderBy('time', descending: false)
+        .orderBy('actStartDate', descending: false)
         .snapshots();
   }
-
+//----------------FLIGHT---------------------------------------------------------------------------
   // Add new flight
   Future<void> addNewFlight(String userEmail, String tripName, String arrivalPlace, String departPlace, String arrivalAirline, String departAirline, String departFlightNum, String arrivalFlightNum, String departTime, String arrivalTime, String departDate, String arrivalDate, String arrivalSeat, String departSeat) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('List').doc(arrivalPlace).set({

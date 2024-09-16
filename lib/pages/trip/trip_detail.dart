@@ -4,11 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/budget/budget.dart';
 import 'package:fyp/pages/checklist/checklist.dart';
-import 'package:fyp/pages/trip/new_trip.dart';
 import 'package:fyp/pages/trip/update_trip.dart';
-import 'package:fyp/pages/trip_activities/activity.dart';
-import 'package:fyp/pages/trip_activities/1activity_details.dart';
-import 'package:fyp/pages/trip_activities/1activity_edit.dart';
+import 'package:fyp/pages/trip_activities/activity_details.dart';
 import 'package:fyp/pages/trip_activities/flight.dart';
 import 'package:fyp/pages/trip_activities/new_plan.dart';
 import 'package:fyp/pages/trip_activities/restaurant.dart';
@@ -316,7 +313,7 @@ class _TripDetailState extends State<TripDetail> {
               stream: CombineLatestStream.list([
                 firestoreService.getRestaurantStream(user!.email!, widget.tripName),
                 firestoreService.getArrivalStream(user!.email!, widget.tripName),
-                firestoreService.getActivityStream(user!.email!, widget.tripName), // Fetch activity data
+                firestoreService.getActivityStream(user!.email!, widget.tripName),
               ]),
               builder: (context, snapshots) {
                 if (snapshots.connectionState == ConnectionState.waiting) {
@@ -326,14 +323,13 @@ class _TripDetailState extends State<TripDetail> {
                 // Check if snapshots are not null
                 final restaurantSnapshots = snapshots.data?[0];
                 final flightSnapshots = snapshots.data?[1];
-                final activitySnapshots = snapshots.data?[2]; // Correct index for activity data
+                final activitySnapshots = snapshots.data?[2];
 
-                // Check if restaurant, flight, or activity data is missing
                 if ((restaurantSnapshots == null || restaurantSnapshots.docs.isEmpty) && (flightSnapshots == null || flightSnapshots.docs.isEmpty) && (activitySnapshots == null || activitySnapshots.docs.isEmpty)) {
                   return const Center(child: Text('No plan yet.'));
                 }
 
-                // Extract restaurant data
+                // Extract and combine entries
                 final restaurantEntries = restaurantSnapshots!.docs.map((doc) {
                   return {
                     'type': 'restaurant',
@@ -344,7 +340,6 @@ class _TripDetailState extends State<TripDetail> {
                   };
                 }).toList();
 
-                // Extract flight data
                 final flightEntries = flightSnapshots!.docs.map((doc) {
                   return {
                     'type': 'flight',
@@ -355,120 +350,141 @@ class _TripDetailState extends State<TripDetail> {
                   };
                 }).toList();
 
-                // Extract activity data
                 final activityEntries = activitySnapshots!.docs.map((doc) {
                   return {
                     'type': 'activity',
-                    'name': doc['activityName'], // Make sure field names match Firestore
-                    'date': doc['date'], // Use appropriate field for date
-                    'time': doc['time'], // Use appropriate field for time
-                    'address': doc['address'], // Address or activity location
+                    'name': doc['actName'],
+                    'date': doc['actStartDate'],
+                    'time': doc['actStartTime'],
+                    'address': doc['actAddress'],
+
                   };
                 }).toList();
 
-                // Combine all entries 
                 final combinedList = [
                   ...restaurantEntries,
                   ...flightEntries,
                   ...activityEntries,
                 ];
 
-                // Sort by date and time
-                combinedList.sort((a, b) {
-                  final dateA = DateTime.parse(a['date']);
-                  final dateB = DateTime.parse(b['date']);
-                  final timeA = a['time'];
-                  final timeB = b['time'];
-
-                  if (dateA.compareTo(dateB) == 0) {
-                    return timeA.compareTo(timeB); // Sort by time if dates are equal
-                  } else {
-                    return dateA.compareTo(dateB); // Sort by date
-                  }
-                });
-
-                // Display the combined and sorted data
-                return ListView.builder(
-                  itemCount: combinedList.length,
-                  itemBuilder: (context, index) {
-                    final entry = combinedList[index];
-
-                    // Use appropriate icons and actions based on the type of entry (restaurant, flight, etc.)
-                    IconData icon;
-                    VoidCallback onTap; // Declare onTap action
-
-                    switch (entry['type']) {
-                      case 'flight':
-                        icon = Icons.flight;
-                        onTap = () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => Flight(
-                                tripName: widget.tripName,
-                                startDate: entry['date'],
-                                endDate: entry['date'],
-                                userEmail: '',
-                              ),
-                            ),
-                          );
-                        };
-                        break;
-                      case 'restaurant':
-                        icon = Icons.restaurant;
-                        onTap = () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => Restaurant(
-                                userEmail: user!.email!,
-                                tripName: widget.tripName,
-                                startDate: widget.startDate,
-                                endDate: widget.endDate,
-                                restName: entry['name'] ?? '',
-                                restDate: entry['date'] ?? '',
-                                restTime: entry['time'] ?? '',
-                                restAddress: entry['address'] ?? '',
-                                restBudget: entry['budget'] ?? '',
-                              ),
-                            ),
-                          );
-                        };
-                        break;
-                      case 'activity':
-                        icon = Icons.directions_walk;
-                        onTap = () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ActivityDetails(
-                                userEmail: user!.email!,
-                                tripName: widget.tripName,
-                                startDate: widget.startDate,
-                                endDate: widget.endDate,
-                                actName: entry['name'] ?? '', // Pass correct activity name
-                                actDate: entry['date'] ?? '', // Pass correct activity date
-                                actTime: entry['time'] ?? '', // Pass correct activity time
-                                actAddress: entry['address'] ?? '', // Pass correct activity address
-                                actCost: entry['budget'] ?? '',
-                                actNotes: entry['notes'] ?? '', 
-                                actConf: entry['confirmation'] ?? '', 
-                              ),
-                            ),
-                          );
-                        };
-                        break;
-                      default:
-                        icon = Icons.event;
-                        onTap = () {}; // No action for other types
+                // Group by date
+                final Map<String, List<Map<String, dynamic>>> groupedEntries = {};
+                for (var entry in combinedList) {
+                  final date = entry['date'];
+                  if (date != null) {
+                    if (!groupedEntries.containsKey(date)) {
+                      groupedEntries[date] = [];
                     }
+                    groupedEntries[date]!.add(entry);
+                  }
+                }
 
-                    return _buildTimelineEntry(
-                      time: entry['time'], // Pass the time
-                      icon: icon,
-                      title: entry['name'],
-                      description: entry['address'] ?? '',
-                      onTap: onTap, // Pass the onTap callback
+                // Sort dates
+                final sortedDates = groupedEntries.keys.toList()..sort((a, b) => DateTime.parse(a).compareTo(DateTime.parse(b)));
+
+                return ListView.builder(
+                  itemCount: sortedDates.length,
+                  itemBuilder: (context, index) {
+                    final date = sortedDates[index];
+                    final entries = groupedEntries[date]!;
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 30.0),
+                          child: Text(
+                            DateFormat('EEE, dd MMM yyyy').format(DateTime.parse(date)),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 22,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ),
+                        ...entries.map((entry) {
+                          IconData icon;
+                          VoidCallback onTap;
+
+                          switch (entry['type']) {
+                            case 'flight':
+                              icon = Icons.flight;
+                              onTap = () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => Flight(
+                                      tripName: widget.tripName,
+                                      startDate: entry['date'],
+                                      endDate: entry['date'],
+                                      userEmail: '',
+                                    ),
+                                  ),
+                                );
+                              };
+                              break;
+                            case 'restaurant':
+                              icon = Icons.restaurant;
+                              onTap = () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => Restaurant(
+                                      userEmail: user!.email!,
+                                      tripName: widget.tripName,
+                                      startDate: widget.startDate,
+                                      endDate: widget.endDate,
+                                      restName: entry['name'] ?? '',
+                                      restDate: entry['date'] ?? '',
+                                      restTime: entry['time'] ?? '',
+                                      restAddress: entry['address'] ?? '',
+                                      restBudget: entry['budget'] ?? '',
+                                    ),
+                                  ),
+                                );
+                              };
+                              break;
+
+                            case 'activity':
+                              icon = Icons.directions_walk;
+                              onTap = () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => ActivityDetails(
+                                      userEmail: user!.email!,
+                                      tripName: widget.tripName,
+                                      startDate: widget.startDate,
+                                      endDate: widget.endDate,
+                                      actName: entry['actName'] ?? '',
+                                      actPlace: entry['actPlace'] ?? '',
+                                      actStartDate: entry['actStartDate'] ?? '',
+                                      actStartTime: entry['actStartTime'] ?? '',
+                                      actEndDate: entry['actEndDate'] ?? '',
+                                      actEndTime: entry['actEndTime'] ?? '',
+                                      actAddress: entry['actAddress'] ?? '',
+                                      actCost: entry['actCost'] ?? '',
+                                      actNotes: entry['actNotes'] ?? '',
+                                      actConf: entry['actConfirmation'] ?? '',
+                                    ),
+                                  ),
+                                );
+                              };
+                              break;
+                            default:
+                              icon = Icons.event;
+                              onTap = () {};
+                          }
+
+                          return _buildTimelineEntry(
+                            time: entry['time'] ?? '',
+                            icon: icon,
+                            title: entry['name'] ?? '',
+                            description: entry['address'] ?? '',
+                            onTap: onTap,
+                          );
+                        }).toList(),
+                      ],
                     );
                   },
                 );
@@ -504,7 +520,6 @@ class _TripDetailState extends State<TripDetail> {
   }
 }
 
-// Updated _buildTimelineEntry with onTap callback
 Widget _buildTimelineEntry({
   required String time,
   required IconData icon,
@@ -513,50 +528,58 @@ Widget _buildTimelineEntry({
   required VoidCallback onTap, // Add the onTap callback parameter
 }) {
   return GestureDetector(
-    onTap: onTap, // Handle tap event
+    onTap: onTap,
     child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Column(
-            children: [
-              Text(
-                time,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Icon(icon, size: 30),
-            ],
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(vertical: 10.0),
+      child: Container(
+        padding: const EdgeInsets.only(left: 16.0), // Add left padding here
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
               children: [
                 Text(
-                  title,
+                  time,
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 18,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  description,
-                  style: const TextStyle(
                     fontSize: 16,
-                    color: Colors.grey,
                   ),
                 ),
+                const SizedBox(height: 8),
+                Icon(icon, size: 30),
               ],
             ),
-          ),
-        ],
+            const SizedBox(width: 8), // Adjust the width between icon and text
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(8.0), // Adjust padding if needed
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      description,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );
 }
+
+
