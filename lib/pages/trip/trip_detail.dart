@@ -1,71 +1,92 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
-import 'package:fyp/pages/budget/budget.dart';
-import 'package:fyp/pages/checklist/checklist.dart';
-import 'package:fyp/pages/trip/update_trip.dart';
-import 'package:fyp/pages/trip_activities/activity_details.dart';
-import 'package:fyp/pages/trip_activities/flight.dart';
-import 'package:fyp/pages/trip_activities/new_plan.dart';
-import 'package:fyp/pages/trip_activities/restaurant.dart';
+import 'package:fyp/pages/trip_activities/activity_edit.dart';
 import 'package:intl/intl.dart';
-import 'package:rxdart/rxdart.dart';
 
-class TripDetail extends StatefulWidget {
+class ActivityDetails extends StatefulWidget {
+  final String userEmail;
   final String tripName;
-  final String destination;
   final String startDate;
   final String endDate;
-  final String description;
-  final String currency;
-  final String budget;
+   String actName;
+   String actDate;
+   String actTime;
+   String actAddress;
+   String actCost;
+   String actNotes;
+   String actConf;
 
-  const TripDetail({
+  ActivityDetails({
     super.key,
+    required this.userEmail,
     required this.tripName,
-    required this.destination,
     required this.startDate,
     required this.endDate,
-    required this.description,
-    required this.currency,
-    required this.budget,
+    required this.actName,
+    required this.actDate,
+    required this.actTime,
+    required this.actAddress,
+    required this.actCost,
+    required this.actNotes,
+    required this.actConf,
   });
 
   @override
-  State<TripDetail> createState() => _TripDetailState();
+  State<ActivityDetails> createState() => _ActivityDetailsState();
 }
 
-class _TripDetailState extends State<TripDetail> {
+class _ActivityDetailsState extends State<ActivityDetails> {
   final FirestoreService firestoreService = FirestoreService();
-  final User? user = FirebaseAuth.instance.currentUser;
 
-  Future<void> deleteTrip() async {
+  Future<void> deleteAct() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      firestoreService.tripCollection.doc(user.email!).collection('trips').doc(widget.tripName).delete();
+      await firestoreService.tripCollection
+          .doc(user.email!)
+          .collection('trips')
+          .doc(widget.tripName)
+          .collection('Plan')
+          .doc('Activity')
+          .collection('List')
+          .doc(widget.actName)
+          .delete();
       Navigator.pop(context);
     } else {
       errorMsg("User not authenticated.");
-      return;
     }
   }
 
-  Future<void> editTrip() async {
-    Navigator.push(
+  Future<void> editAct() async {
+    final updatedData = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => UpdateTrip(
+        builder: (context) => EditActivity(
           tripName: widget.tripName,
-          destination: widget.destination,
           startDate: widget.startDate,
           endDate: widget.endDate,
-          description: widget.description,
-          currency: widget.currency,
-          budget: widget.budget,
+          actName: widget.actName,
+          actDate: widget.actDate,
+          actTime: widget.actTime,
+          actAddress: widget.actAddress,
+          actCost: widget.actCost,
+          actNotes: widget.actNotes,
+          actConf: widget.actConf,
         ),
       ),
     );
+
+    if (updatedData != null && updatedData is Map<String, dynamic>) {
+      setState(() {
+        widget.actName = updatedData['actName'] ?? widget.actName;
+        widget.actDate = updatedData['actDate'] ?? widget.actDate;
+        widget.actTime = updatedData['actTime'] ?? widget.actTime;
+        widget.actAddress = updatedData['actAddress'] ?? widget.actAddress;
+        widget.actCost = updatedData['actCost'] ?? widget.actCost;
+        widget.actNotes = updatedData['actNotes'] ?? widget.actNotes;
+        widget.actConf = updatedData['actConf'] ?? widget.actConf;
+      });
+    }
   }
 
   void errorMsg(String text) {
@@ -97,14 +118,17 @@ class _TripDetailState extends State<TripDetail> {
   }
 
   String formatDate(String date) {
-    DateTime parsedDate = DateTime.parse(date);
-    return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
+    try {
+      DateTime parsedDate = DateTime.parse(date);
+      return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
+    } catch (e) {
+      return 'Invalid date format';
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    String formattedStartDate = formatDate(widget.startDate);
-    String formattedEndDate = formatDate(widget.endDate);
+    String formattedDate = formatDate(widget.actDate);
 
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
@@ -115,50 +139,45 @@ class _TripDetailState extends State<TripDetail> {
           actions: [
             Padding(
               padding: const EdgeInsets.only(top: 20.0, right: 10),
-              child: PopupMenuTheme(
-                data: const PopupMenuThemeData(
-                  color: Color.fromARGB(255, 249, 246, 239),
-                ),
-                child: PopupMenuButton<String>(
-                  icon: const Icon(
-                    Icons.more_vert,
-                    color: Colors.black,
-                    size: 30,
+              child: PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert, color: Colors.black, size: 30),
+                onSelected: (String value) {
+                  if (value == 'Edit Activity') {
+                    editAct();
+                  } else if (value == 'Delete Activity') {
+                    deleteAct();
+                  }
+                },
+                itemBuilder: (BuildContext context) => const [
+                  PopupMenuItem(
+                    value: 'Edit Activity',
+                    child: Text('Edit Activity'),
                   ),
-                  onSelected: (String value) {
-                    if (value == 'Edit Trip') {
-                      editTrip();
-                    } else if (value == 'Delete Trip') {
-                      deleteTrip();
-                    }
-                  },
-                  itemBuilder: (BuildContext context) => [
-                    const PopupMenuItem(
-                      value: 'Edit Trip',
-                      child: Text('Edit Trip'),
-                    ),
-                    const PopupMenuItem(
-                      value: 'Delete Trip',
-                      child: Text('Delete Trip'),
-                    ),
-                  ],
-                ),
+                  PopupMenuItem(
+                    value: 'Delete Activity',
+                    child: Text('Delete Activity'),
+                  ),
+                ],
               ),
             ),
           ],
+          leading: Padding(
+            padding: const EdgeInsets.only(top: 20.0, left: 20.0),
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back, size: 30, color: Colors.black),
+              onPressed: () {
+                Navigator.pop(context);
+              },
+            ),
+          ),
           title: const Padding(
-            padding: EdgeInsets.only(top: 25.0, left: 20),
+            padding: EdgeInsets.only(top: 30.0, right: 10.0),
             child: Row(
               children: [
-                Icon(
-                  Icons.pin_drop_outlined,
-                  size: 40,
-                ),
-                SizedBox(
-                  width: 10,
-                ),
+                Icon(Icons.directions_walk, size: 30),
+                SizedBox(width: 10),
                 Text(
-                  "Trip Details",
+                  'Activity Details',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 25,
@@ -167,419 +186,88 @@ class _TripDetailState extends State<TripDetail> {
               ],
             ),
           ),
-          leading: Padding(
-            padding: const EdgeInsets.only(top: 20.0, left: 20.0),
-            child: IconButton(
-              icon: const Icon(
-                Icons.arrow_back,
-                size: 30,
-                color: Colors.black,
-              ),
-              onPressed: () {
-                Navigator.pop(context);
-              },
-            ),
-          ),
         ),
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 25.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const SizedBox(height: 20),
                 Text(
-                  "${widget.tripName}, ${widget.destination}",
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 24,
-                  ),
+                  widget.actName,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
                 ),
-                const SizedBox(height: 10),
                 Text(
-                  '$formattedStartDate - $formattedEndDate',
-                  style: const TextStyle(fontSize: 18),
+                  widget.actAddress,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
+                ),
+                Text(
+                  formattedDate,
+                  style: const TextStyle(fontSize: 20),
+                ),
+                Row(
+                  children: [
+                    const Text('Confirmation: '),
+                    Text(
+                      widget.actConf,
+                      style: const TextStyle(fontSize: 20),
+                    ),
+                  ],
+                ),
+                Text(
+                  widget.actTime,
+                  style: const TextStyle(fontSize: 20),
+                ),
+                Container(
+                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                  color: const Color.fromARGB(255, 211, 211, 211),
+                  alignment: Alignment.centerLeft,
+                  child: const Text(
+                    'Details',
+                    style: TextStyle(
+                      color: Color.fromARGB(255, 87, 87, 87),
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
                     const Text(
-                      'Total: ',
-                      style: TextStyle(
-                        color: Color.fromARGB(255, 87, 87, 87),
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      'Cost',
+                      style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 87, 87, 87)),
                     ),
-                    Text(
-                      "${widget.currency} ${widget.budget}",
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            widget.actCost,
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Spent:',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 243, 40, 40),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  'Notes',
+                  style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 87, 87, 87)),
                 ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Left:',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 79, 150, 51),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const Divider(
-                  thickness: 1.0,
-                  color: Colors.black,
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Icon(
-                      Icons.pin_drop_outlined,
-                      size: 40,
-                      color: Colors.grey[800],
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => Budget(
-                              tripName: widget.tripName,
-                              destination: widget.destination,
-                              startDate: widget.startDate,
-                              endDate: widget.endDate,
-                              description: widget.description,
-                              currency: widget.currency,
-                              budget: widget.budget,
-                            ),
-                          ),
-                        );
-                      },
-                      child: Icon(
-                        Icons.attach_money,
-                        size: 40,
-                        color: Colors.grey[800],
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => Checklist(
-                              tripName: widget.tripName,
-                              destination: widget.destination,
-                              startDate: widget.startDate,
-                              endDate: widget.endDate,
-                              description: widget.description,
-                              currency: widget.currency,
-                              budget: widget.budget,
-                            ),
-                          ),
-                        );
-                      },
-                      child: Icon(
-                        Icons.playlist_add_check,
-                        size: 40,
-                        color: Colors.grey[800],
-                      ),
-                    ),
-                  ],
-                ),
-                const Divider(
-                  thickness: 1.0,
-                  color: Colors.grey,
+                Text(
+                  widget.actNotes,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.red),
                 ),
               ],
             ),
-          ),
-          Expanded(
-            child: StreamBuilder<List<QuerySnapshot>>(
-              stream: CombineLatestStream.list([
-                firestoreService.getRestaurantStream(user!.email!, widget.tripName),
-                firestoreService.getArrivalStream(user!.email!, widget.tripName),
-                firestoreService.getActivityStream(user!.email!, widget.tripName),
-              ]),
-              builder: (context, snapshots) {
-                if (snapshots.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                // Check if snapshots are not null
-                final restaurantSnapshots = snapshots.data?[0];
-                final flightSnapshots = snapshots.data?[1];
-                final activitySnapshots = snapshots.data?[2];
-
-                if ((restaurantSnapshots == null || restaurantSnapshots.docs.isEmpty) && (flightSnapshots == null || flightSnapshots.docs.isEmpty) && (activitySnapshots == null || activitySnapshots.docs.isEmpty)) {
-                  return const Center(child: Text('No plan yet.'));
-                }
-
-                // Extract and combine entries
-                final restaurantEntries = restaurantSnapshots!.docs.map((doc) {
-                  return {
-                    'type': 'restaurant',
-                    'name': doc['restaurant'],
-                    'date': doc['date'],
-                    'time': doc['time'],
-                    'address': doc['address'],
-                  };
-                }).toList();
-
-                final flightEntries = flightSnapshots!.docs.map((doc) {
-                  return {
-                    'type': 'flight',
-                    'name': doc['arrivalPlace'],
-                    'date': doc['arrivalDate'],
-                    'time': doc['arrivalTime'],
-                    'address': doc['departPlace'],
-                  };
-                }).toList();
-
-                final activityEntries = activitySnapshots!.docs.map((doc) {
-                  return {
-                    'type': 'activity',
-                    'name': doc['actName'],
-                    'date': doc['actStartDate'],
-                    'time': doc['actStartTime'],
-                    'address': doc['actAddress'],
-
-                  };
-                }).toList();
-
-                final combinedList = [
-                  ...restaurantEntries,
-                  ...flightEntries,
-                  ...activityEntries,
-                ];
-
-                // Group by date
-                final Map<String, List<Map<String, dynamic>>> groupedEntries = {};
-                for (var entry in combinedList) {
-                  final date = entry['date'];
-                  if (date != null) {
-                    if (!groupedEntries.containsKey(date)) {
-                      groupedEntries[date] = [];
-                    }
-                    groupedEntries[date]!.add(entry);
-                  }
-                }
-
-                // Sort dates
-                final sortedDates = groupedEntries.keys.toList()..sort((a, b) => DateTime.parse(a).compareTo(DateTime.parse(b)));
-
-                return ListView.builder(
-                  itemCount: sortedDates.length,
-                  itemBuilder: (context, index) {
-                    final date = sortedDates[index];
-                    final entries = groupedEntries[date]!;
-
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 30.0),
-                          child: Text(
-                            DateFormat('EEE, dd MMM yyyy').format(DateTime.parse(date)),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 22,
-                              color: Colors.black87,
-                            ),
-                          ),
-                        ),
-                        ...entries.map((entry) {
-                          IconData icon;
-                          VoidCallback onTap;
-
-                          switch (entry['type']) {
-                            case 'flight':
-                              icon = Icons.flight;
-                              onTap = () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => Flight(
-                                      tripName: widget.tripName,
-                                      startDate: entry['date'],
-                                      endDate: entry['date'],
-                                      userEmail: '',
-                                    ),
-                                  ),
-                                );
-                              };
-                              break;
-                            case 'restaurant':
-                              icon = Icons.restaurant;
-                              onTap = () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => Restaurant(
-                                      userEmail: user!.email!,
-                                      tripName: widget.tripName,
-                                      startDate: widget.startDate,
-                                      endDate: widget.endDate,
-                                      restName: entry['name'] ?? '',
-                                      restDate: entry['date'] ?? '',
-                                      restTime: entry['time'] ?? '',
-                                      restAddress: entry['address'] ?? '',
-                                      restBudget: entry['budget'] ?? '',
-                                    ),
-                                  ),
-                                );
-                              };
-                              break;
-
-                            case 'activity':
-                              icon = Icons.directions_walk;
-                              onTap = () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => ActivityDetails(
-                                      userEmail: user!.email!,
-                                      tripName: widget.tripName,
-                                      startDate: widget.startDate,
-                                      endDate: widget.endDate,
-                                      actName: entry['actName'] ?? '',
-                                      actPlace: entry['actPlace'] ?? '',
-                                      actStartDate: entry['actStartDate'] ?? '',
-                                      actStartTime: entry['actStartTime'] ?? '',
-                                      actEndDate: entry['actEndDate'] ?? '',
-                                      actEndTime: entry['actEndTime'] ?? '',
-                                      actAddress: entry['actAddress'] ?? '',
-                                      actCost: entry['actCost'] ?? '',
-                                      actNotes: entry['actNotes'] ?? '',
-                                      actConf: entry['actConfirmation'] ?? '',
-                                    ),
-                                  ),
-                                );
-                              };
-                              break;
-                            default:
-                              icon = Icons.event;
-                              onTap = () {};
-                          }
-
-                          return _buildTimelineEntry(
-                            time: entry['time'] ?? '',
-                            icon: icon,
-                            title: entry['name'] ?? '',
-                            description: entry['address'] ?? '',
-                            onTap: onTap,
-                          );
-                        }).toList(),
-                      ],
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 30),
-        child: FloatingActionButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => NewPlan(
-                  userEmail: user!.email!,
-                  tripName: widget.tripName,
-                  startDate: widget.startDate,
-                  endDate: widget.endDate,
-                ),
-              ),
-            );
-          },
-          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
-          child: const Icon(
-            Icons.playlist_add,
-            size: 20,
           ),
         ),
       ),
     );
   }
 }
-
-Widget _buildTimelineEntry({
-  required String time,
-  required IconData icon,
-  required String title,
-  required String description,
-  required VoidCallback onTap, // Add the onTap callback parameter
-}) {
-  return GestureDetector(
-    onTap: onTap,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10.0),
-      child: Container(
-        padding: const EdgeInsets.only(left: 16.0), // Add left padding here
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Column(
-              children: [
-                Text(
-                  time,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Icon(icon, size: 30),
-              ],
-            ),
-            const SizedBox(width: 8), // Adjust the width between icon and text
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(8.0), // Adjust padding if needed
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      description,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Colors.grey,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-
