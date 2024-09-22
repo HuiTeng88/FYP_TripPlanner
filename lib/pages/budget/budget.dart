@@ -3,12 +3,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/checklist/checklist.dart';
-import 'package:fyp/pages/trip/new_trip.dart';
 import 'package:fyp/pages/trip/trip_detail.dart';
 import 'package:fyp/pages/trip_activities/activity_details.dart';
 import 'package:fyp/pages/trip_activities/flight.dart';
 import 'package:fyp/pages/trip_activities/new_plan.dart';
-import 'package:fyp/pages/trip_activities/restaurant.dart';
+import 'package:fyp/pages/trip_activities/restaurant_details.dart';
+import 'package:fyp/pages/trip_activities/restaurant_new.dart';
 import 'package:intl/intl.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -338,16 +338,20 @@ class _BudgetState extends State<Budget> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => Restaurant(
+                              builder: (context) => RestaurantDetails(
                                 userEmail: user!.email!,
                                 tripName: widget.tripName,
                                 startDate: widget.startDate,
                                 endDate: widget.endDate,
-                                restName: entry['name'] ?? '',
-                                restDate: entry['date'] ?? '',
-                                restTime: entry['time'] ?? '',
-                                restAddress: entry['address'] ?? '',
-                                restBudget: entry['cost'] ?? '',
+                                restName: entry['name'] ?? '', // Pass correct activity name
+                                 restStartDate: entry['date'] ?? '', // Pass correct activity date
+                                 restStartTime: entry['time'] ?? '', // Pass correct activity  time
+                                 restEndDate: entry['endDate'] ?? '', // Pass correct activity date
+                                 restEndTime: entry['endTime'] ?? '', // Pass correct activity  time
+                                 restAddress: entry['address'] ?? '', // Pass correct activity address
+                                 restCost: entry['cost'] ?? '',
+                                 restNotes: entry['notes'] ?? '',
+                                 restConf: entry['confirmation'] ?? '',
                               ),
                             ),
                           );

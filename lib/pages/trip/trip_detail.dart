@@ -8,7 +8,8 @@ import 'package:fyp/pages/trip/update_trip.dart';
 import 'package:fyp/pages/trip_activities/activity_details.dart';
 import 'package:fyp/pages/trip_activities/flight.dart';
 import 'package:fyp/pages/trip_activities/new_plan.dart';
-import 'package:fyp/pages/trip_activities/restaurant.dart';
+import 'package:fyp/pages/trip_activities/restaurant_details.dart';
+import 'package:fyp/pages/trip_activities/restaurant_new.dart';
 import 'package:intl/intl.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -344,7 +345,12 @@ class _TripDetailState extends State<TripDetail> {
                     'name': doc['name'],
                     'date': doc['date'],
                     'time': doc['time'],
+                    'endDate': doc['endDate'],
+                    'endTime': doc['endTime'],
                     'address': doc['address'],
+                    'confirmation': doc['confirmation'],
+                    'cost': doc['cost'],
+                    'notes': doc['notes'],
                   };
                 }).toList();
 
@@ -442,16 +448,20 @@ class _TripDetailState extends State<TripDetail> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => Restaurant(
+                                    builder: (context) => RestaurantDetails(
                                       userEmail: user!.email!,
                                       tripName: widget.tripName,
                                       startDate: widget.startDate,
                                       endDate: widget.endDate,
                                       restName: entry['name'] ?? '',
-                                      restDate: entry['date'] ?? '',
-                                      restTime: entry['time'] ?? '',
+                                      restStartDate: entry['date'] ?? '',
+                                      restStartTime: entry['time'] ?? '',
+                                      restEndDate: entry['endDate'] ?? '',
+                                      restEndTime: entry['endTime'] ?? '',
                                       restAddress: entry['address'] ?? '',
-                                      restBudget: entry['budget'] ?? '',
+                                      restConf: entry['confirmation'] ?? '',
+                                      restCost: entry['cost'] ?? '',
+                                      restNotes: entry['notes'] ?? '',
                                     ),
                                   ),
                                 );

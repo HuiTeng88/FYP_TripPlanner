@@ -22,7 +22,7 @@ class EditActivity extends StatefulWidget {
   final String actConf;
 
   const EditActivity({
-    Key? key,
+    super.key,
     required this.tripName,
     required this.startDate,
     required this.endDate,
@@ -36,7 +36,7 @@ class EditActivity extends StatefulWidget {
     required this.actCost,
     required this.actNotes,
     required this.actConf,
-  }) : super(key: key);
+  });
 
   @override
   State<EditActivity> createState() => _EditActivityState();

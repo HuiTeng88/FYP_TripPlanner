@@ -1,0 +1,582 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:fyp/component/shorttextfield.dart';
+import 'package:fyp/component/textfield.dart';
+import 'package:fyp/firebase/trip_firebase.dart';
+import 'package:google_places_flutter/google_places_flutter.dart';
+import 'package:intl/intl.dart';
+
+class RestaurantEdit extends StatefulWidget {
+  final String tripName;
+  final String startDate;
+  final String endDate;
+  final String restName;
+  final String restStartDate;
+  final String restStartTime;
+  final String restEndDate;
+  final String restEndTime;
+  final String restAddress;
+  final String restCost;
+  final String restNotes;
+  final String restConf;
+
+  const RestaurantEdit({
+    super.key,
+    required this.tripName,
+    required this.startDate,
+    required this.endDate,
+    required this.restName,
+    required this.restStartDate,
+    required this.restStartTime,
+    required this.restEndDate,
+    required this.restEndTime,
+    required this.restAddress,
+    required this.restCost,
+    required this.restNotes,
+    required this.restConf,
+  });
+
+  @override
+  State<RestaurantEdit> createState() => _RestaurantEditState();
+}
+
+class _RestaurantEditState extends State<RestaurantEdit> {
+  final FirestoreService firestoreService = FirestoreService();
+
+  final TextEditingController restNameController = TextEditingController();
+  final TextEditingController restStartDateController = TextEditingController();
+  final TextEditingController restStartTimeController = TextEditingController();
+  final TextEditingController restEndDateController = TextEditingController();
+  final TextEditingController restEndTimeController = TextEditingController();
+  final TextEditingController restAddController = TextEditingController();
+  final TextEditingController restConfController = TextEditingController();
+  final TextEditingController restCostController = TextEditingController();
+  final TextEditingController restNotesController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    restNameController.text = widget.restName;
+    restStartDateController.text = widget.restStartDate;
+    restStartTimeController.text = widget.restStartTime;
+    restEndDateController.text = widget.restEndDate;
+    restEndTimeController.text = widget.restEndTime;
+    restAddController.text = widget.restAddress;
+    restConfController.text = widget.restConf;
+    restCostController.text = widget.restCost;
+    restNotesController.text = widget.restNotes;
+  }
+
+  Future<void> _save() async {
+    // Ensure all required fields are filled
+    if (restNameController.text.isEmpty || restStartDateController.text.isEmpty) {
+      _showErrorDialog("Please enter all required fields.");
+      return;
+    }
+
+    try {
+      final selectedDate = DateTime.parse(restStartDateController.text);
+      final startDate = DateTime.parse(widget.startDate);
+      final endDate = DateTime.parse(widget.endDate);
+
+      if (selectedDate.isBefore(startDate)) {
+        _showErrorDialog('The date cannot be earlier than your trip start date.');
+        return;
+      } else if (selectedDate.isAfter(endDate)) {
+        _showErrorDialog('The date cannot be later than your trip end date.');
+        return;
+      }
+    } catch (e) {
+      _showErrorDialog('Invalid date format. Please select a valid date.');
+      return;
+    }
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      _showErrorDialog("User not authenticated.");
+      return;
+    }
+
+    try {
+      await firestoreService.updateNewRestaurant(
+        user.email!,
+        widget.tripName,
+        restNameController.text,
+        restStartDateController.text,
+        restStartTimeController.text,
+        restEndDateController.text,
+        restEndTimeController.text,
+        restAddController.text,
+        restConfController.text,
+        restCostController.text,
+        restNotesController.text,
+      );
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Restaurant saved successfully!')),
+      );
+
+      Navigator.pop(context, {
+        'restName': restNameController.text,
+        'restStartDate': restStartDateController.text,
+        'restStartTime': restStartTimeController.text,
+        'restEndDate': restEndDateController.text,
+        'restEndTime': restEndTimeController.text,
+        'restAddress': restAddController.text,
+        'restConf': restConfController.text,
+        'restCost': restCostController.text,
+        'restNotes': restNotesController.text,
+      });
+    } catch (e) {
+      _showErrorDialog('Failed to save Restaurant');
+    }
+  }
+
+  void _showErrorDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          title: const Center(
+            child: Text(
+              'Error',
+              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+            ),
+          ),
+          content: Text(
+            message,
+            style: const TextStyle(fontSize: 20, color: Colors.white),
+            textAlign: TextAlign.center,
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Date picker for start date
+  Future<void> _restDate(BuildContext context) async {
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(3000),
+    );
+
+    if (pickedDate != null) {
+      setState(() {
+        // Set the start date
+        restStartDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
+
+        // If the end date controller is empty, set it to the same value as the start date
+        if (restEndDateController.text.isEmpty) {
+          restEndDateController.text = restStartDateController.text;
+        }
+      });
+    }
+  }
+
+// Date picker for end date
+  Future<void> _restEndDate(BuildContext context) async {
+    final DateTime? pickedEndDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(3000),
+    );
+
+    if (pickedEndDate != null) {
+      setState(() {
+        // Set the end date
+        restEndDateController.text = DateFormat('yyyy-MM-dd').format(pickedEndDate);
+      });
+    }
+  }
+
+  // Time picker for start time
+  Future<void> _restTime(BuildContext context) async {
+    final TimeOfDay? pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (pickedTime != null) {
+      setState(() {
+        // Set the picked time as the start time
+        restStartTimeController.text = pickedTime.format(context);
+
+        // Convert the TimeOfDay to DateTime
+        final now = DateTime.now();
+        final startDateTime = DateTime(now.year, now.month, now.day, pickedTime.hour, pickedTime.minute);
+
+        // If endTime is not already edited by the user, set it to one hour after startTime
+        if (restEndTimeController.text.isEmpty) {
+          final endDateTime = startDateTime.add(const Duration(hours: 1));
+          final endTime = TimeOfDay.fromDateTime(endDateTime);
+          restEndTimeController.text = endTime.format(context);
+        }
+      });
+    }
+  }
+
+// Time picker for end time
+  Future<void> _restEndTime(BuildContext context) async {
+    final TimeOfDay? pickedEndTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (pickedEndTime != null) {
+      setState(() {
+        // Set the picked time as the end time
+        restEndTimeController.text = pickedEndTime.format(context);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color.fromARGB(255, 249, 246, 239),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(80.0),
+        child: AppBar(
+          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(top: 10.0, right: 20.0),
+              child: IconButton(
+                icon: const Icon(Icons.save, size: 35, color: Colors.black),
+                onPressed: _save,
+              ),
+            ),
+          ],
+          leading: Padding(
+            padding: const EdgeInsets.only(top: 20.0, left: 20.0),
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back, size: 30, color: Colors.black),
+              onPressed: () {
+                Navigator.pop(context, {
+                  
+
+
+
+
+                  'restName': restNameController.text,
+                  'restStartDate': restStartDateController.text,
+                  'restStartTime': restStartTimeController.text,
+                  'restEndDate': restEndDateController.text,
+                  'restEndTime': restEndTimeController.text,
+                  'restAddress': restAddController.text,
+                  'restConf': restConfController.text,
+                  'restCost': restCostController.text,
+                  'restNotes': restNotesController.text,
+                });
+              },
+            ),
+          ),
+          title: const Padding(
+            padding: EdgeInsets.only(top: 30.0, right: 10.0),
+            child: Row(
+              children: [
+                Icon(Icons.directions_walk, size: 30),
+                SizedBox(width: 10),
+                Text(
+                  "Edit Restaurant",
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 25.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 20),
+                const Row(
+                  children: [
+                    Text(
+                      'Restaurant name : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                
+
+                GooglePlaceAutoCompleteTextField(
+                  textEditingController: restNameController,
+                  googleAPIKey: "AIzaSyBdICDWX-tfLSchGycjUvwR9IYpsg4idhQ",
+                  inputDecoration: InputDecoration(
+                    hintText: 'Enter restaurant name',
+                    hintStyle: TextStyle(color: Colors.grey[500]),
+                    filled: false,
+                    fillColor: const Color.fromARGB(255, 220, 228, 255),
+                    border: InputBorder.none,
+                    enabledBorder: const UnderlineInputBorder(
+                      borderSide: BorderSide(color: Color.fromARGB(255, 155, 181, 206)),
+                    ),
+                    focusedBorder: const UnderlineInputBorder(
+                      borderSide: BorderSide(color: Color.fromARGB(255, 0, 55, 255)),
+                    ),
+                  ),
+                  debounceTime: 300,
+                  isLatLngRequired: true,
+                  getPlaceDetailWithLatLng: (prediction) {
+                    String mainText = prediction.structuredFormatting?.mainText ?? '';
+                    String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
+
+                    restNameController.text = mainText;
+                    restAddController.text = secondaryText;
+                  },
+                  itemClick: (prediction) {
+                    restNameController.text = prediction.structuredFormatting?.mainText ?? '';
+                    restAddController.text = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
+                    restNameController.selection = TextSelection.fromPosition(
+                      TextPosition(offset: restNameController.text.length),
+                    );
+                  },
+                ),
+
+                const SizedBox(height: 40),
+
+                const Row(
+                  children: [
+                    Text(
+                      'Start Date : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(width: 100),
+                    Text(
+                      'Start Time : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Date and Time selection
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        _restDate(context);
+                      },
+                      child: AbsorbPointer(
+                        child: Shorttextfield(
+                          controller: restStartDateController,
+                          hintText: 'Select start date',
+                          obscureText: false,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 30),
+                    GestureDetector(
+                      onTap: () {
+                        _restTime(context);
+                      },
+                      child: AbsorbPointer(
+                        child: Shorttextfield(
+                          controller: restStartTimeController,
+                          hintText: 'Select start time',
+                          obscureText: false,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 40),
+
+                const Row(
+                  children: [
+                    Text(
+                      'End Date : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(width: 120),
+                    Text(
+                      'End Time : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Date and Time selection
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        _restEndDate(context);
+                      },
+                      child: AbsorbPointer(
+                        child: Shorttextfield(
+                          controller: restEndDateController,
+                          hintText: 'Select end date',
+                          obscureText: false,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 30),
+                    GestureDetector(
+                      onTap: () {
+                        _restEndTime(context);
+                      },
+                      child: AbsorbPointer(
+                        child: Shorttextfield(
+                          controller: restEndTimeController,
+                          hintText: 'Select end time',
+                          obscureText: false,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 40),
+
+                // Address
+                const Text(
+                  'Address : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Address input field
+                MyTextField(
+                  controller: restAddController,
+                  hintText: 'Address',
+                  obscureText: false,
+                ),
+                const SizedBox(height: 40),
+
+                // Confirmation
+                const Text(
+                  '#Confirmation : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Confirmation input field
+                MyTextField(
+                  controller: restConfController,
+                  hintText: 'Confirmation Details',
+                  obscureText: false,
+                ),
+
+                const SizedBox(height: 40),
+
+                // cost
+                const Text(
+                  'Cost : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Confirmation input field
+                MyTextField(
+                  controller: restCostController,
+                  hintText: 'Cost',
+                  obscureText: false,
+                ),
+
+                const SizedBox(height: 40),
+
+                // notes
+                const Text(
+                  'Notes : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Confirmation input field
+                MyTextField(
+                  controller: restNotesController,
+                  hintText: 'Notes',
+                  obscureText: false,
+                ),
+
+                const SizedBox(height: 17),
+
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 15.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        '* are required fields',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 255, 79, 79),
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

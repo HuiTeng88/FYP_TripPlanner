@@ -4,106 +4,57 @@ import 'package:fyp/component/shorttextfield.dart';
 import 'package:fyp/component/textfield.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:google_places_flutter/google_places_flutter.dart';
-import 'package:google_places_flutter/model/place_details.dart';
 import 'package:intl/intl.dart';
 
-class Restaurant extends StatefulWidget {
+class RestaurantNew extends StatefulWidget {
   final String userEmail;
   final String tripName;
   final String startDate;
   final String endDate;
-  final String restName; // Add the missing fields
-  final String restDate;
-  final String restTime;
-  final String restAddress;
-  final String restBudget;
 
-  const Restaurant({
+  const RestaurantNew({
     super.key,
     required this.userEmail,
     required this.tripName,
     required this.startDate,
     required this.endDate,
-    required this.restName, // Add required keyword here
-    required this.restDate,
-    required this.restTime,
-    required this.restAddress, // Add new field
-    required this.restBudget, // Add new field
   });
 
   @override
-  State<Restaurant> createState() => _RestaurantState();
+  State<RestaurantNew> createState() => _RestaurantNewState();
 }
 
-class _RestaurantState extends State<Restaurant> {
-  // Firestore service
+class _RestaurantNewState extends State<RestaurantNew> {
   final FirestoreService firestoreService = FirestoreService();
 
-  // Text editing controllers
   final restNameController = TextEditingController();
-  final restTimeController = TextEditingController();
-  final restDateController = TextEditingController();
+  final restStartTimeController = TextEditingController();
+  final restEndDateController = TextEditingController();
+  final restEndTimeController = TextEditingController();
+  final restStartDateController = TextEditingController();
   final restAddController = TextEditingController();
-  final restPhoneController = TextEditingController();
   final restConfController = TextEditingController();
-  final restBudgetController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    restNameController.text = widget.restName;
-    restDateController.text = widget.restDate;
-    restTimeController.text = widget.restTime;
-    restAddController.text = widget.restAddress;
-    restBudgetController.text = widget.restBudget;
-  }
-
-  // Date picker
-  Future<void> _restDate(BuildContext context) async {
-    final DateTime? pickedDate = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(3000),
-    );
-    if (pickedDate != null) {
-      setState(() {
-        restDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
-      });
-    }
-  }
-
-  // Time picker
-  Future<void> _restTime(BuildContext context) async {
-    final TimeOfDay? pickedTime = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.now(),
-    );
-    if (pickedTime != null) {
-      setState(() {
-        restTimeController.text = pickedTime.format(context);
-      });
-    }
-  }
+  final restCostController = TextEditingController();
+  final restNotesController = TextEditingController();
 
   Future<void> _save() async {
     // Check if any required fields are empty
-    if (restNameController.text.isEmpty || restDateController.text.isEmpty) {
+    if (restNameController.text.isEmpty || restStartDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
       return; // Return immediately after showing the error message
     }
-
     // Parse the dates only after confirming that the date field is not empty
     try {
-      final selectedDate = DateTime.parse(restDateController.text);
+      final selectedStartDate = DateTime.parse(restStartDateController.text);
+      final selectedEndDate = DateTime.parse(restEndDateController.text);
       final startDate = DateTime.parse(widget.startDate);
       final endDate = DateTime.parse(widget.endDate);
 
       // Validate the selected date
-      if (selectedDate.isBefore(startDate)) {
+      if (selectedStartDate.isBefore(startDate) && selectedEndDate.isBefore(startDate)) {
         errorMsg('The date cannot be earlier than your trip start date.');
         return;
-      } else if (selectedDate.isAfter(endDate)) {
+      } else if (selectedStartDate.isAfter(endDate) && selectedEndDate.isAfter(endDate)) {
         errorMsg('The date cannot be later than your trip end date.');
         return;
       }
@@ -120,13 +71,35 @@ class _RestaurantState extends State<Restaurant> {
     }
 
     try {
-      await firestoreService.addNewRestaurant(user.email!, widget.tripName, restNameController.text, restDateController.text, restTimeController.text, restAddController.text, restConfController.text, restBudgetController.text);
+      await firestoreService.newRestaurant(
+        user.email!,
+        widget.tripName,
+        restNameController.text,
+        restStartDateController.text,
+        restStartTimeController.text,
+        restEndDateController.text,
+        restEndTimeController.text,
+        restAddController.text,
+        restConfController.text,
+        restCostController.text,
+        restNotesController.text,
+      );
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Restaurant saved successfully!')),
       );
 
-      Navigator.pop(context);
+      Navigator.pop(context, {
+        'restName':restNameController.text,
+        'restStartDate':restStartDateController.text,
+        'restStartTime': restStartTimeController.text,
+        'restEndDate': restEndDateController.text,
+        'restEndTime': restEndTimeController.text,
+        'restAddress': restAddController.text,
+        'restCost': restCostController.text,
+        'restNotes': restNotesController.text,
+        'restConf': restConfController.text,
+      });
     } catch (e) {
       errorMsg('Failed to save restaurant');
     }
@@ -158,6 +131,86 @@ class _RestaurantState extends State<Restaurant> {
         );
       },
     );
+  }
+
+  // Date picker for start date
+  Future<void> _restDate(BuildContext context) async {
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(3000),
+    );
+
+    if (pickedDate != null) {
+      setState(() {
+        // Set the start date
+        restStartDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
+
+        // If the end date controller is empty, set it to the same value as the start date
+        if (restEndDateController.text.isEmpty) {
+          restEndDateController.text = restStartDateController.text;
+        }
+      });
+    }
+  }
+
+// Date picker for end date
+  Future<void> _restEndDate(BuildContext context) async {
+    final DateTime? pickedEndDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(3000),
+    );
+
+    if (pickedEndDate != null) {
+      setState(() {
+        // Set the end date
+        restEndDateController.text = DateFormat('yyyy-MM-dd').format(pickedEndDate);
+      });
+    }
+  }
+
+  // Time picker for start time
+  Future<void> _restTime(BuildContext context) async {
+    final TimeOfDay? pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (pickedTime != null) {
+      setState(() {
+        // Set the picked time as the start time
+        restStartTimeController.text = pickedTime.format(context);
+
+        // Convert the TimeOfDay to DateTime
+        final now = DateTime.now();
+        final startDateTime = DateTime(now.year, now.month, now.day, pickedTime.hour, pickedTime.minute);
+
+        // If endTime is not already edited by the user, set it to one hour after startTime
+        if (restEndTimeController.text.isEmpty) {
+          final endDateTime = startDateTime.add(const Duration(hours: 1));
+          final endTime = TimeOfDay.fromDateTime(endDateTime);
+          restEndTimeController.text = endTime.format(context);
+        }
+      });
+    }
+  }
+
+// Time picker for end time
+  Future<void> _restEndTime(BuildContext context) async {
+    final TimeOfDay? pickedEndTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (pickedEndTime != null) {
+      setState(() {
+        // Set the picked time as the end time
+        restEndTimeController.text = pickedEndTime.format(context);
+      });
+    }
   }
 
   @override
@@ -234,7 +287,7 @@ class _RestaurantState extends State<Restaurant> {
               children: [
                 const SizedBox(height: 20),
 
-                // Restaurant name with Google Places Autocomplete
+                // restaurant name with Google Places Autocomplete
                 const Row(
                   children: [
                     Text(
@@ -295,7 +348,7 @@ class _RestaurantState extends State<Restaurant> {
                 const Row(
                   children: [
                     Text(
-                      'Date : ',
+                      'Start Date : ',
                       style: TextStyle(
                         color: Color.fromARGB(255, 87, 87, 87),
                         fontSize: 18,
@@ -310,9 +363,9 @@ class _RestaurantState extends State<Restaurant> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    SizedBox(width: 120),
+                    SizedBox(width: 100),
                     Text(
-                      'Time : ',
+                      'Start Time : ',
                       style: TextStyle(
                         color: Color.fromARGB(255, 87, 87, 87),
                         fontSize: 18,
@@ -331,8 +384,8 @@ class _RestaurantState extends State<Restaurant> {
                       },
                       child: AbsorbPointer(
                         child: Shorttextfield(
-                          controller: restDateController,
-                          hintText: 'Select date',
+                          controller: restStartDateController,
+                          hintText: 'Select start date',
                           obscureText: false,
                         ),
                       ),
@@ -344,8 +397,63 @@ class _RestaurantState extends State<Restaurant> {
                       },
                       child: AbsorbPointer(
                         child: Shorttextfield(
-                          controller: restTimeController,
-                          hintText: 'Select time',
+                          controller: restStartTimeController,
+                          hintText: 'Select start time',
+                          obscureText: false,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 40),
+
+                const Row(
+                  children: [
+                    Text(
+                      'End Date : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(width: 120),
+                    Text(
+                      'End Time : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Date and Time selection
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        _restEndDate(context);
+                      },
+                      child: AbsorbPointer(
+                        child: Shorttextfield(
+                          controller: restEndDateController,
+                          hintText: 'Select end date',
+                          obscureText: false,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 30),
+                    GestureDetector(
+                      onTap: () {
+                        _restEndTime(context);
+                      },
+                      child: AbsorbPointer(
+                        child: Shorttextfield(
+                          controller: restEndTimeController,
+                          hintText: 'Select end time',
                           obscureText: false,
                         ),
                       ),
@@ -371,10 +479,9 @@ class _RestaurantState extends State<Restaurant> {
                   hintText: 'Address',
                   obscureText: false,
                 ),
-
                 const SizedBox(height: 40),
 
-                // Phone number
+                // Confirmation
                 const Text(
                   '#Confirmation : ',
                   style: TextStyle(
@@ -384,10 +491,10 @@ class _RestaurantState extends State<Restaurant> {
                   ),
                 ),
 
-                // Phone number input field
+                // Confirmation input field
                 MyTextField(
                   controller: restConfController,
-                  hintText: 'Enter confirmation details',
+                  hintText: 'Confirmation Details',
                   obscureText: false,
                 ),
 
