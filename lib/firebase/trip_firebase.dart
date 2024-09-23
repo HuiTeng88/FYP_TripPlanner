@@ -165,23 +165,25 @@ class FirestoreService {
         .snapshots();
   }
 //----------------FLIGHT---------------------------------------------------------------------------
-  // Add new flight
-  Future<void> addNewFlight(String userEmail, String tripName, String arrivalPlace, String departPlace, String arrivalAirline, String departAirline, String departFlightNum, String arrivalFlightNum, String departTime, String arrivalTime, String departDate, String arrivalDate, String arrivalSeat, String departSeat) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('List').doc(arrivalPlace).set({
-      'arrivalPlace': arrivalPlace,
-      'departPlace': departPlace,
-      'arrivalAirline': arrivalAirline,
-      'departAirline': departAirline,
-      'arrivalFlightNum': arrivalFlightNum,
-      'departFlightNum': departFlightNum,
-      'arrivalTime': arrivalTime,
-      'departTime': departTime,
-      'arrivalDate': arrivalDate,
-      'departDate': departDate,
-      'arrivalSeat': arrivalSeat,
-      'departSeat': departSeat,
+  Future<void> newFlight(String userEmail, String tripName, String depName, String depAdd, String depDate, String depTime, String depNum, String depSeat, String arrName, String arrAdd, String arrDate, String arrTime, String arrNum, String arrSeat,String flightCost, String flightNotes) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('List').doc(depName).set({
+      'name': depName,
+      'date': depDate,
+      'time': depTime,
+      'endDate': arrDate,
+      'endTime': arrTime,
+      'address': depAdd,
+      'cost': flightCost,
+      'notes': flightNotes,
+      'seat' : depSeat,
+      'num' : depNum,
+      'arrName' : arrName,
+      'arrAddress' : arrAdd,
+      'arrSeat' : arrSeat,
+      'arrNum' : arrNum,
     });
   }
+  
 
   //display flight
   Stream<QuerySnapshot> getArrivalStream(String userEmail, String tripName) {

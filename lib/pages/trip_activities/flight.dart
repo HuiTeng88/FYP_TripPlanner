@@ -13,29 +13,37 @@ class Flight extends StatefulWidget {
   final String startDate;
   final String endDate;
 
-  const Flight({super.key, required this.userEmail, required this.tripName, required this.startDate, required this.endDate});
+  const Flight({
+    super.key,
+    required this.userEmail,
+    required this.tripName,
+    required this.startDate,
+    required this.endDate,
+  });
 
   @override
   State<Flight> createState() => _FlightState();
 }
 
 class _FlightState extends State<Flight> {
-  // Firestore service
   final FirestoreService firestoreService = FirestoreService();
 
-  // Text editing controllers
-  final departPlaceController = TextEditingController();
-  final arrivalPlaceController = TextEditingController();
-  final departAirlineController = TextEditingController();
-  final arrivalAirlineController = TextEditingController();
-  final departFlightNumController = TextEditingController();
-  final arrivalFlightNumController = TextEditingController();
-  final departTimeController = TextEditingController();
-  final arrivalTimeController = TextEditingController();
-  final departSeatController = TextEditingController();
-  final arrivalSeatController = TextEditingController();
-  final departDateController = TextEditingController();
-  final arrivalDateController = TextEditingController();
+  final depNameController = TextEditingController();
+  final arrNameController = TextEditingController();
+  final depAddController = TextEditingController();
+  final arrAddController = TextEditingController();
+  final depCompController = TextEditingController();
+  final arrCompController = TextEditingController();
+  final depNumController = TextEditingController();
+  final arrNumController = TextEditingController();
+  final depTimeController = TextEditingController();
+  final arrTimeController = TextEditingController();
+  final depSeatController = TextEditingController();
+  final arrSeatController = TextEditingController();
+  final depDateController = TextEditingController();
+  final arrDateController = TextEditingController();
+   final flightCostController = TextEditingController();
+    final flightNotesController = TextEditingController();
 
   // Depart Date picker
   Future<void> _departDate(BuildContext context) async {
@@ -47,7 +55,11 @@ class _FlightState extends State<Flight> {
     );
     if (pickedDate != null) {
       setState(() {
-        departDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
+        depDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
+
+        if (arrDateController.text.isEmpty) {
+          arrDateController.text = depDateController.text;
+        }
       });
     }
   }
@@ -62,7 +74,7 @@ class _FlightState extends State<Flight> {
     );
     if (pickedDate != null) {
       setState(() {
-        arrivalDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
+        arrDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
       });
     }
   }
@@ -75,7 +87,16 @@ class _FlightState extends State<Flight> {
     );
     if (pickedTime != null) {
       setState(() {
-        departTimeController.text = pickedTime.format(context);
+        depTimeController.text = pickedTime.format(context);
+
+        final now = DateTime.now();
+        final startDateTime = DateTime(now.year, now.month, now.day, pickedTime.hour, pickedTime.minute);
+
+        if (arrTimeController.text.isEmpty) {
+          final endDateTime = startDateTime.add(const Duration(hours: 2));
+          final endTime = TimeOfDay.fromDateTime(endDateTime);
+          arrTimeController.text = endTime.format(context);
+        }
       });
     }
   }
@@ -88,22 +109,22 @@ class _FlightState extends State<Flight> {
     );
     if (pickedTime != null) {
       setState(() {
-        arrivalTimeController.text = pickedTime.format(context);
+        arrTimeController.text = pickedTime.format(context);
       });
     }
   }
 
   Future<void> _save() async {
     // Check if any required fields are empty
-    if (departPlaceController.text.isEmpty || arrivalPlaceController.text.isEmpty || arrivalTimeController.text.isEmpty || departTimeController.text.isEmpty || arrivalDateController.text.isEmpty || departDateController.text.isEmpty) {
+    if (depNameController.text.isEmpty || arrNameController.text.isEmpty || arrTimeController.text.isEmpty || depTimeController.text.isEmpty || arrDateController.text.isEmpty || depDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
       return; // Return immediately after showing the error message
     }
 
     // Parse the dates only after confirming that the date field is not empty
     try {
-      final arrivalDate = DateTime.parse(arrivalDateController.text);
-      final departDate = DateTime.parse(departDateController.text);
+      final arrivalDate = DateTime.parse(arrDateController.text);
+      final departDate = DateTime.parse(depDateController.text);
       final startDate = DateTime.parse(widget.startDate);
       final endDate = DateTime.parse(widget.endDate);
 
@@ -128,21 +149,23 @@ class _FlightState extends State<Flight> {
     }
 
     try {
-      await firestoreService.addNewFlight(
+      await firestoreService.newFlight(
         user.email!,
         widget.tripName,
-        departPlaceController.text,
-        arrivalPlaceController.text,
-        departAirlineController.text,
-        arrivalAirlineController.text,
-        departFlightNumController.text,
-        arrivalFlightNumController.text,
-        departTimeController.text,
-        arrivalTimeController.text,
-        departSeatController.text,
-        arrivalSeatController.text,
-        departDateController.text,
-        arrivalDateController.text,
+        depNameController.text,
+        depDateController.text,
+        depTimeController.text,
+        arrDateController.text,
+        arrTimeController.text,
+        depAddController.text,
+        flightCostController.text,
+        flightNotesController.text,
+        depSeatController.text,
+        depNumController.text,
+        arrNameController.text,
+        arrAddController.text,
+        arrSeatController.text,
+        arrNumController.text,
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -273,7 +296,6 @@ class _FlightState extends State<Flight> {
 
                 const SizedBox(height: 20),
 
-                // Restaurant name with Google Places Autocomplete
                 const Text(
                   'Departure Airport : ',
                   style: TextStyle(
@@ -283,7 +305,7 @@ class _FlightState extends State<Flight> {
                   ),
                 ),
                 GooglePlaceAutoCompleteTextField(
-                  textEditingController: departPlaceController,
+                  textEditingController: depNameController,
                   googleAPIKey: "AIzaSyBdICDWX-tfLSchGycjUvwR9IYpsg4idhQ",
                   inputDecoration: InputDecoration(
                     hintText: 'Enter airport name',
@@ -301,14 +323,36 @@ class _FlightState extends State<Flight> {
                   debounceTime: 300,
                   isLatLngRequired: true,
                   getPlaceDetailWithLatLng: (prediction) {
-                    departPlaceController.text = prediction.description!; // This is correct for departure
+                    String mainText = prediction.structuredFormatting?.mainText ?? '';
+                    String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
+
+                    depNameController.text = mainText;
+                    depAddController.text = secondaryText;
                   },
                   itemClick: (prediction) {
-                    departPlaceController.text = prediction.description!; // This is correct for departure
-                    departPlaceController.selection = TextSelection.fromPosition(
-                      TextPosition(offset: departPlaceController.text.length),
+                    depNameController.text = prediction.structuredFormatting?.mainText ?? '';
+                    depAddController.text = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
+                    depNameController.selection = TextSelection.fromPosition(
+                      TextPosition(offset: depNameController.text.length),
                     );
                   },
+                ),
+
+                const SizedBox(height: 20),
+
+                const Text(
+                  'Airport Address: ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                MyTextField(
+                  controller: depAddController,
+                  hintText: 'Airport Address',
+                  obscureText: false,
                 ),
 
                 const SizedBox(height: 30),
@@ -344,7 +388,7 @@ class _FlightState extends State<Flight> {
                       },
                       child: AbsorbPointer(
                         child: Shorttextfield(
-                          controller: departDateController,
+                          controller: depDateController,
                           hintText: 'Select date',
                           obscureText: false,
                         ),
@@ -357,7 +401,7 @@ class _FlightState extends State<Flight> {
                       },
                       child: AbsorbPointer(
                         child: Shorttextfield(
-                          controller: departTimeController,
+                          controller: depTimeController,
                           hintText: 'Select time',
                           obscureText: false,
                         ),
@@ -380,7 +424,7 @@ class _FlightState extends State<Flight> {
 
                 // Address input field
                 MyTextField(
-                  controller: departAirlineController,
+                  controller: depCompController,
                   hintText: 'Airline Company',
                   obscureText: false,
                 ),
@@ -416,14 +460,14 @@ class _FlightState extends State<Flight> {
                 Row(
                   children: [
                     Shorttextfield(
-                      controller: departFlightNumController,
+                      controller: depNumController,
                       hintText: 'Flight No.',
                       obscureText: false,
                     ),
                     const SizedBox(width: 30),
                     // Phone number input field
                     Shorttextfield(
-                      controller: departSeatController,
+                      controller: depSeatController,
                       hintText: 'Seat(s) No.',
                       obscureText: false,
                     ),
@@ -458,7 +502,7 @@ class _FlightState extends State<Flight> {
                   ),
                 ),
                 GooglePlaceAutoCompleteTextField(
-                  textEditingController: arrivalPlaceController,
+                  textEditingController: arrNameController,
                   googleAPIKey: "AIzaSyBdICDWX-tfLSchGycjUvwR9IYpsg4idhQ",
                   inputDecoration: InputDecoration(
                     hintText: 'Enter airport name',
@@ -476,18 +520,39 @@ class _FlightState extends State<Flight> {
                   debounceTime: 300,
                   isLatLngRequired: true,
                   getPlaceDetailWithLatLng: (prediction) {
-                    arrivalPlaceController.text = prediction.description!; // This is correct for arrival
+                    String mainText = prediction.structuredFormatting?.mainText ?? '';
+                    String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
+
+                    arrNameController.text = mainText;
+                    arrAddController.text = secondaryText;
                   },
                   itemClick: (prediction) {
-                    arrivalPlaceController.text = prediction.description!; // This is correct for arrival
-                    arrivalPlaceController.selection = TextSelection.fromPosition(
-                      TextPosition(offset: arrivalPlaceController.text.length),
+                    arrNameController.text = prediction.structuredFormatting?.mainText ?? '';
+                    arrAddController.text = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
+                    arrNameController.selection = TextSelection.fromPosition(
+                      TextPosition(offset: arrNameController.text.length),
                     );
                   },
                 ),
 
                 const SizedBox(height: 30),
 
+                const Text(
+                  'Airport Address: ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                MyTextField(
+                  controller: arrAddController,
+                  hintText: 'Airport Address',
+                  obscureText: false,
+                ),
+
+                const SizedBox(height: 30),
                 const Row(
                   children: [
                     Text(
@@ -519,7 +584,7 @@ class _FlightState extends State<Flight> {
                       },
                       child: AbsorbPointer(
                         child: Shorttextfield(
-                          controller: arrivalDateController,
+                          controller: arrDateController,
                           hintText: 'Select date',
                           obscureText: false,
                         ),
@@ -532,7 +597,7 @@ class _FlightState extends State<Flight> {
                       },
                       child: AbsorbPointer(
                         child: Shorttextfield(
-                          controller: arrivalTimeController,
+                          controller: arrTimeController,
                           hintText: 'Select time',
                           obscureText: false,
                         ),
@@ -555,7 +620,7 @@ class _FlightState extends State<Flight> {
 
                 // Address input field
                 MyTextField(
-                  controller: arrivalAirlineController,
+                  controller: arrCompController,
                   hintText: 'Airline Company',
                   obscureText: false,
                 ),
@@ -589,14 +654,14 @@ class _FlightState extends State<Flight> {
                 Row(
                   children: [
                     Shorttextfield(
-                      controller: arrivalFlightNumController,
+                      controller: arrNumController,
                       hintText: 'Flight No.',
                       obscureText: false,
                     ),
                     const SizedBox(width: 30),
                     // Phone number input field
                     Shorttextfield(
-                      controller: arrivalSeatController,
+                      controller: arrSeatController,
                       hintText: 'Seat(s) No.',
                       obscureText: false,
                     ),
