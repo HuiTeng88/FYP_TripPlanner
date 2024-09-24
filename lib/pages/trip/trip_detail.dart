@@ -6,7 +6,8 @@ import 'package:fyp/pages/budget/budget.dart';
 import 'package:fyp/pages/checklist/checklist.dart';
 import 'package:fyp/pages/trip/update_trip.dart';
 import 'package:fyp/pages/trip_activities/activity_details.dart';
-import 'package:fyp/pages/trip_activities/flight.dart';
+import 'package:fyp/pages/trip_activities/flight_details.dart';
+import 'package:fyp/pages/trip_activities/flight_new.dart';
 import 'package:fyp/pages/trip_activities/new_plan.dart';
 import 'package:fyp/pages/trip_activities/restaurant_details.dart';
 import 'package:fyp/pages/trip_activities/restaurant_new.dart';
@@ -357,10 +358,22 @@ class _TripDetailState extends State<TripDetail> {
                 final flightEntries = flightSnapshots!.docs.map((doc) {
                   return {
                     'type': 'flight',
-                    'name': doc['arrivalPlace'],
-                    'date': doc['arrivalDate'],
-                    'time': doc['arrivalTime'],
-                    'address': doc['departPlace'],
+                    'name': doc['name'],
+                    'date': doc['date'],
+                    'time': doc['time'],
+                    'endDate': doc['endDate'],
+                    'endTime': doc['endTime'],
+                    'address': doc['address'],
+                    'cost': doc['cost'],
+                    'notes': doc['notes'],
+                    'seat': doc['seat'],
+                    'num': doc['num'],
+                    'arrName': doc['arrName'],
+                    'arrAddress': doc['arrAddress'],
+                    'arrSeat': doc['arrSeat'],
+                    'arrNum': doc['arrNum'],
+                    'depComp': doc['depComp'],
+                    'arrComp': doc['arrComp'],
                   };
                 }).toList();
 
@@ -432,11 +445,28 @@ class _TripDetailState extends State<TripDetail> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => Flight(
+                                    builder: (context) => FlightDetails(
+                                      userEmail: user!.email!,
                                       tripName: widget.tripName,
-                                      startDate: entry['date'],
-                                      endDate: entry['date'],
-                                      userEmail: '',
+                                      startDate: widget.startDate,
+                                      endDate: widget.endDate,
+                                      depName: entry['name'] ?? '',
+                                      depDate: entry['date'] ?? '',
+                                      depTime: entry['time'] ?? '',
+                                      arrDate: entry['endDate'] ?? '',
+                                      arrTime: entry['endTime'] ?? '',
+                                      depAdd: entry['address'] ?? '',
+                                      flightCost: entry['cost'] ?? '',
+                                      flightNotes: entry['notes'] ?? '',
+                                      depSeat: entry['seat'] ?? '',
+                                      depNum: entry['num'] ?? '',
+                                      arrName: entry['arrName'] ?? '',
+                                      arrAdd: entry['arrAddress'] ?? '',
+                                      arrSeat: entry['arrSeat'] ?? '',
+                                      arrNum: entry['arrNum'] ?? '',
+                                      depComp: entry['depComp'] ?? '',
+                                      arrComp: entry['arrComp'] ?? '',
+                                      
                                     ),
                                   ),
                                 );
@@ -488,7 +518,6 @@ class _TripDetailState extends State<TripDetail> {
                                       actConf: entry['confirmation'] ?? '',
                                       actCost: entry['cost'] ?? '',
                                       actNotes: entry['notes'] ?? '',
-                                      
                                     ),
                                   ),
                                 );

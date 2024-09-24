@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
-import 'package:fyp/pages/trip_activities/activity_edit.dart';
 import 'package:fyp/pages/trip_activities/restaurant_edit.dart';
 import 'package:intl/intl.dart';
 

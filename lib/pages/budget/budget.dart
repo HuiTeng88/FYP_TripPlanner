@@ -5,7 +5,7 @@ import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/checklist/checklist.dart';
 import 'package:fyp/pages/trip/trip_detail.dart';
 import 'package:fyp/pages/trip_activities/activity_details.dart';
-import 'package:fyp/pages/trip_activities/flight.dart';
+import 'package:fyp/pages/trip_activities/flight_new.dart';
 import 'package:fyp/pages/trip_activities/new_plan.dart';
 import 'package:fyp/pages/trip_activities/restaurant_details.dart';
 import 'package:fyp/pages/trip_activities/restaurant_new.dart';
@@ -254,7 +254,12 @@ class _BudgetState extends State<Budget> {
                     'name': doc['name'],
                     'date': doc['date'],
                     'time': doc['time'],
+                    'endDate': doc['endDate'],
+                    'endTime': doc['endTime'],
                     'address': doc['address'],
+                    'confirmation': doc['confirmation'],
+                    'cost': doc['cost'],
+                    'notes': doc['notes'],
                   };
                 }).toList();
 
@@ -262,10 +267,22 @@ class _BudgetState extends State<Budget> {
                 final flightEntries = flightSnapshots!.docs.map((doc) {
                   return {
                     'type': 'flight',
-                    'name': doc['arrivalPlace'],
-                    'date': doc['arrivalDate'],
-                    'time': doc['arrivalTime'],
-                    'address': doc['departPlace'],
+                    'name': doc['name'],
+                    'date': doc['date'],
+                    'time': doc['time'],
+                    'endDate': doc['endDate'],
+                    'endTime': doc['endTime'],
+                    'address': doc['address'],
+                    'cost': doc['cost'],
+                    'notes': doc['notes'],
+                    'seat': doc['seat'],
+                    'num': doc['num'],
+                    'arrName': doc['arrName'],
+                    'arrAddress': doc['arrAddress'],
+                    'arrSeat': doc['arrSeat'],
+                    'arrNum': doc['arrNum'],
+                    'depComp': doc['depComp'],
+                    'arrComp': doc['arrComp'],
                   };
                 }).toList();
 
@@ -273,14 +290,16 @@ class _BudgetState extends State<Budget> {
                 final activityEntries = activitySnapshots!.docs.map((doc) {
                   return {
                     'type': 'activity',
-                    'name': doc['name'], 
-                    'place': doc['place'], 
-                    'date': doc['date'], 
-                    'time': doc['time'], 
+                    'name': doc['name'],
+                    'date': doc['date'],
+                    'time': doc['time'],
+                    'endDate': doc['endDate'],
+                    'endTime': doc['endTime'],
                     'address': doc['address'],
-                    'cost': doc['cost'],
                     'confirmation': doc['confirmation'],
+                    'cost': doc['cost'],
                     'notes': doc['notes'],
+                    'place': doc['place'],
                   };
                 }).toList();
 
@@ -402,29 +421,7 @@ class _BudgetState extends State<Budget> {
           ),
         ],
       ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 30),
-        child: FloatingActionButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => NewPlan(
-                  userEmail: user!.email!,
-                  tripName: widget.tripName,
-                  startDate: widget.startDate,
-                  endDate: widget.endDate,
-                ),
-              ),
-            );
-          },
-          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
-          child: const Icon(
-            Icons.playlist_add,
-            size: 20,
-          ),
-        ),
-      ),
+      
     );
   }
 }

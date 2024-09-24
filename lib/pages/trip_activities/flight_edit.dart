@@ -4,28 +4,57 @@ import 'package:fyp/component/shorttextfield.dart';
 import 'package:fyp/component/textfield.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:google_places_flutter/google_places_flutter.dart';
-import 'package:google_places_flutter/model/place_details.dart';
 import 'package:intl/intl.dart';
 
-class Flight extends StatefulWidget {
-  final String userEmail;
+class FlightEdit extends StatefulWidget {
   final String tripName;
   final String startDate;
   final String endDate;
+  final String depName;
+  final String arrName;
+  final String depAdd;
+  final String arrAdd;
+  final String depComp;
+  final String arrComp;
+  final String depNum;
+  final String arrNum;
+  final String depTime;
+  final String arrTime;
+  final String depSeat;
+  final String arrSeat;
+  final String depDate;
+  final String arrDate;
+  final String flightCost;
+  final String flightNotes;
 
-  const Flight({
+  const FlightEdit({
     super.key,
-    required this.userEmail,
     required this.tripName,
     required this.startDate,
     required this.endDate,
+    required this.depName,
+    required this.arrName,
+    required this.depAdd,
+    required this.arrAdd,
+    required this.depComp,
+    required this.arrComp,
+    required this.depNum,
+    required this.arrNum,
+    required this.depTime,
+    required this.arrTime,
+    required this.depSeat,
+    required this.arrSeat,
+    required this.depDate,
+    required this.arrDate,
+    required this.flightCost,
+    required this.flightNotes,
   });
 
   @override
-  State<Flight> createState() => _FlightState();
+  State<FlightEdit> createState() => _FlightEditState();
 }
 
-class _FlightState extends State<Flight> {
+class _FlightEditState extends State<FlightEdit> {
   final FirestoreService firestoreService = FirestoreService();
 
   final depNameController = TextEditingController();
@@ -42,8 +71,136 @@ class _FlightState extends State<Flight> {
   final arrSeatController = TextEditingController();
   final depDateController = TextEditingController();
   final arrDateController = TextEditingController();
-   final flightCostController = TextEditingController();
-    final flightNotesController = TextEditingController();
+  final flightCostController = TextEditingController();
+  final flightNotesController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    depNameController.text = widget.depName;
+    arrNameController.text = widget.arrName;
+    depAddController.text = widget.depAdd;
+    arrAddController.text = widget.arrAdd;
+    depCompController.text = widget.depComp;
+    arrCompController.text = widget.arrComp;
+    depNumController.text = widget.depNum;
+    arrNumController.text = widget.arrNum;
+    depTimeController.text = widget.depTime;
+    arrTimeController.text = widget.arrTime;
+    depSeatController.text = widget.depSeat;
+    arrSeatController.text = widget.arrSeat;
+    depDateController.text = widget.depDate;
+    arrDateController.text = widget.arrDate;
+    flightCostController.text = widget.flightCost;
+    flightNotesController.text = widget.flightNotes;
+  }
+
+  Future<void> _save() async {
+    // Ensure all required fields are filled
+    if (depNameController.text.isEmpty || depDateController.text.isEmpty) {
+      _showErrorDialog("Please enter all required fields.");
+      return;
+    }
+
+    try {
+      final selectedDate = DateTime.parse(depDateController.text);
+      final startDate = DateTime.parse(widget.startDate);
+      final endDate = DateTime.parse(widget.endDate);
+
+      if (selectedDate.isBefore(startDate)) {
+        _showErrorDialog('The date cannot be earlier than your trip start date.');
+        return;
+      } else if (selectedDate.isAfter(endDate)) {
+        _showErrorDialog('The date cannot be later than your trip end date.');
+        return;
+      }
+    } catch (e) {
+      _showErrorDialog('Invalid date format. Please select a valid date.');
+      return;
+    }
+
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      _showErrorDialog("User not authenticated.");
+      return;
+    }
+
+    try {
+      await firestoreService.updateNewFlight(
+        user.email!,
+        widget.tripName,
+        depNameController.text,
+        depAddController.text,
+        depDateController.text,
+        depTimeController.text,
+        depNumController.text,
+        depSeatController.text,
+        arrNameController.text,
+        arrAddController.text,
+        arrDateController.text,
+        arrTimeController.text,
+        arrNumController.text,
+        arrSeatController.text,
+        flightCostController.text,
+        flightNotesController.text,
+        depCompController.text,
+        arrCompController.text,
+      );
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Flight saved successfully!')),
+      );
+
+      Navigator.pop(context, {
+        'depName': depNameController.text,
+        'depDate': depDateController.text,
+        'depTime': depTimeController.text,
+        'arrDate': arrDateController.text,
+        'arrTime': arrTimeController.text,
+        'depAdd': depAddController.text,
+        'flightCost': flightCostController.text,
+        'flightNotes': flightNotesController.text,
+        'depSeat': depSeatController.text,
+        'depNum': depNumController.text,
+        'arrName': arrNameController.text,
+        'arrAdd': arrAddController.text,
+        'arrSeat': arrSeatController.text,
+        'arrNum': arrNumController.text,
+        'depComp': depCompController.text,
+        'arrComp': arrCompController.text,
+      });
+    } catch (e) {
+      _showErrorDialog('Failed to save flight');
+    }
+  }
+
+  void _showErrorDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          title: const Center(
+            child: Text(
+              'Error',
+              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+            ),
+          ),
+          content: Text(
+            message,
+            style: const TextStyle(fontSize: 20, color: Colors.white),
+            textAlign: TextAlign.center,
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   // Depart Date picker
   Future<void> _departDate(BuildContext context) async {
@@ -114,104 +271,10 @@ class _FlightState extends State<Flight> {
     }
   }
 
-  Future<void> _save() async {
-    // Check if any required fields are empty
-    if (depNameController.text.isEmpty || arrNameController.text.isEmpty || arrTimeController.text.isEmpty || depTimeController.text.isEmpty || arrDateController.text.isEmpty || depDateController.text.isEmpty) {
-      errorMsg("Please enter all required fields.");
-      return; // Return immediately after showing the error message
-    }
-
-    // Parse the dates only after confirming that the date field is not empty
-    try {
-      final arrivalDate = DateTime.parse(arrDateController.text);
-      final departDate = DateTime.parse(depDateController.text);
-      final startDate = DateTime.parse(widget.startDate);
-      final endDate = DateTime.parse(widget.endDate);
-
-      // Validate the selected date
-      if (arrivalDate.isBefore(startDate)) {
-        errorMsg('The arrival date cannot be earlier than your trip start date.');
-        return;
-      } else if (departDate.isAfter(endDate)) {
-        errorMsg('The deprature date cannot be later than your trip end date.');
-        return;
-      }
-    } catch (e) {
-      errorMsg('Invalid. Please select a valid date.');
-      return;
-    }
-
-    // Continue with saving the data if all checks pass
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      errorMsg("User not authenticated.");
-      return;
-    }
-
-    try {
-      await firestoreService.newFlight(
-        user.email!,
-        widget.tripName,
-        depNameController.text,
-        depDateController.text,
-        depTimeController.text,
-        arrDateController.text,
-        arrTimeController.text,
-        depAddController.text,
-        flightCostController.text,
-        flightNotesController.text,
-        depSeatController.text,
-        depNumController.text,
-        arrNameController.text,
-        arrAddController.text,
-        arrSeatController.text,
-        arrNumController.text,
-      );
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Flight saved successfully!')),
-      );
-
-      Navigator.pop(context);
-    } catch (e) {
-      errorMsg('Failed to save restaurant');
-    }
-  }
-
-  void errorMsg(String text) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
-          title: const Center(
-            child: Text(
-              'Error',
-              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
-            ),
-          ),
-          content: Text(
-            text,
-            style: const TextStyle(fontSize: 20, color: Colors.white),
-            textAlign: TextAlign.center,
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
-
-      // App bar
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(80.0),
         child: AppBar(
@@ -220,57 +283,52 @@ class _FlightState extends State<Flight> {
             Padding(
               padding: const EdgeInsets.only(top: 10.0, right: 20.0),
               child: IconButton(
-                icon: const Icon(
-                  Icons.save,
-                  size: 35,
-                  color: Colors.black,
-                ),
+                icon: const Icon(Icons.save, size: 35, color: Colors.black),
                 onPressed: _save,
               ),
             ),
           ],
-
-          // Leading back button with padding
           leading: Padding(
             padding: const EdgeInsets.only(top: 20.0, left: 20.0),
             child: IconButton(
-              icon: const Icon(
-                Icons.arrow_back,
-                size: 30,
-                color: Colors.black,
-              ),
+              icon: const Icon(Icons.arrow_back, size: 30, color: Colors.black),
               onPressed: () {
-                Navigator.pop(context); // Go back to the previous screen
+                Navigator.pop(context, {
+                  'depName': depNameController.text,
+                  'depDate': depDateController.text,
+                  'depTime': depTimeController.text,
+                  'arrDate': arrDateController.text,
+                  'arrTime': arrTimeController.text,
+                  'depAdd': depAddController.text,
+                  'flightCost': flightCostController.text,
+                  'flightNotes': flightNotesController.text,
+                  'depSeat': depSeatController.text,
+                  'depNum': depNumController.text,
+                  'arrName': arrNameController.text,
+                  'arrAdd': arrAddController.text,
+                  'arrSeat': arrSeatController.text,
+                  'arrNum': arrNumController.text,
+                  'depComp': depCompController.text,
+                  'arrComp': arrCompController.text,
+                });
               },
             ),
           ),
-
-          // Title
           title: const Padding(
             padding: EdgeInsets.only(top: 30.0, right: 10.0),
             child: Row(
               children: [
-                Icon(
-                  Icons.flight,
-                  size: 30,
-                ),
-                SizedBox(
-                  width: 10,
-                ),
-                // Title text
+                Icon(Icons.directions_walk, size: 30),
+                SizedBox(width: 10),
                 Text(
-                  "Add Flight",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 25,
-                  ),
+                  "Edit Flight",
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
                 ),
               ],
             ),
           ),
         ),
       ),
-
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -667,8 +725,60 @@ class _FlightState extends State<Flight> {
                     ),
                   ],
                 ),
+                // cost
+                const Text(
+                  'Cost : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
 
-                const SizedBox(width: 300),
+                // Confirmation input field
+                MyTextField(
+                  controller: flightCostController,
+                  hintText: 'Cost',
+                  obscureText: false,
+                ),
+
+                const SizedBox(height: 40),
+
+                // notes
+                const Text(
+                  'Notes : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Confirmation input field
+                MyTextField(
+                  controller: flightNotesController,
+                  hintText: 'Notes',
+                  obscureText: false,
+                ),
+
+                const SizedBox(height: 17),
+
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 15.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        '* are required fields',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 255, 79, 79),
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
               ],
             ),
           ),
