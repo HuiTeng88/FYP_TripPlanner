@@ -1,0 +1,337 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:fyp/firebase/trip_firebase.dart';
+import 'package:fyp/pages/trip_activities/accom_edit.dart';
+import 'package:fyp/pages/trip_activities/activity_edit.dart';
+import 'package:intl/intl.dart';
+
+class AccomDetails extends StatefulWidget {
+  final String userEmail;
+  final String tripName;
+  final String startDate;
+  final String endDate;
+  String accoName;
+  String accoStartTime;
+  String accoEndDate;
+  String accoEndTime;
+  String accoStartDate;
+  String accoAdd;
+  String accoConf;
+  String accoCost;
+  String accoNotes;
+  String accoBudget;
+
+  AccomDetails({
+    super.key,
+    required this.userEmail,
+    required this.tripName,
+    required this.startDate,
+    required this.endDate,
+    required this.accoName,
+    required this.accoStartTime,
+    required this.accoEndDate,
+    required this.accoEndTime,
+    required this.accoStartDate,
+    required this.accoAdd,
+    required this.accoConf,
+    required this.accoCost,
+    required this.accoNotes,
+    required this.accoBudget,
+  });
+
+  @override
+  State<AccomDetails> createState() => _AccomDetailsState();
+}
+
+class _AccomDetailsState extends State<AccomDetails> {
+  final FirestoreService firestoreService = FirestoreService();
+  String getSafeValue(String? value) => value ?? '';
+
+  Future<Map<String, dynamic>> fetchAccoData() async {
+    return await firestoreService.getAccoData(widget.userEmail, widget.tripName, widget.accoName);
+  }
+
+  Future<Map<String, dynamic>> getAccoData(String userEmail, String tripName, String accoName) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      throw Exception("User not authenticated.");
+    }
+
+    DocumentSnapshot snapshot = await firestoreService.tripCollection.doc(user.email!).collection('trips').doc(widget.tripName).collection('Plan').doc('Acco').collection('List').doc(widget.accoName).get();
+
+    // Check if document exists and has the necessary fields
+    final data = snapshot.data() as Map<String, dynamic>? ?? {};
+
+    // Ensure the data has required fields and set defaults if not present
+    return {
+      'name': data['name'] ?? widget.accoName,
+      'date': data['date'] ?? widget.accoStartDate,
+      'time': data['time'] ?? widget.accoStartTime,
+      'endDate': data['endDate'] ?? widget.accoEndDate,
+      'endTime': data['endTime'] ?? widget.accoEndTime,
+      'address': data['address'] ?? widget.accoAdd,
+      'confirmation': data['confirmation'] ?? widget.accoConf,
+      'cost': data['cost'] ?? widget.accoCost,
+      'notes': data['notes'] ?? widget.accoNotes,
+      'budget': data['budget'] ?? widget.accoBudget,
+    };
+  }
+
+  Future<void> deleteAcco() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      await firestoreService.tripCollection.doc(user.email!).collection('trips').doc(widget.tripName).collection('Plan').doc('Acco').collection('List').doc(widget.accoName).delete();
+      Navigator.pop(context);
+    } else {
+      errorMsg("User not authenticated.");
+    }
+  }
+
+  Future<void> editAcco() async {
+    final updatedData = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AccomEdit(
+          tripName: widget.tripName,
+          startDate: widget.startDate,
+          endDate: widget.endDate,
+          accoName: widget.accoName,
+          accoStartDate: widget.accoStartDate,
+          accoStartTime: widget.accoStartTime,
+          accoEndDate: widget.accoEndDate,
+          accoEndTime: widget.accoEndTime,
+          accoAdd: widget.accoAdd,
+          accoConf: widget.accoConf,
+          accoCost: widget.accoCost,
+          accoNotes: widget.accoNotes,
+          accoBudget: widget.accoBudget,
+        ),
+      ),
+    );
+
+    if (updatedData != null && updatedData is Map<String, dynamic>) {
+      setState(() {
+        widget.accoName = updatedData['name'] ?? widget.accoName;
+        widget.accoStartDate = updatedData['date'] ?? widget.accoStartDate;
+        widget.accoStartTime = updatedData['time'] ?? widget.accoStartTime;
+        widget.accoEndDate = updatedData['endDate'] ?? widget.accoEndDate;
+        widget.accoEndTime = updatedData['endTime'] ?? widget.accoEndTime;
+        widget.accoAdd = updatedData['address'] ?? widget.accoAdd;
+        widget.accoConf = updatedData['confirmation'] ?? widget.accoConf;
+        widget.accoCost = updatedData['cost'] ?? widget.accoCost;
+        widget.accoNotes = updatedData['notes'] ?? widget.accoNotes;
+        widget.accoBudget = updatedData['budget'] ?? widget.accoBudget;
+      });
+      await fetchAccoData();
+    }
+  }
+
+  void errorMsg(String text) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: const Color.fromARGB(255, 249, 246, 239),
+          title: const Center(
+            child: Text(
+              'Error',
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+            ),
+          ),
+          content: Text(text),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Got It', style: TextStyle(color: Color.fromARGB(255, 150, 172, 252))),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  String formatDate(String date) {
+    DateTime parsedDate = DateTime.parse(date);
+    return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color.fromARGB(255, 249, 246, 239),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(80.0),
+        child: AppBar(
+          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(top: 20.0, right: 10),
+              child: PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert, color: Colors.black, size: 30),
+                onSelected: (String value) {
+                  if (value == 'Edit Accommodation') {
+                    editAcco();
+                  } else if (value == 'Delete Accommodation') {
+                    deleteAcco();
+                  }
+                },
+                itemBuilder: (BuildContext context) => const [
+                  PopupMenuItem(
+                    value: 'Edit Accommodation',
+                    child: Text('Edit Accommodation'),
+                  ),
+                  PopupMenuItem(
+                    value: 'Delete Accommodation',
+                    child: Text('Delete Accommodation'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          leading: Padding(
+            padding: const EdgeInsets.only(top: 20.0, left: 20.0),
+            child: IconButton(
+              icon: const Icon(Icons.arrow_back, size: 30, color: Colors.black),
+              onPressed: () {
+                Navigator.pop(context);
+              },
+            ),
+          ),
+          title: const Padding(
+            padding: EdgeInsets.only(top: 30.0, right: 10.0),
+            child: Row(
+              children: [
+                Icon(Icons.bed, size: 30),
+                SizedBox(width: 10),
+                Text(
+                  ' Details',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 25,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      body: FutureBuilder<Map<String, dynamic>>(
+        future: getAccoData(widget.userEmail, widget.tripName, widget.accoName),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          } else if (!snapshot.hasData || snapshot.data == null || snapshot.data!.isEmpty) {
+            return const Center(child: Text('No data found.'));
+          }
+
+          final data = snapshot.data!;
+
+          String formattedDate = formatDate(data['date'] ?? '');
+
+          return SafeArea(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 25.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 20),
+                    Text(
+                      data['name'] ?? '',
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
+                    ),
+                    Text(
+                      data['address'] ?? '',
+                      style: const TextStyle(fontSize: 25),
+                    ),
+                    Text(
+                      formattedDate,
+                      style: const TextStyle(fontSize: 20),
+                    ),
+                    Row(
+                      children: [
+                        const Text('Confirmation : '),
+                        Text(
+                          data['confirmation'] ?? '',
+                          style: const TextStyle(fontSize: 20),
+                        ),
+                      ],
+                    ),
+
+                    //time
+                    Row(
+                      children: [
+                        const Text('Time : '),
+                        Text(
+                          data['time'] ?? '',
+                          style: const TextStyle(fontSize: 20),
+                        ),
+                      ],
+                    ),
+
+                    Container(
+                      padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                      color: const Color.fromARGB(255, 211, 211, 211),
+                      alignment: Alignment.centerLeft,
+                      child: const Text(
+                        'Details ',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 87, 87, 87),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        const Text('Budget : '),
+                        Text(
+                          data['budget'] ?? '',
+                          style: const TextStyle(fontSize: 20),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        const Text(
+                          'Cost',
+                          style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 87, 87, 87)),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                data['cost'] ?? '',
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Notes',
+                      style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 87, 87, 87)),
+                    ),
+                    Text(
+                      data['notes'] ?? '',
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.red),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

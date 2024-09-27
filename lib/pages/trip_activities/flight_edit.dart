@@ -26,6 +26,7 @@ class FlightEdit extends StatefulWidget {
   final String arrDate;
   final String flightCost;
   final String flightNotes;
+  final String flightBudget;
 
   const FlightEdit({
     super.key,
@@ -48,6 +49,7 @@ class FlightEdit extends StatefulWidget {
     required this.arrDate,
     required this.flightCost,
     required this.flightNotes,
+    required this.flightBudget,
   });
 
   @override
@@ -73,6 +75,7 @@ class _FlightEditState extends State<FlightEdit> {
   final arrDateController = TextEditingController();
   final flightCostController = TextEditingController();
   final flightNotesController = TextEditingController();
+  final flightBudgetController = TextEditingController();
 
   @override
   void initState() {
@@ -93,12 +96,13 @@ class _FlightEditState extends State<FlightEdit> {
     arrDateController.text = widget.arrDate;
     flightCostController.text = widget.flightCost;
     flightNotesController.text = widget.flightNotes;
+    flightBudgetController.text = widget.flightBudget;
   }
 
   Future<void> _save() async {
     // Ensure all required fields are filled
     if (depNameController.text.isEmpty || depDateController.text.isEmpty) {
-      _showErrorDialog("Please enter all required fields.");
+      errorMsg("Please enter all required fields.");
       return;
     }
 
@@ -108,22 +112,36 @@ class _FlightEditState extends State<FlightEdit> {
       final endDate = DateTime.parse(widget.endDate);
 
       if (selectedDate.isBefore(startDate)) {
-        _showErrorDialog('The date cannot be earlier than your trip start date.');
+        errorMsg('The date cannot be earlier than your trip start date.');
         return;
       } else if (selectedDate.isAfter(endDate)) {
-        _showErrorDialog('The date cannot be later than your trip end date.');
+        errorMsg('The date cannot be later than your trip end date.');
         return;
       }
     } catch (e) {
-      _showErrorDialog('Invalid date format. Please select a valid date.');
+      errorMsg('Invalid date format. Please select a valid date.');
       return;
     }
 
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      _showErrorDialog("User not authenticated.");
+      errorMsg("User not authenticated.");
       return;
     }
+
+    if (flightBudgetController.text.isNotEmpty) {
+        double? budget;
+        try {
+          budget = double.parse(flightBudgetController.text);
+          if (budget <= 0) {
+            errorMsg('Please enter a valid number for the budget.');
+            return;
+          }
+        } catch (e) {
+          errorMsg('Please enter a valid number for the budget.');
+          return;
+        }
+      }
 
     try {
       await firestoreService.updateNewFlight(
@@ -145,6 +163,7 @@ class _FlightEditState extends State<FlightEdit> {
         flightNotesController.text,
         depCompController.text,
         arrCompController.text,
+        flightBudgetController.text
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -168,13 +187,14 @@ class _FlightEditState extends State<FlightEdit> {
         'arrNum': arrNumController.text,
         'depComp': depCompController.text,
         'arrComp': arrCompController.text,
+        'flightBudget': flightBudgetController.text,
       });
     } catch (e) {
-      _showErrorDialog('Failed to save flight');
+      errorMsg('Failed to save flight');
     }
   }
 
-  void _showErrorDialog(String message) {
+  void errorMsg(String text) {
     showDialog(
       context: context,
       builder: (context) {
@@ -187,7 +207,7 @@ class _FlightEditState extends State<FlightEdit> {
             ),
           ),
           content: Text(
-            message,
+            text,
             style: const TextStyle(fontSize: 20, color: Colors.white),
             textAlign: TextAlign.center,
           ),
@@ -310,6 +330,7 @@ class _FlightEditState extends State<FlightEdit> {
                   'arrNum': arrNumController.text,
                   'depComp': depCompController.text,
                   'arrComp': arrCompController.text,
+                  'flightBudget': flightBudgetController.text,
                 });
               },
             ),
@@ -318,10 +339,10 @@ class _FlightEditState extends State<FlightEdit> {
             padding: EdgeInsets.only(top: 30.0, right: 10.0),
             child: Row(
               children: [
-                Icon(Icons.directions_walk, size: 30),
+                Icon(Icons.flight, size: 30),
                 SizedBox(width: 10),
                 Text(
-                  "Edit Flight",
+                  "Edit ",
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
                 ),
               ],
@@ -411,6 +432,7 @@ class _FlightEditState extends State<FlightEdit> {
                   controller: depAddController,
                   hintText: 'Airport Address',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 30),
@@ -485,6 +507,7 @@ class _FlightEditState extends State<FlightEdit> {
                   controller: depCompController,
                   hintText: 'Airline Company',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 30),
@@ -608,6 +631,7 @@ class _FlightEditState extends State<FlightEdit> {
                   controller: arrAddController,
                   hintText: 'Airport Address',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 30),
@@ -681,6 +705,7 @@ class _FlightEditState extends State<FlightEdit> {
                   controller: arrCompController,
                   hintText: 'Airline Company',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 30),
@@ -725,6 +750,27 @@ class _FlightEditState extends State<FlightEdit> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 40),
+
+                const Text(
+                  'Budget : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Confirmation input field
+                MyTextField(
+                  controller: flightBudgetController,
+                  hintText: 'Enter Budget',
+                  obscureText: false,
+                  inputType: TextInputType.number,
+                ),
+
+                const SizedBox(height: 40),
+
                 // cost
                 const Text(
                   'Cost : ',
@@ -740,6 +786,7 @@ class _FlightEditState extends State<FlightEdit> {
                   controller: flightCostController,
                   hintText: 'Cost',
                   obscureText: false,
+                  inputType: TextInputType.number,
                 ),
 
                 const SizedBox(height: 40),
@@ -759,7 +806,9 @@ class _FlightEditState extends State<FlightEdit> {
                   controller: flightNotesController,
                   hintText: 'Notes',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
+
 
                 const SizedBox(height: 17),
 

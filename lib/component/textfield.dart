@@ -5,6 +5,8 @@ class MyTextField extends StatelessWidget {
   final String hintText;
   final bool obscureText;
   final bool readOnly; // Add readOnly parameter
+  final TextInputType inputType;
+  final FocusNode? focusNode;
 
   const MyTextField({
     super.key,
@@ -12,6 +14,8 @@ class MyTextField extends StatelessWidget {
     required this.hintText,
     required this.obscureText,
     this.readOnly = false, // Default to false
+    required this.inputType,
+    this.focusNode,
   });
 
   @override
@@ -34,6 +38,8 @@ class MyTextField extends StatelessWidget {
           hintText: hintText,
           hintStyle: TextStyle(color: Colors.grey[500]),
         ),
+        keyboardType: inputType,
+        focusNode: focusNode,
       ),
     );
   }

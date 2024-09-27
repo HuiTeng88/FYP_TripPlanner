@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
+import 'package:fyp/pages/trip_activities/accom_new.dart';
 import 'package:fyp/pages/trip_activities/flight_new.dart';
 import 'package:fyp/pages/trip_activities/activity_new.dart';
 import 'package:fyp/pages/trip_activities/restaurant_new.dart';
@@ -43,7 +44,7 @@ class _NewPlanState extends State<NewPlan> {
           ],
         ),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: Text(
             label,
             style: const TextStyle(
@@ -136,7 +137,7 @@ class _NewPlanState extends State<NewPlan> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => RestaurantNew(
+                          builder: (context) => AccomNew(
                             userEmail: user!.email!,
                             tripName: widget.tripName,
                             startDate: widget.startDate,

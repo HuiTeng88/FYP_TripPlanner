@@ -36,6 +36,8 @@ class _RestaurantNewState extends State<RestaurantNew> {
   final restConfController = TextEditingController();
   final restCostController = TextEditingController();
   final restNotesController = TextEditingController();
+  final restBudgetController = TextEditingController();
+  
 
   Future<void> _save() async {
     // Check if any required fields are empty
@@ -70,6 +72,21 @@ class _RestaurantNewState extends State<RestaurantNew> {
       return;
     }
 
+    if (restBudgetController.text.isNotEmpty) {
+        double? budget;
+        try {
+          budget = double.parse(restBudgetController.text);
+          if (budget <= 0) {
+            errorMsg('Please enter a valid number for the budget.');
+            return;
+          }
+        } catch (e) {
+          errorMsg('Please enter a valid number for the budget.');
+          return;
+        }
+      }
+
+
     try {
       await firestoreService.newRestaurant(
         user.email!,
@@ -83,6 +100,7 @@ class _RestaurantNewState extends State<RestaurantNew> {
         restConfController.text,
         restCostController.text,
         restNotesController.text,
+        restBudgetController.text
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -99,6 +117,7 @@ class _RestaurantNewState extends State<RestaurantNew> {
         'restCost': restCostController.text,
         'restNotes': restNotesController.text,
         'restConf': restConfController.text,
+        'restBudget': restBudgetController.text,
       });
     } catch (e) {
       errorMsg('Failed to save restaurant');
@@ -478,6 +497,7 @@ class _RestaurantNewState extends State<RestaurantNew> {
                   controller: restAddController,
                   hintText: 'Address',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
                 const SizedBox(height: 40),
 
@@ -496,7 +516,29 @@ class _RestaurantNewState extends State<RestaurantNew> {
                   controller: restConfController,
                   hintText: 'Confirmation Details',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
+
+                const SizedBox(height: 40),
+
+                // Confirmation
+                const Text(
+                  'Budget : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Confirmation input field
+                MyTextField(
+                  controller: restBudgetController,
+                  hintText: 'Enter Budget',
+                  obscureText: false,
+                  inputType: TextInputType.number,
+                ),
+
 
                 const SizedBox(height: 17),
 

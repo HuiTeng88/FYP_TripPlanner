@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fyp/pages/budget/budget.dart';
 
 class FirestoreService {
   final CollectionReference tripCollection = FirebaseFirestore.instance.collection('users');
@@ -44,17 +45,11 @@ class FirestoreService {
     });
   }
 
-  // Delete trip
-  Future<void> deleteTrip(String userEmail, String tripName) async {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).delete();
-  }
-
-
   //----------------RESTAURANT---------------------------------------------------------------------------
   //Add restaurant
-  Future<void> newRestaurant(String userEmail, String tripName, String restName, String restStartDate, String restStartTime, String restEndDate, String restEndTime,String restAdd, String restConf, String restCost, String restNotes) {
+  Future<void> newRestaurant(String userEmail, String tripName, String restName, String restStartDate, String restStartTime, String restEndDate, String restEndTime, String restAdd, String restConf, String restCost, String restNotes, String restBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Restaurant').collection('List').doc(restName).set({
-      'name' : restName,
+      'name': restName,
       'date': restStartDate,
       'time': restStartTime,
       'endDate': restEndDate,
@@ -63,13 +58,14 @@ class FirestoreService {
       'confirmation': restConf,
       'cost': restCost,
       'notes': restNotes,
+      'budget': restBudget,
     });
   }
 
 // Update existing restaurant
-   Future<void> updateNewRestaurant(String userEmail, String tripName, String restName, String restStartDate, String restStartTime, String restEndDate, String restEndTime,String restAdd, String restConf, String restCost, String restNotes) {
+  Future<void> updateNewRestaurant(String userEmail, String tripName, String restName, String restStartDate, String restStartTime, String restEndDate, String restEndTime, String restAdd, String restConf, String restCost, String restNotes, String restBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Restaurant').collection('List').doc(restName).update({
-      'name' : restName,
+      'name': restName,
       'date': restStartDate,
       'time': restStartTime,
       'endDate': restEndDate,
@@ -78,6 +74,7 @@ class FirestoreService {
       'confirmation': restConf,
       'cost': restCost,
       'notes': restNotes,
+      'budget': restBudget,
     });
   }
 
@@ -85,34 +82,21 @@ class FirestoreService {
   Future<Map<String, dynamic>> getRestaurantData(String userEmail, String tripName, String restaurantPlace) async {
     DocumentSnapshot snapshot = await tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Restaurant').collection('List').doc(restaurantPlace).get();
 
-    return snapshot.data() as Map<String, dynamic>? ?? {}; 
-  }
-
-  // Delete activity
-  Future<void> deleteRestaurant(String userEmail, String tripName, String restName, String restStartDate, String restStartTime, String restEndDate, String restEndTime,String restAdd, String restConf, String restCost, String restNotes) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Restaurant').collection('List').doc(restName).delete();
+    return snapshot.data() as Map<String, dynamic>? ?? {};
   }
 
   //retrive data for trip details
   Stream<QuerySnapshot> getRestaurantStream(String userEmail, String tripName) {
-    return tripCollection
-        .doc(userEmail)
-        .collection('trips')
-        .doc(tripName)
-        .collection('Plan')
-        .doc('Restaurant')
-        .collection('List')
-        .orderBy('date', descending: false)
-        .snapshots();
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Restaurant').collection('List').orderBy('date', descending: false).snapshots();
   }
 //
-  
+
   //----------------ACTIVITY---------------------------------------------------------------------------
   //Add activity
-  Future<void> newActivity(String userEmail, String tripName, String actName, String actPlace, String actStartDate, String actStartTime, String actEndDate, String actEndTime,String actAdd, String actConf, String actCost, String actNotes) {
+  Future<void> newActivity(String userEmail, String tripName, String actName, String actPlace, String actStartDate, String actStartTime, String actEndDate, String actEndTime, String actAdd, String actConf, String actCost, String actNotes, String actBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).set({
       'name': actName,
-      'place' : actPlace,
+      'place': actPlace,
       'date': actStartDate,
       'time': actStartTime,
       'endDate': actEndDate,
@@ -121,14 +105,15 @@ class FirestoreService {
       'confirmation': actConf,
       'cost': actCost,
       'notes': actNotes,
+      'budget': actBudget
     });
   }
 
 // Update existing activity
-  Future<void> updateNewActivity(String userEmail, String tripName, String actName, String actPlace, String actStartDate, String actStartTime, String actEndDate, String actEndTime,String actAdd, String actConf, String actCost, String actNotes){
+  Future<void> updateNewActivity(String userEmail, String tripName, String actName, String actPlace, String actStartDate, String actStartTime, String actEndDate, String actEndTime, String actAdd, String actConf, String actCost, String actNotes, String actBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).update({
       'name': actName,
-      'place' : actPlace,
+      'place': actPlace,
       'date': actStartDate,
       'time': actStartTime,
       'endDate': actEndDate,
@@ -137,6 +122,7 @@ class FirestoreService {
       'confirmation': actConf,
       'cost': actCost,
       'notes': actNotes,
+      'budget': actBudget
     });
   }
 
@@ -144,28 +130,16 @@ class FirestoreService {
   Future<Map<String, dynamic>> getActivityData(String userEmail, String tripName, String activityName) async {
     DocumentSnapshot snapshot = await tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(activityName).get();
 
-    return snapshot.data() as Map<String, dynamic>? ?? {}; 
-  }
-
-  // Delete activity
-  Future<void> deleteActivity(String userEmail, String tripName, String actName, String actStartDate, String actStartTime, String actEndDate, String actEndTime,String actAdd, String actConf, String actCost, String actNotes, String actPlace) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).delete();
+    return snapshot.data() as Map<String, dynamic>? ?? {};
   }
 
   //retrive data for trip details
   Stream<QuerySnapshot> getActivityStream(String userEmail, String tripName) {
-    return tripCollection
-        .doc(userEmail)
-        .collection('trips')
-        .doc(tripName)
-        .collection('Plan')
-        .doc('Activity')
-        .collection('List')
-        .orderBy('date', descending: false)
-        .snapshots();
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').orderBy('date', descending: false).snapshots();
   }
+
 //----------------FLIGHT---------------------------------------------------------------------------
-  Future<void> newFlight(String userEmail, String tripName, String depName, String depAdd, String depDate, String depTime, String depNum, String depSeat, String arrName, String arrAdd, String arrDate, String arrTime, String arrNum, String arrSeat,String flightCost, String flightNotes, String depComp, String arrComp) {
+  Future<void> newFlight(String userEmail, String tripName, String depName, String depAdd, String depDate, String depTime, String depNum, String depSeat, String arrName, String arrAdd, String arrDate, String arrTime, String arrNum, String arrSeat, String flightCost, String flightNotes, String depComp, String arrComp, String flightBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('List').doc(depName).set({
       'name': depName,
       'date': depDate,
@@ -175,21 +149,20 @@ class FirestoreService {
       'address': depAdd,
       'cost': flightCost,
       'notes': flightNotes,
-      'seat' : depSeat,
-      'num' : depNum,
-      'arrName' : arrName,
-      'arrAddress' : arrAdd,
-      'arrSeat' : arrSeat,
-      'arrNum' : arrNum,
-      'depComp' : depComp,
-      'arrComp' : arrComp,
+      'seat': depSeat,
+      'num': depNum,
+      'arrName': arrName,
+      'arrAddress': arrAdd,
+      'arrSeat': arrSeat,
+      'arrNum': arrNum,
+      'depComp': depComp,
+      'arrComp': arrComp,
+      'budget': flightBudget
     });
   }
-  
-
 
   // Update existing flight
-  Future<void> updateNewFlight(String userEmail, String tripName, String depName, String depAdd, String depDate, String depTime, String depNum, String depSeat, String arrName, String arrAdd, String arrDate, String arrTime, String arrNum, String arrSeat,String flightCost, String flightNotes, String depComp, String arrComp){
+  Future<void> updateNewFlight(String userEmail, String tripName, String depName, String depAdd, String depDate, String depTime, String depNum, String depSeat, String arrName, String arrAdd, String arrDate, String arrTime, String arrNum, String arrSeat, String flightCost, String flightNotes, String depComp, String arrComp, String flightBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('List').doc(depName).update({
       'name': depName,
       'date': depDate,
@@ -199,14 +172,15 @@ class FirestoreService {
       'address': depAdd,
       'cost': flightCost,
       'notes': flightNotes,
-      'seat' : depSeat,
-      'num' : depNum,
-      'arrName' : arrName,
-      'arrAddress' : arrAdd,
-      'arrSeat' : arrSeat,
-      'arrNum' : arrNum,
-      'depComp' : depComp,
-      'arrComp' : arrComp,
+      'seat': depSeat,
+      'num': depNum,
+      'arrName': arrName,
+      'arrAddress': arrAdd,
+      'arrSeat': arrSeat,
+      'arrNum': arrNum,
+      'depComp': depComp,
+      'arrComp': arrComp,
+      'budget': flightBudget
     });
   }
 
@@ -214,29 +188,15 @@ class FirestoreService {
   Future<Map<String, dynamic>> getFlightData(String userEmail, String tripName, String activityName) async {
     DocumentSnapshot snapshot = await tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('List').doc(activityName).get();
 
-    return snapshot.data() as Map<String, dynamic>? ?? {}; 
-  }
-
-  // Delete activity
-  Future<void> deleteFlight(String userEmail, String tripName, String depName, String depAdd, String depDate, String depTime, String depNum, String depSeat, String arrName, String arrAdd, String arrDate, String arrTime, String arrNum, String arrSeat,String flightCost, String flightNotes) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('List').doc(depName).delete();
+    return snapshot.data() as Map<String, dynamic>? ?? {};
   }
 
   //retrive data for trip details
   Stream<QuerySnapshot> getFlightStream(String userEmail, String tripName) {
-    return tripCollection
-        .doc(userEmail)
-        .collection('trips')
-        .doc(tripName)
-        .collection('Plan')
-        .doc('Flight')
-        .collection('List')
-        .orderBy('date', descending: false)
-        .snapshots();
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('List').orderBy('date', descending: false).snapshots();
   }
 
-
-    //display flight
+  //display flight
   Stream<QuerySnapshot> getArrivalStream(String userEmail, String tripName) {
     return tripCollection
         .doc(userEmail)
@@ -249,6 +209,50 @@ class FirestoreService {
         //.orderBy('time', descending: false)
         .snapshots();
   }
+
+  //----------------ACCOMMODATIO---------------------------------------------------------------------------
+  //Add activity
+  Future<void> newAcco(String userEmail, String tripName, String accoName, String accoStartDate, String accoStartTime, String accoEndDate, String accoEndTime, String accoAdd, String accoConf, String accoCost, String accoNotes, String accoBudget) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Acco').collection('List').doc(accoName).set({
+      'name': accoName,
+      'date': accoStartDate,
+      'time': accoStartTime,
+      'endDate': accoEndDate,
+      'endTime': accoEndTime,
+      'address': accoAdd,
+      'confirmation': accoConf,
+      'cost': accoCost,
+      'notes': accoNotes,
+      'budget': accoBudget
+    });
+  }
+
+// Update existing activity
+  Future<void> updateNewAcco(String userEmail, String tripName, String accoName, String accoStartDate, String accoStartTime, String accoEndDate, String accoEndTime, String accoAdd, String accoConf, String accoCost, String accoNotes, String accoBudget) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Acco').collection('List').doc(accoName).update({
+      'name': accoName,
+      'date': accoStartDate,
+      'time': accoStartTime,
+      'endDate': accoEndDate,
+      'endTime': accoEndTime,
+      'address': accoAdd,
+      'confirmation': accoConf,
+      'cost': accoCost,
+      'notes': accoNotes,
+      'budget': accoBudget
+    });
+  }
+
+  //retrive data
+  Future<Map<String, dynamic>> getAccoData(String userEmail, String tripName, String accoName) async {
+    DocumentSnapshot snapshot = await tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Acco').collection('List').doc(accoName).get();
+
+    return snapshot.data() as Map<String, dynamic>? ?? {};
+  }
+
+  //retrive data for trip details
+  Stream<QuerySnapshot> getAccoStream(String userEmail, String tripName) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Acco').collection('List').orderBy('date', descending: false).snapshots();
+  }
+//
 }
-
-

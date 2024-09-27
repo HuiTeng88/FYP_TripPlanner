@@ -20,6 +20,7 @@ class EditActivity extends StatefulWidget {
   final String actCost;
   final String actNotes;
   final String actConf;
+  final String actBudget;
 
   const EditActivity({
     super.key,
@@ -36,6 +37,7 @@ class EditActivity extends StatefulWidget {
     required this.actCost,
     required this.actNotes,
     required this.actConf,
+    required this.actBudget,
   });
 
   @override
@@ -55,6 +57,7 @@ class _EditActivityState extends State<EditActivity> {
   final TextEditingController actConfController = TextEditingController();
   final TextEditingController actCostController = TextEditingController();
   final TextEditingController actNotesController = TextEditingController();
+  final TextEditingController actBudgetController = TextEditingController();
 
   @override
   void initState() {
@@ -69,36 +72,54 @@ class _EditActivityState extends State<EditActivity> {
     actConfController.text = widget.actConf;
     actCostController.text = widget.actCost;
     actNotesController.text = widget.actNotes;
+    actBudgetController.text = widget.actBudget;
   }
 
   Future<void> _save() async {
-    // Ensure all required fields are filled
-    if (actNameController.text.isEmpty || actStartDateController.text.isEmpty) {
-      _showErrorDialog("Please enter all required fields.");
+    // Continue with saving the data if all checks pass
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      errorMsg("User not authenticated.");
       return;
     }
 
+    // Check if any required fields are empty
+    if (actPlaceController.text.isEmpty || actStartDateController.text.isEmpty) {
+      errorMsg("Please enter all required fields.");
+      return; // Return immediately after showing the error message
+    }
+    // Parse the dates only after confirming that the date field is not empty
     try {
-      final selectedDate = DateTime.parse(actStartDateController.text);
+      final selectedStartDate = DateTime.parse(actStartDateController.text);
+      final selectedEndDate = DateTime.parse(actEndDateController.text);
       final startDate = DateTime.parse(widget.startDate);
       final endDate = DateTime.parse(widget.endDate);
 
-      if (selectedDate.isBefore(startDate)) {
-        _showErrorDialog('The date cannot be earlier than your trip start date.');
+      // Validate the selected date
+      if (selectedStartDate.isBefore(startDate) && selectedEndDate.isBefore(startDate)) {
+        errorMsg('The date cannot be earlier than your trip start date.');
         return;
-      } else if (selectedDate.isAfter(endDate)) {
-        _showErrorDialog('The date cannot be later than your trip end date.');
+      } else if (selectedStartDate.isAfter(endDate) && selectedEndDate.isAfter(endDate)) {
+        errorMsg('The date cannot be later than your trip end date.');
         return;
       }
     } catch (e) {
-      _showErrorDialog('Invalid date format. Please select a valid date.');
+      errorMsg('Invalid date format. Please select a valid date.');
       return;
     }
 
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      _showErrorDialog("User not authenticated.");
-      return;
+    if (actBudgetController.text.isNotEmpty) {
+      double? budget;
+      try {
+        budget = double.parse(actBudgetController.text);
+        if (budget <= 0) {
+          errorMsg('Please enter a valid number for the budget.');
+          return;
+        }
+      } catch (e) {
+        errorMsg('Please enter a valid number for the budget.');
+        return;
+      }
     }
 
     try {
@@ -115,11 +136,9 @@ class _EditActivityState extends State<EditActivity> {
         actConfController.text,
         actCostController.text,
         actNotesController.text,
+        actBudgetController.text,
       );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Activity saved successfully!')),
-      );
 
       Navigator.pop(context, {
         'actName': actNameController.text,
@@ -129,36 +148,35 @@ class _EditActivityState extends State<EditActivity> {
         'actEndDate': actEndDateController.text,
         'actEndTime': actEndTimeController.text,
         'actAddress': actAddController.text,
-        'actConf': actConfController.text,
         'actCost': actCostController.text,
         'actNotes': actNotesController.text,
+        'actConf': actConfController.text,
+        'actBudget': actBudgetController.text,
       });
     } catch (e) {
-      _showErrorDialog('Failed to save activity');
+      errorMsg('Failed to save activity');
     }
   }
 
-  void _showErrorDialog(String message) {
+  void errorMsg(String text) {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          backgroundColor: const Color.fromARGB(255, 249, 246, 239),
           title: const Center(
             child: Text(
               'Error',
-              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
-          content: Text(
-            message,
-            style: const TextStyle(fontSize: 20, color: Colors.white),
-            textAlign: TextAlign.center,
-          ),
-          actions: <Widget>[
+          content: Text(text),
+          actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Got It', style: TextStyle(color: Color.fromARGB(255, 150, 172, 252))),
             ),
           ],
         );
@@ -248,6 +266,8 @@ class _EditActivityState extends State<EditActivity> {
 
   @override
   Widget build(BuildContext context) {
+    FocusNode actPlaceFocusNode = FocusNode();
+
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
       appBar: PreferredSize(
@@ -279,6 +299,7 @@ class _EditActivityState extends State<EditActivity> {
                   'actConf': actConfController.text,
                   'actCost': actCostController.text,
                   'actNotes': actNotesController.text,
+                  'actBudget': actBudgetController.text,
                 });
               },
             ),
@@ -290,7 +311,7 @@ class _EditActivityState extends State<EditActivity> {
                 Icon(Icons.directions_walk, size: 30),
                 SizedBox(width: 10),
                 Text(
-                  "Edit Activity",
+                  "Edit ",
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
                 ),
               ],
@@ -331,6 +352,7 @@ class _EditActivityState extends State<EditActivity> {
                   controller: actNameController,
                   hintText: 'Activity name',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
                 const SizedBox(height: 40),
 
@@ -373,6 +395,7 @@ class _EditActivityState extends State<EditActivity> {
                   ),
                   debounceTime: 300,
                   isLatLngRequired: true,
+                  focusNode: actPlaceFocusNode,
                   getPlaceDetailWithLatLng: (prediction) {
                     String mainText = prediction.structuredFormatting?.mainText ?? '';
                     String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
@@ -524,6 +547,7 @@ class _EditActivityState extends State<EditActivity> {
                   controller: actAddController,
                   hintText: 'Address',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
                 const SizedBox(height: 40),
 
@@ -542,6 +566,26 @@ class _EditActivityState extends State<EditActivity> {
                   controller: actConfController,
                   hintText: 'Confirmation Details',
                   obscureText: false,
+                  inputType: TextInputType.text,
+                ),
+
+                const SizedBox(height: 40),
+
+                const Text(
+                  'Budget : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Confirmation input field
+                MyTextField(
+                  controller: actBudgetController,
+                  hintText: 'Enter Budget',
+                  obscureText: false,
+                  inputType: TextInputType.number,
                 ),
 
                 const SizedBox(height: 40),
@@ -559,8 +603,9 @@ class _EditActivityState extends State<EditActivity> {
                 // Confirmation input field
                 MyTextField(
                   controller: actCostController,
-                  hintText: 'Cost',
+                  hintText: 'Enter Cost',
                   obscureText: false,
+                  inputType: TextInputType.number,
                 ),
 
                 const SizedBox(height: 40),
@@ -578,8 +623,9 @@ class _EditActivityState extends State<EditActivity> {
                 // Confirmation input field
                 MyTextField(
                   controller: actNotesController,
-                  hintText: 'Notes',
+                  hintText: 'Enter Notes',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 17),

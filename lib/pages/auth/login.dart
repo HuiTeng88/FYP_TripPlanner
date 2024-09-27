@@ -18,7 +18,6 @@ class Login extends StatefulWidget {
 
 class _LoginState extends State<Login> {
   final FirestoreService firestoreService = FirestoreService();
-  // Text editing controllers
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
@@ -42,75 +41,48 @@ class _LoginState extends State<Login> {
         password: passwordController.text,
       );
 
-      // Check if widget is still mounted before proceeding
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Log In successfully!')),
+      );
+
       if (!mounted) return;
-
-      // Dismiss loading dialog
       Navigator.pop(context);
-
-      // Navigate or handle successful sign in here
-      // For example: Navigator.pushReplacement(context, ...);
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
-
-      // Dismiss loading dialog
       Navigator.pop(context);
 
-      // Handle errors based on FirebaseAuthException
-      String errorMessage;
       if (emailController.text.isEmpty || passwordController.text.isEmpty) {
-        errorMessage = 'Please fill in all fields';
+        errorMsg('Please fill in all fields');
       } else if (e.code == 'user-not-found') {
-        errorMessage = 'Incorrect Email';
+        errorMsg('Invalid Email');
       } else if (e.code == 'wrong-password') {
-        errorMessage = 'Incorrect Password';
+        errorMsg('Invalid Password');
       } else {
-        errorMessage = 'An unexpected error occurred.';
-      }
-      errorMsg(errorMessage);
-    }
-
-    // Additional operation for saving user information
-    try {
-      if (!mounted) return;
-
-      await firestoreService.addUser(
-        emailController.text,
-        passwordController.text,
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('SignIn successfully!')),
-      );
-    } catch (e) {
-      if (mounted) {
-        errorMsg('Failed to save user information: $e');
+        errorMsg('An unexpected error occurred.');
       }
     }
   }
 
   void errorMsg(String text) {
     if (!mounted) return;
-
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          backgroundColor: const Color.fromARGB(255, 249, 246, 239),
           title: const Center(
             child: Text(
               'Error',
-              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
-          content: Text(
-            text,
-            style: const TextStyle(fontSize: 20, color: Colors.white),
-            textAlign: TextAlign.center,
-          ),
-          actions: <Widget>[
+          content: Text(text),
+          actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Got It', style: TextStyle(color: Color.fromARGB(255, 150, 172, 252))),
             ),
           ],
         );
@@ -157,6 +129,7 @@ class _LoginState extends State<Login> {
                     controller: emailController,
                     hintText: 'Email',
                     obscureText: false,
+                    inputType: TextInputType.text,
                   ),
 
                   const SizedBox(height: 20),
@@ -165,6 +138,7 @@ class _LoginState extends State<Login> {
                   MyTextField(
                     controller: passwordController,
                     hintText: 'Password',
+                    inputType: TextInputType.text,
                     obscureText: true,
                   ),
 

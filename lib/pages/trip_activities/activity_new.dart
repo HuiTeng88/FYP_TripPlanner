@@ -37,8 +37,16 @@ class _NewActivityState extends State<NewActivity> {
   final actConfController = TextEditingController();
   final actCostController = TextEditingController();
   final actNotesController = TextEditingController();
+  final actBudgetController = TextEditingController();
 
   Future<void> _save() async {
+    // Continue with saving the data if all checks pass
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      errorMsg("User not authenticated.");
+      return;
+    }
+
     // Check if any required fields are empty
     if (actPlaceController.text.isEmpty || actStartDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
@@ -64,12 +72,21 @@ class _NewActivityState extends State<NewActivity> {
       return;
     }
 
-    // Continue with saving the data if all checks pass
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      errorMsg("User not authenticated.");
-      return;
-    }
+    if (actBudgetController.text.isNotEmpty) {
+        double? budget;
+        try {
+          budget = double.parse(actBudgetController.text);
+          if (budget <= 0) {
+            errorMsg('Please enter a valid number for the budget.');
+            return;
+          }
+        } catch (e) {
+          errorMsg('Please enter a valid number for the budget.');
+          return;
+        }
+      }
+
+    
 
     try {
       await firestoreService.newActivity(
@@ -85,6 +102,7 @@ class _NewActivityState extends State<NewActivity> {
         actConfController.text,
         actCostController.text,
         actNotesController.text,
+        actBudgetController.text,
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -102,6 +120,7 @@ class _NewActivityState extends State<NewActivity> {
         'actCost': actCostController.text,
         'actNotes': actNotesController.text,
         'actConf': actConfController.text,
+        'actBudget': actBudgetController.text,
       });
     } catch (e) {
       errorMsg('Failed to save activity');
@@ -316,6 +335,7 @@ class _NewActivityState extends State<NewActivity> {
                   controller: actNameController,
                   hintText: 'Activity name',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
                 const SizedBox(height: 40),
 
@@ -509,6 +529,7 @@ class _NewActivityState extends State<NewActivity> {
                   controller: actAddController,
                   hintText: 'Address',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
                 const SizedBox(height: 40),
 
@@ -527,6 +548,31 @@ class _NewActivityState extends State<NewActivity> {
                   controller: actConfController,
                   hintText: 'Confirmation Details',
                   obscureText: false,
+                  inputType: TextInputType.text,
+                ),
+
+                const SizedBox(height: 40),
+                const Row(
+                  children: [
+                    Text(
+                      'Total Budget : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 10),
+
+                // Budget input field
+                MyTextField(
+                  controller: actBudgetController,
+                  hintText: 'Enter Budget',
+                  obscureText: false,
+                  inputType: TextInputType.number,
                 ),
 
                 const SizedBox(height: 17),

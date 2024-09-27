@@ -44,6 +44,8 @@ class _FlightState extends State<Flight> {
   final arrDateController = TextEditingController();
   final flightCostController = TextEditingController();
   final flightNotesController = TextEditingController();
+  final flightBudgetController = TextEditingController();
+  
 
   // Depart Date picker
   Future<void> _departDate(BuildContext context) async {
@@ -121,6 +123,20 @@ class _FlightState extends State<Flight> {
       return; // Return immediately after showing the error message
     }
 
+    if (flightBudgetController.text.isNotEmpty) {
+        double? budget;
+        try {
+          budget = double.parse(flightBudgetController.text);
+          if (budget <= 0) {
+            errorMsg('Please enter a valid number for the budget.');
+            return;
+          }
+        } catch (e) {
+          errorMsg('Please enter a valid number for the budget.');
+          return;
+        }
+      }
+
     // Parse the dates only after confirming that the date field is not empty
     try {
       final arrivalDate = DateTime.parse(arrDateController.text);
@@ -168,6 +184,7 @@ class _FlightState extends State<Flight> {
         flightNotesController.text,
         depCompController.text,
         arrCompController.text,
+        flightBudgetController.text,
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -355,6 +372,7 @@ class _FlightState extends State<Flight> {
                   controller: depAddController,
                   hintText: 'Airport Address',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 30),
@@ -429,6 +447,7 @@ class _FlightState extends State<Flight> {
                   controller: depCompController,
                   hintText: 'Airline Company',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 30),
@@ -552,6 +571,7 @@ class _FlightState extends State<Flight> {
                   controller: arrAddController,
                   hintText: 'Airport Address',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 30),
@@ -625,6 +645,7 @@ class _FlightState extends State<Flight> {
                   controller: arrCompController,
                   hintText: 'Airline Company',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 30),
@@ -668,6 +689,26 @@ class _FlightState extends State<Flight> {
                       obscureText: false,
                     ),
                   ],
+                ),
+
+                  const SizedBox(height: 30),
+
+                // Address
+                const Text(
+                  'Budget : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Address input field
+                MyTextField(
+                  controller: flightBudgetController,
+                  hintText: 'Budget',
+                  obscureText: false,
+                  inputType: TextInputType.number,
                 ),
 
                 const SizedBox(width: 300),

@@ -650,41 +650,40 @@ class _ChecklistState extends State<Checklist> {
   }
 
   //delete item popup
-void _showDeleteConfirmationDialog(String key, List<Map<String, dynamic>> itemList, int index) {
-  showDialog(
-    context: context,
-    builder: (BuildContext context) {
-      return AlertDialog(
-        title: const Text('Delete Item'),
-        content: const Text('Are you sure you want to delete this item?'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop(); // Close dialog
-            },
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              setState(() {
-                // Remove the item from the list in the specific trip
-                itemList.removeAt(index);
+  void _showDeleteConfirmationDialog(String key, List<Map<String, dynamic>> itemList, int index) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Delete Item'),
+          content: const Text('Are you sure you want to delete this item?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Close dialog
+              },
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  // Remove the item from the list in the specific trip
+                  itemList.removeAt(index);
 
-                // Save the updated list for this trip
-                _saveTripItems(key, itemList); // Save the trip-specific list
-                _saveGlobalItems(key, itemList); // Save the global list (if needed)
-              });
+                  // Save the updated list for this trip
+                  _saveTripItems(key, itemList); // Save the trip-specific list
+                  _saveGlobalItems(key, itemList); // Save the global list (if needed)
+                });
 
-              Navigator.of(context).pop(); // Close dialog
-            },
-            child: const Text('Delete'),
-          ),
-        ],
-      );
-    },
-  );
-}
-
+                Navigator.of(context).pop(); // Close dialog
+              },
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   //header
   Widget _header(String title, IconData icon, VoidCallback toggleVisibility) {
@@ -913,12 +912,11 @@ void _showDeleteConfirmationDialog(String key, List<Map<String, dynamic>> itemLi
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const Divider(thickness: 1.0, color: Colors.black),
-
-              // Navigation Icons
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                color: const Color.fromARGB(255, 220, 220, 220),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                   GestureDetector(
                     onTap: () {
                       Navigator.pushReplacement(
@@ -970,9 +968,9 @@ void _showDeleteConfirmationDialog(String key, List<Map<String, dynamic>> itemLi
                     size: 40,
                     color: Colors.grey[800],
                   ),
-                ],
+                ]),
               ),
-              const Divider(thickness: 1.0, color: Colors.grey),
+
               const SizedBox(height: 10),
 
               // Clothing Section Header (clickable)
@@ -1153,7 +1151,7 @@ void _showDeleteConfirmationDialog(String key, List<Map<String, dynamic>> itemLi
                     return GestureDetector(
                       onTap: () => _showAddRemarkDialog(index, sortedDocList),
                       onLongPress: () {
-                        _showDeleteConfirmationDialog('doclist', docList, index);
+                        _showDeleteConfirmationDialog('docList', docList, index);
                       },
                       child: ToCheck(
                         itemList: sortedDocList[index]['title'],
@@ -1256,6 +1254,9 @@ void _showDeleteConfirmationDialog(String key, List<Map<String, dynamic>> itemLi
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       onTap: () => _showAddRemarkDialog(index, sortedElectroList),
+                      onLongPress: () {
+                        _showDeleteConfirmationDialog('electroList', electroList, index);
+                      },
                       child: ToCheck(
                         itemList: sortedElectroList[index]['title'],
                         checkItem: sortedElectroList[index]['isChecked'],
@@ -1358,6 +1359,9 @@ void _showDeleteConfirmationDialog(String key, List<Map<String, dynamic>> itemLi
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       onTap: () => _showAddRemarkDialog(index, sortedHealthList),
+                      onLongPress: () {
+                        _showDeleteConfirmationDialog('healthList', healthList, index);
+                      },
                       child: ToCheck(
                         itemList: sortedHealthList[index]['title'],
                         checkItem: sortedHealthList[index]['isChecked'],
@@ -1460,6 +1464,9 @@ void _showDeleteConfirmationDialog(String key, List<Map<String, dynamic>> itemLi
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       onTap: () => _showAddRemarkDialog(index, sortedMiscelList),
+                      onLongPress: () {
+                        _showDeleteConfirmationDialog('miscelList', miscelList, index);
+                      },
                       child: ToCheck(
                         itemList: sortedMiscelList[index]['title'],
                         checkItem: sortedMiscelList[index]['isChecked'],
@@ -1562,6 +1569,9 @@ void _showDeleteConfirmationDialog(String key, List<Map<String, dynamic>> itemLi
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       onTap: () => _showAddRemarkDialog(index, sortedToiletList),
+                      onLongPress: () {
+                        _showDeleteConfirmationDialog('toiletList', toiletList, index);
+                      },
                       child: ToCheck(
                         itemList: sortedToiletList[index]['title'],
                         checkItem: sortedToiletList[index]['isChecked'],
@@ -1664,6 +1674,9 @@ void _showDeleteConfirmationDialog(String key, List<Map<String, dynamic>> itemLi
                   itemBuilder: (context, index) {
                     return GestureDetector(
                       onTap: () => _showAddRemarkDialog(index, sortedOtherList),
+                      onLongPress: () {
+                        _showDeleteConfirmationDialog('otherList', otherList, index);
+                      },
                       child: ToCheck(
                         itemList: sortedOtherList[index]['title'],
                         checkItem: sortedOtherList[index]['isChecked'],

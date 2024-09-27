@@ -5,6 +5,7 @@ import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/budget/budget.dart';
 import 'package:fyp/pages/checklist/checklist.dart';
 import 'package:fyp/pages/trip/update_trip.dart';
+import 'package:fyp/pages/trip_activities/accom_details.dart';
 import 'package:fyp/pages/trip_activities/activity_details.dart';
 import 'package:fyp/pages/trip_activities/flight_details.dart';
 import 'package:fyp/pages/trip_activities/flight_new.dart';
@@ -73,24 +74,22 @@ class _TripDetailState extends State<TripDetail> {
   void errorMsg(String text) {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          backgroundColor: const Color.fromARGB(255, 249, 246, 239),
           title: const Center(
             child: Text(
               'Error',
-              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
-          content: Text(
-            text,
-            style: const TextStyle(fontSize: 20, color: Colors.white),
-            textAlign: TextAlign.center,
-          ),
-          actions: <Widget>[
+          content: Text(text),
+          actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Got It', style: TextStyle(color: Color.fromARGB(255, 150, 172, 252))),
             ),
           ],
         );
@@ -99,16 +98,8 @@ class _TripDetailState extends State<TripDetail> {
   }
 
   String formatDate(String date) {
-    try {
-      // Assuming 'date' is in a format like 'yyyy-MM-dd' or 'dd-MM-yyyy'
-      DateFormat inputFormat = DateFormat('yyyy-MM-dd'); // Change format according to your date format
-      DateTime parsedDate = DateTime.parse(date);
-      return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
-    } catch (e) {
-      // Handle the parsing error or log it
-      print('Date parsing error: $e');
-      return 'Invalid Date';
-    }
+    DateTime parsedDate = DateTime.parse(date);
+    return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
   }
 
   @override
@@ -250,14 +241,11 @@ class _TripDetailState extends State<TripDetail> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const Divider(
-                  thickness: 1.0,
-                  color: Colors.black,
-                ),
                 const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
+                Container(
+                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                  color: const Color.fromARGB(255, 220, 220, 220),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                     Icon(
                       Icons.pin_drop_outlined,
                       size: 40,
@@ -309,11 +297,7 @@ class _TripDetailState extends State<TripDetail> {
                         color: Colors.grey[800],
                       ),
                     ),
-                  ],
-                ),
-                const Divider(
-                  thickness: 1.0,
-                  color: Colors.grey,
+                  ]),
                 ),
               ],
             ),
@@ -324,6 +308,9 @@ class _TripDetailState extends State<TripDetail> {
                 firestoreService.getRestaurantStream(user!.email!, widget.tripName),
                 firestoreService.getArrivalStream(user!.email!, widget.tripName),
                 firestoreService.getActivityStream(user!.email!, widget.tripName),
+                firestoreService.getAccoStream(user!.email!, widget.tripName),
+                //firestoreService.getTransStream(user!.email!, widget.tripName),
+                //firestoreService.getCarStream(user!.email!, widget.tripName),
               ]),
               builder: (context, snapshots) {
                 if (snapshots.connectionState == ConnectionState.waiting) {
@@ -334,8 +321,11 @@ class _TripDetailState extends State<TripDetail> {
                 final restaurantSnapshots = snapshots.data?[0];
                 final flightSnapshots = snapshots.data?[1];
                 final activitySnapshots = snapshots.data?[2];
+                final accoSnapshots = snapshots.data?[3];
+                //final transportSnapshots = snapshots.data?[4];
+                //final carSnapshots = snapshots.data?[5];
 
-                if ((restaurantSnapshots == null || restaurantSnapshots.docs.isEmpty) && (flightSnapshots == null || flightSnapshots.docs.isEmpty) && (activitySnapshots == null || activitySnapshots.docs.isEmpty)) {
+                if ((restaurantSnapshots == null || restaurantSnapshots.docs.isEmpty) && (flightSnapshots == null || flightSnapshots.docs.isEmpty) && (activitySnapshots == null || activitySnapshots.docs.isEmpty) && (accoSnapshots == null || accoSnapshots.docs.isEmpty)) {
                   return const Center(child: Text('No plan yet.'));
                 }
 
@@ -352,6 +342,7 @@ class _TripDetailState extends State<TripDetail> {
                     'confirmation': doc['confirmation'],
                     'cost': doc['cost'],
                     'notes': doc['notes'],
+                    'budget': doc['budget'],
                   };
                 }).toList();
 
@@ -374,6 +365,7 @@ class _TripDetailState extends State<TripDetail> {
                     'arrNum': doc['arrNum'],
                     'depComp': doc['depComp'],
                     'arrComp': doc['arrComp'],
+                    'budget': doc['budget'],
                   };
                 }).toList();
 
@@ -390,6 +382,23 @@ class _TripDetailState extends State<TripDetail> {
                     'cost': doc['cost'],
                     'notes': doc['notes'],
                     'place': doc['place'],
+                    'budget': doc['budget'],
+                  };
+                }).toList();
+
+                final accoEntries = accoSnapshots!.docs.map((doc) {
+                  return {
+                    'type': 'accommodation',
+                    'name': doc['name'],
+                    'date': doc['date'],
+                    'time': doc['time'],
+                    'endDate': doc['endDate'],
+                    'endTime': doc['endTime'],
+                    'address': doc['address'],
+                    'confirmation': doc['confirmation'],
+                    'cost': doc['cost'],
+                    'notes': doc['notes'],
+                    'budget': doc['budget']
                   };
                 }).toList();
 
@@ -397,6 +406,7 @@ class _TripDetailState extends State<TripDetail> {
                   ...restaurantEntries,
                   ...flightEntries,
                   ...activityEntries,
+                  ...accoEntries,
                 ];
 
                 // Group by date
@@ -466,7 +476,7 @@ class _TripDetailState extends State<TripDetail> {
                                       arrNum: entry['arrNum'] ?? '',
                                       depComp: entry['depComp'] ?? '',
                                       arrComp: entry['arrComp'] ?? '',
-                                      
+                                      flightBudget: entry['budget'] ?? '',
                                     ),
                                   ),
                                 );
@@ -492,6 +502,7 @@ class _TripDetailState extends State<TripDetail> {
                                       restConf: entry['confirmation'] ?? '',
                                       restCost: entry['cost'] ?? '',
                                       restNotes: entry['notes'] ?? '',
+                                      restBudget: entry['budget'] ?? '',
                                     ),
                                   ),
                                 );
@@ -518,11 +529,40 @@ class _TripDetailState extends State<TripDetail> {
                                       actConf: entry['confirmation'] ?? '',
                                       actCost: entry['cost'] ?? '',
                                       actNotes: entry['notes'] ?? '',
+                                      actBudget: entry['budget'] ?? '',
                                     ),
                                   ),
                                 );
                               };
                               break;
+
+                            case 'accommodation':
+                              icon = Icons.bed;
+                              onTap = () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => AccomDetails(
+                                      userEmail: user!.email!,
+                                      tripName: widget.tripName,
+                                      startDate: widget.startDate,
+                                      endDate: widget.endDate,
+                                      accoName: entry['name'] ?? '',
+                                      accoStartDate: entry['date'] ?? '',
+                                      accoStartTime: entry['time'] ?? '',
+                                      accoEndDate: entry['endDate'] ?? '',
+                                      accoEndTime: entry['endTime'] ?? '',
+                                      accoAdd: entry['address'] ?? '',
+                                      accoConf: entry['confirmation'] ?? '',
+                                      accoCost: entry['cost'] ?? '',
+                                      accoNotes: entry['notes'] ?? '',
+                                      accoBudget: entry['budget'] ?? '',
+                                    ),
+                                  ),
+                                );
+                              };
+                              break;
+
                             default:
                               icon = Icons.event;
                               onTap = () {};

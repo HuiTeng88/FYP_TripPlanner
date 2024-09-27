@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/component/textfield.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
+import 'package:google_places_flutter/google_places_flutter.dart';
 
 class UpdateTrip extends StatefulWidget {
   final String tripName;
@@ -56,75 +57,69 @@ class _UpdateTripState extends State<UpdateTrip> {
 
   // Save button function
   Future<void> _save() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      errorMsg("User not authenticated.");
+      return;
+    }
+
     if (tripNameController.text.isEmpty || destinationController.text.isEmpty || startDateController.text.isEmpty || endDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
-    } else if (DateTime.parse(endDateController.text).isBefore(DateTime.parse(startDateController.text))) {
+    }
+    if (DateTime.parse(endDateController.text).isBefore(DateTime.parse(startDateController.text))) {
       errorMsg('End date cannot be earlier than start date');
-    } else {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) {
-        errorMsg("User not authenticated.");
-        return;
-      }
+    }
 
-      if (budgetController.text.isNotEmpty) {
-        double? budget;
-        try {
-          budget = double.parse(budgetController.text);
-          if (budget <= 0) {
-            errorMsg('Please enter a valid number for the budget.');
-            return;
-          }
-        } catch (e) {
+    if (budgetController.text.isNotEmpty) {
+      double? budget;
+      try {
+        budget = double.parse(budgetController.text);
+        if (budget <= 0) {
           errorMsg('Please enter a valid number for the budget.');
           return;
         }
-      }
-
-      try {
-        await firestoreService.updateTrip(
-          user.email!,
-          tripNameController.text,
-          destinationController.text,
-          descriptionController.text,
-          startDateController.text,
-          endDateController.text,
-          currencyController.text,
-          budgetController.text,
-        );
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Trip updated successfully!')),
-        );
-
-        Navigator.pop(context);
       } catch (e) {
-        errorMsg('Failed to update trip');
+        errorMsg('Please enter a valid number for the budget.');
+        return;
       }
+    }
+
+    try {
+      await firestoreService.updateTrip(
+        user.email!,
+        tripNameController.text,
+        destinationController.text,
+        descriptionController.text,
+        startDateController.text,
+        endDateController.text,
+        currencyController.text,
+        budgetController.text,
+      );
+      Navigator.pop(context);
+    } catch (e) {
+      errorMsg('Failed to save trip');
     }
   }
 
   void errorMsg(String text) {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          backgroundColor: const Color.fromARGB(255, 249, 246, 239),
           title: const Center(
             child: Text(
               'Error',
-              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
-          content: Text(
-            text,
-            style: const TextStyle(fontSize: 20, color: Colors.white),
-            textAlign: TextAlign.center,
-          ),
-          actions: <Widget>[
+          content: Text(text),
+          actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Got It', style: TextStyle(color: Color.fromARGB(255, 150, 172, 252))),
             ),
           ],
         );
@@ -164,6 +159,8 @@ class _UpdateTripState extends State<UpdateTrip> {
 
   @override
   Widget build(BuildContext context) {
+    FocusNode destinationFocusNode = FocusNode();
+
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
 
@@ -223,7 +220,7 @@ class _UpdateTripState extends State<UpdateTrip> {
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 25.0),
+            padding: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -256,6 +253,7 @@ class _UpdateTripState extends State<UpdateTrip> {
                   controller: tripNameController,
                   hintText: 'Enter trip name',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 40),
@@ -283,10 +281,42 @@ class _UpdateTripState extends State<UpdateTrip> {
                 ),
 
                 // Destination input field
-                MyTextField(
-                  controller: destinationController,
-                  hintText: 'Enter destination',
-                  obscureText: false,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                  child: GooglePlaceAutoCompleteTextField(
+                    textEditingController: destinationController,
+                    googleAPIKey: "AIzaSyBdICDWX-tfLSchGycjUvwR9IYpsg4idhQ",
+                    inputDecoration: InputDecoration(
+                      hintText: 'Enter activity place',
+                      hintStyle: TextStyle(color: Colors.grey[500]),
+                      filled: false,
+                      fillColor: const Color.fromARGB(255, 220, 228, 255),
+                      border: InputBorder.none,
+                      enabledBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: Color.fromARGB(255, 155, 181, 206)),
+                      ),
+                      focusedBorder: const UnderlineInputBorder(
+                        borderSide: BorderSide(color: Color.fromARGB(255, 0, 55, 255)),
+                      ),
+                    ),
+                    debounceTime: 300,
+                    isLatLngRequired: true,
+                    focusNode: destinationFocusNode, 
+                    getPlaceDetailWithLatLng: (prediction) {
+                      String mainText = prediction.structuredFormatting?.mainText ?? '';
+                      //String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
+                  
+                      destinationController.text = mainText;
+                      //actAddController.text = secondaryText;
+                    },
+                    itemClick: (prediction) {
+                      destinationController.text = prediction.structuredFormatting?.mainText ?? '';
+                      //actAddController.text = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
+                      destinationController.selection = TextSelection.fromPosition(
+                        TextPosition(offset: destinationController.text.length),
+                      );
+                    },
+                  ),
                 ),
 
                 const SizedBox(height: 40),
@@ -306,6 +336,7 @@ class _UpdateTripState extends State<UpdateTrip> {
                   controller: descriptionController,
                   hintText: 'Enter description',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 40),
@@ -342,6 +373,7 @@ class _UpdateTripState extends State<UpdateTrip> {
                       controller: startDateController,
                       hintText: 'Select start date',
                       obscureText: false,
+                      inputType: TextInputType.text,
                     ),
                   ),
                 ),
@@ -370,7 +402,7 @@ class _UpdateTripState extends State<UpdateTrip> {
                   ],
                 ),
 
-                // End date selection
+                // end date selection
                 GestureDetector(
                   onTap: () {
                     _selectEndDate(context);
@@ -380,10 +412,10 @@ class _UpdateTripState extends State<UpdateTrip> {
                       controller: endDateController,
                       hintText: 'Select end date',
                       obscureText: false,
+                      inputType: TextInputType.text,
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 40),
 
                 // Currency label
@@ -398,7 +430,7 @@ class _UpdateTripState extends State<UpdateTrip> {
 
                 // Currency picker
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 25.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
                   child: TextFormField(
                     controller: currencyController,
                     decoration: InputDecoration(
@@ -446,24 +478,11 @@ class _UpdateTripState extends State<UpdateTrip> {
                 const SizedBox(height: 10),
 
                 // Budget input field
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 25.0),
-                  child: TextFormField(
-                    controller: budgetController,
-                    decoration: InputDecoration(
-                      enabledBorder: const UnderlineInputBorder(
-                        borderSide: BorderSide(color: Color.fromARGB(255, 155, 181, 206)),
-                      ),
-                      focusedBorder: const UnderlineInputBorder(
-                        borderSide: BorderSide(color: Color.fromARGB(255, 0, 55, 255)),
-                      ),
-                      fillColor: const Color.fromARGB(255, 220, 228, 255),
-                      filled: false,
-                      hintText: 'Enter Budget',
-                      hintStyle: TextStyle(color: Colors.grey[500]),
-                    ),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  ),
+                MyTextField(
+                  controller: budgetController,
+                  hintText: 'Enter Budget',
+                  obscureText: false,
+                  inputType: TextInputType.number,
                 ),
 
                 const SizedBox(height: 17),

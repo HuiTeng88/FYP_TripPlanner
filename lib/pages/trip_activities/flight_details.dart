@@ -26,6 +26,7 @@ class FlightDetails extends StatefulWidget {
   String arrDate;
   String flightCost;
   String flightNotes;
+  String flightBudget;
 
   FlightDetails({
     super.key,
@@ -49,6 +50,7 @@ class FlightDetails extends StatefulWidget {
     required this.arrDate,
     required this.flightCost,
     required this.flightNotes,
+    required this.flightBudget,
   });
 
   @override
@@ -92,6 +94,7 @@ class _FlightDetailsState extends State<FlightDetails> {
       'arrNum': data['arrNum'] ?? widget.arrNum,
       'depComp': data['depComp'] ?? widget.depComp,
       'arrComp': data['arrComp'] ?? widget.arrComp,
+      'budget': data['budget'] ?? widget.flightBudget,
     };
   }
 
@@ -129,6 +132,7 @@ class _FlightDetailsState extends State<FlightDetails> {
           arrNum: widget.arrNum,
           depComp: widget.depComp,
           arrComp: widget.arrComp,
+          flightBudget: widget.flightBudget,
         ),
       ),
     );
@@ -145,12 +149,13 @@ class _FlightDetailsState extends State<FlightDetails> {
         widget.flightNotes = updatedData['notes'] ?? widget.flightNotes;
         widget.depSeat = updatedData['seat'] ?? widget.depSeat;
         widget.depNum = updatedData['num'] ?? widget.depNum;
-         widget.arrName = updatedData['arrName'] ?? widget.arrName;
+        widget.arrName = updatedData['arrName'] ?? widget.arrName;
         widget.arrAdd = updatedData['arrAddress'] ?? widget.arrAdd;
-         widget.arrSeat = updatedData['arrSeat'] ?? widget.arrSeat;
+        widget.arrSeat = updatedData['arrSeat'] ?? widget.arrSeat;
         widget.arrNum = updatedData['arrNum'] ?? widget.arrNum;
-         widget.depComp = updatedData['depComp'] ?? widget.depComp;
+        widget.depComp = updatedData['depComp'] ?? widget.depComp;
         widget.arrComp = updatedData['arrComp'] ?? widget.arrComp;
+        widget.flightBudget = updatedData['budget'] ?? widget.flightBudget;
       });
       await fetchFlightData();
     }
@@ -191,8 +196,6 @@ class _FlightDetailsState extends State<FlightDetails> {
       DateTime parsedDate = inputFormat.parse(date);
       return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
     } catch (e) {
-      // Handle the parsing error or log it
-      print('Date parsing error: $e');
       return 'Invalid Date';
     }
   }
@@ -246,7 +249,7 @@ class _FlightDetailsState extends State<FlightDetails> {
                 Icon(Icons.directions_walk, size: 30),
                 SizedBox(width: 10),
                 Text(
-                  'Flight Details',
+                  'Details',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 25,

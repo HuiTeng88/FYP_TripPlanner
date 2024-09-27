@@ -19,6 +19,7 @@ class RestaurantDetails extends StatefulWidget {
   String restCost;
   String restNotes;
   String restConf;
+  String restBudget;
 
   RestaurantDetails({
     super.key,
@@ -34,10 +35,9 @@ class RestaurantDetails extends StatefulWidget {
     required this.restAddress,
     required this.restCost,
     required this.restNotes,
-    required this.restConf, 
+    required this.restConf,
+    required this.restBudget,
   });
-
-
 
   @override
   State<RestaurantDetails> createState() => _RestaurantDetailsState();
@@ -52,39 +52,30 @@ class _RestaurantDetailsState extends State<RestaurantDetails> {
   }
 
   Future<Map<String, dynamic>> getRestaurantData(String userEmail, String tripName, String restName) async {
-  final user = FirebaseAuth.instance.currentUser;
-  if (user == null) {
-    throw Exception("User not authenticated.");
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      throw Exception("User not authenticated.");
+    }
+
+    DocumentSnapshot snapshot = await firestoreService.tripCollection.doc(user.email!).collection('trips').doc(widget.tripName).collection('Plan').doc('Restaurant').collection('List').doc(widget.restName).get();
+
+    // Check if document exists and has the necessary fields
+    final data = snapshot.data() as Map<String, dynamic>? ?? {};
+
+    // Ensure the data has required fields and set defaults if not present
+    return {
+      'name': data['name'] ?? widget.restName,
+      'date': data['date'] ?? widget.restStartDate,
+      'time': data['time'] ?? widget.restStartTime,
+      'endDate': data['endDate'] ?? widget.restEndDate,
+      'endTime': data['endTime'] ?? widget.restEndTime,
+      'address': data['address'] ?? widget.restAddress,
+      'cost': data['cost'] ?? widget.restCost,
+      'notes': data['notes'] ?? widget.restNotes,
+      'confirmation': data['confirmation'] ?? widget.restConf,
+      'budget': data['budget'] ?? widget.restBudget,
+    };
   }
-
-  DocumentSnapshot snapshot = await firestoreService.tripCollection
-      .doc(user.email!)
-      .collection('trips')
-      .doc(widget.tripName)
-      .collection('Plan')
-      .doc('Restaurant')
-      .collection('List')
-      .doc(widget.restName)
-      .get();
-
-  // Check if document exists and has the necessary fields
-  final data = snapshot.data() as Map<String, dynamic>? ?? {};
-
-  // Ensure the data has required fields and set defaults if not present
-  return {
-    'name': data['name'] ?? widget.restName,
-    'date': data['date'] ?? widget.restStartDate,
-    'time': data['time'] ?? widget.restStartTime,
-    'endDate': data['endDate'] ?? widget.restEndDate,
-    'endTime': data['endTime'] ?? widget.restEndTime,
-    'address': data['address'] ?? widget.restAddress,
-    'cost': data['cost'] ?? widget.restCost,
-    'notes': data['notes'] ?? widget.restNotes,
-    'confirmation': data['confirmation'] ?? widget.restConf,
-    
-  };
-}
-
 
   Future<void> deleteRest() async {
     final user = FirebaseAuth.instance.currentUser;
@@ -96,44 +87,44 @@ class _RestaurantDetailsState extends State<RestaurantDetails> {
     }
   }
 
-Future<void> editRest() async {
-  final updatedData = await Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => RestaurantEdit(
-        tripName: widget.tripName,
-        startDate: widget.startDate,
-        endDate: widget.endDate,
-        restName: widget.restName,
-        restStartDate: widget.restStartDate,
-        restStartTime: widget.restStartTime,
-        restEndDate: widget.restEndDate,
-        restEndTime: widget.restEndTime,
-        restAddress: widget.restAddress,
-        restConf: widget.restConf,
-        restCost: widget.restCost,
-        restNotes: widget.restNotes,
+  Future<void> editRest() async {
+    final updatedData = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => RestaurantEdit(
+          tripName: widget.tripName,
+          startDate: widget.startDate,
+          endDate: widget.endDate,
+          restName: widget.restName,
+          restStartDate: widget.restStartDate,
+          restStartTime: widget.restStartTime,
+          restEndDate: widget.restEndDate,
+          restEndTime: widget.restEndTime,
+          restAddress: widget.restAddress,
+          restConf: widget.restConf,
+          restCost: widget.restCost,
+          restNotes: widget.restNotes,
+          restBudget: widget.restBudget,
+        ),
       ),
-    ),
-  );
+    );
 
-  if (updatedData != null && updatedData is Map<String, dynamic>) {
-    setState(() {
-      widget.restName = updatedData['name'] ?? widget.restName;
-      widget.restStartDate = updatedData['date'] ?? widget.restStartDate;
-      widget.restStartTime = updatedData['time'] ?? widget.restStartTime;
-      widget.restEndDate = updatedData['endDate'] ?? widget.restEndDate;
-      widget.restEndTime = updatedData['endTime'] ?? widget.restEndTime;
-      widget.restAddress = updatedData['address'] ?? widget.restAddress;
-      widget.restConf = updatedData['confirmation'] ?? widget.restConf;
-      widget.restCost = updatedData['cost'] ?? widget.restCost;
-      widget.restNotes = updatedData['notes'] ?? widget.restNotes;
-      
-    });await fetchRestaurantData();
+    if (updatedData != null && updatedData is Map<String, dynamic>) {
+      setState(() {
+        widget.restName = updatedData['name'] ?? widget.restName;
+        widget.restStartDate = updatedData['date'] ?? widget.restStartDate;
+        widget.restStartTime = updatedData['time'] ?? widget.restStartTime;
+        widget.restEndDate = updatedData['endDate'] ?? widget.restEndDate;
+        widget.restEndTime = updatedData['endTime'] ?? widget.restEndTime;
+        widget.restAddress = updatedData['address'] ?? widget.restAddress;
+        widget.restConf = updatedData['confirmation'] ?? widget.restConf;
+        widget.restCost = updatedData['cost'] ?? widget.restCost;
+        widget.restNotes = updatedData['notes'] ?? widget.restNotes;
+        widget.restBudget = updatedData['budget'] ?? widget.restBudget;
+      });
+      await fetchRestaurantData();
+    }
   }
-}
-
-
 
   void errorMsg(String text) {
     showDialog(
@@ -163,21 +154,18 @@ Future<void> editRest() async {
     );
   }
 
- String formatDate(String date) {
-  try {
-    // Assuming 'date' is in a format like 'yyyy-MM-dd' or 'dd-MM-yyyy'
-    DateFormat inputFormat = DateFormat('yyyy-MM-dd'); // Change format according to your date format
-    DateTime parsedDate = inputFormat.parse(date);
-    return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
-  } catch (e) {
-    // Handle the parsing error or log it
-    print('Date parsing error: $e');
-    return 'Invalid Date';
+  String formatDate(String date) {
+    try {
+      // Assuming 'date' is in a format like 'yyyy-MM-dd' or 'dd-MM-yyyy'
+      DateFormat inputFormat = DateFormat('yyyy-MM-dd'); // Change format according to your date format
+      DateTime parsedDate = inputFormat.parse(date);
+      return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
+    } catch (e) {
+      // Handle the parsing error or log it
+      print('Date parsing error: $e');
+      return 'Invalid Date';
+    }
   }
-}
-
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -228,7 +216,7 @@ Future<void> editRest() async {
                 Icon(Icons.directions_walk, size: 30),
                 SizedBox(width: 10),
                 Text(
-                  'Restaurant Details',
+                  'Details',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 25,

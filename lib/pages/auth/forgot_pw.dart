@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:fyp/component/button.dart';
 import 'package:fyp/component/textfield.dart';
 
 class ForgotPassword extends StatefulWidget {
@@ -54,6 +55,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color.fromARGB(255, 249, 246, 239),
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(80.0),
         child: AppBar(
@@ -114,20 +116,24 @@ class _ForgotPasswordState extends State<ForgotPassword> {
               const SizedBox(height: 30),
 
               // Email input
-              MyTextField(
-                controller: emailController,
-                hintText: 'Email',
-                obscureText: false,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: MyTextField(
+                  controller: emailController,
+                  hintText: 'Email',
+                  obscureText: false,
+                  inputType: TextInputType.text,
+                ),
               ),
 
               const SizedBox(height: 20),
 
-              // Reset button
-              MaterialButton(
-                onPressed: resetPassword,
-                color: const Color.fromARGB(255, 150, 172, 252),
-                child: const Text('Reset Password'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40.0),
+                child: MyButton(onTap: resetPassword, text: 'Reset Password'),
               ),
+
+              
             ],
           ),
         ),

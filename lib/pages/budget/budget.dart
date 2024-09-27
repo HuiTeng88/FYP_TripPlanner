@@ -41,19 +41,18 @@ class _BudgetState extends State<Budget> {
   final User? user = FirebaseAuth.instance.currentUser;
 
   // Format date function
-   String formatDate(String date) {
-  try {
-    // Assuming 'date' is in a format like 'yyyy-MM-dd' or 'dd-MM-yyyy'
-    DateFormat inputFormat = DateFormat('yyyy-MM-dd'); // Change format according to your date format
-    DateTime parsedDate = inputFormat.parse(date);
-    return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
-  } catch (e) {
-    // Handle the parsing error or log it
-    print('Date parsing error: $e');
-    return 'Invalid Date';
+  String formatDate(String date) {
+    try {
+      // Assuming 'date' is in a format like 'yyyy-MM-dd' or 'dd-MM-yyyy'
+      DateFormat inputFormat = DateFormat('yyyy-MM-dd'); // Change format according to your date format
+      DateTime parsedDate = inputFormat.parse(date);
+      return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
+    } catch (e) {
+      // Handle the parsing error or log it
+      print('Date parsing error: $e');
+      return 'Invalid Date';
+    }
   }
-}
-
 
   @override
   Widget build(BuildContext context) {
@@ -164,7 +163,7 @@ class _BudgetState extends State<Budget> {
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
-                  color: const Color.fromARGB(255, 211, 211, 211),
+                  color: const Color.fromARGB(255, 220, 220, 220),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
@@ -363,14 +362,15 @@ class _BudgetState extends State<Budget> {
                                 startDate: widget.startDate,
                                 endDate: widget.endDate,
                                 restName: entry['name'] ?? '', // Pass correct activity name
-                                 restStartDate: entry['date'] ?? '', // Pass correct activity date
-                                 restStartTime: entry['time'] ?? '', // Pass correct activity  time
-                                 restEndDate: entry['endDate'] ?? '', // Pass correct activity date
-                                 restEndTime: entry['endTime'] ?? '', // Pass correct activity  time
-                                 restAddress: entry['address'] ?? '', // Pass correct activity address
-                                 restCost: entry['cost'] ?? '',
-                                 restNotes: entry['notes'] ?? '',
-                                 restConf: entry['confirmation'] ?? '',
+                                restStartDate: entry['date'] ?? '', // Pass correct activity date
+                                restStartTime: entry['time'] ?? '', // Pass correct activity  time
+                                restEndDate: entry['endDate'] ?? '', // Pass correct activity date
+                                restEndTime: entry['endTime'] ?? '', // Pass correct activity  time
+                                restAddress: entry['address'] ?? '', // Pass correct activity address
+                                restCost: entry['cost'] ?? '',
+                                restNotes: entry['notes'] ?? '',
+                                restConf: entry['confirmation'] ?? '',
+                                restBudget: entry['budget'] ?? '',
                               ),
                             ),
                           );
@@ -397,6 +397,7 @@ class _BudgetState extends State<Budget> {
                                 actCost: entry['cost'] ?? '',
                                 actNotes: entry['notes'] ?? '',
                                 actConf: entry['confirmation'] ?? '',
+                                actBudget: entry['budget'] ?? '',
                               ),
                             ),
                           );
@@ -421,7 +422,6 @@ class _BudgetState extends State<Budget> {
           ),
         ],
       ),
-      
     );
   }
 }

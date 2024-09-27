@@ -19,6 +19,8 @@ class RestaurantEdit extends StatefulWidget {
   final String restCost;
   final String restNotes;
   final String restConf;
+  final String restBudget;
+
 
   const RestaurantEdit({
     super.key,
@@ -33,7 +35,7 @@ class RestaurantEdit extends StatefulWidget {
     required this.restAddress,
     required this.restCost,
     required this.restNotes,
-    required this.restConf,
+    required this.restConf, required this.restBudget,
   });
 
   @override
@@ -52,6 +54,7 @@ class _RestaurantEditState extends State<RestaurantEdit> {
   final TextEditingController restConfController = TextEditingController();
   final TextEditingController restCostController = TextEditingController();
   final TextEditingController restNotesController = TextEditingController();
+  final TextEditingController restBudgetController = TextEditingController();
 
   @override
   void initState() {
@@ -65,6 +68,7 @@ class _RestaurantEditState extends State<RestaurantEdit> {
     restConfController.text = widget.restConf;
     restCostController.text = widget.restCost;
     restNotesController.text = widget.restNotes;
+    restBudgetController.text = widget.restBudget;
   }
 
   Future<void> _save() async {
@@ -97,6 +101,21 @@ class _RestaurantEditState extends State<RestaurantEdit> {
       return;
     }
 
+    if (restBudgetController.text.isNotEmpty) {
+        double? budget;
+        try {
+          budget = double.parse(restBudgetController.text);
+          if (budget <= 0) {
+            _showErrorDialog('Please enter a valid number for the budget.');
+            return;
+          }
+        } catch (e) {
+          _showErrorDialog('Please enter a valid number for the budget.');
+          return;
+        }
+      }
+
+
     try {
       await firestoreService.updateNewRestaurant(
         user.email!,
@@ -110,6 +129,7 @@ class _RestaurantEditState extends State<RestaurantEdit> {
         restConfController.text,
         restCostController.text,
         restNotesController.text,
+        restBudgetController.text
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -126,6 +146,7 @@ class _RestaurantEditState extends State<RestaurantEdit> {
         'restConf': restConfController.text,
         'restCost': restCostController.text,
         'restNotes': restNotesController.text,
+        'restBudget': restBudgetController.text,
       });
     } catch (e) {
       _showErrorDialog('Failed to save Restaurant');
@@ -285,10 +306,10 @@ class _RestaurantEditState extends State<RestaurantEdit> {
             padding: EdgeInsets.only(top: 30.0, right: 10.0),
             child: Row(
               children: [
-                Icon(Icons.directions_walk, size: 30),
+                Icon(Icons.restaurant, size: 30),
                 SizedBox(width: 10),
                 Text(
-                  "Edit Restaurant",
+                  "Edit ",
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
                 ),
               ],
@@ -496,6 +517,7 @@ class _RestaurantEditState extends State<RestaurantEdit> {
                   controller: restAddController,
                   hintText: 'Address',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
                 const SizedBox(height: 40),
 
@@ -514,6 +536,7 @@ class _RestaurantEditState extends State<RestaurantEdit> {
                   controller: restConfController,
                   hintText: 'Confirmation Details',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 40),
@@ -533,6 +556,7 @@ class _RestaurantEditState extends State<RestaurantEdit> {
                   controller: restCostController,
                   hintText: 'Cost',
                   obscureText: false,
+                  inputType: TextInputType.number,
                 ),
 
                 const SizedBox(height: 40),
@@ -552,6 +576,7 @@ class _RestaurantEditState extends State<RestaurantEdit> {
                   controller: restNotesController,
                   hintText: 'Notes',
                   obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 17),

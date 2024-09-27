@@ -35,15 +35,19 @@ class _RegisterState extends State<Register> {
 
     try {
       // Check password and confirm password
-      if (passwordController.text != confrimPasswordController.text) {
-        Navigator.pop(context); // Pop the loading dialog
+      if (emailController.text.isEmpty || passwordController.text.isEmpty || confrimPasswordController.text.isEmpty) {
+        errorMsg('Please fill in all fields');
+      } else if (passwordController.text != confrimPasswordController.text) {
+        Navigator.pop(context);
         errorMsg('Password not match');
       } else {
         await FirebaseAuth.instance.createUserWithEmailAndPassword(
           email: emailController.text,
           password: passwordController.text,
         );
-        // Pop the loading dialog on success
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Registered successfully!')),
+        );
         Navigator.pop(context);
       }
     } on FirebaseAuthException catch (e) {
@@ -56,27 +60,26 @@ class _RegisterState extends State<Register> {
     }
   }
 
-  void errorMsg(String text) {
+ void errorMsg(String text) {
+    if (!mounted) return;
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          backgroundColor: const Color.fromARGB(255, 249, 246, 239),
           title: const Center(
             child: Text(
               'Error',
-              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
-          content: Text(
-            text,
-            style: const TextStyle(fontSize: 20, color: Colors.white),
-            textAlign: TextAlign.center,
-          ),
-          actions: <Widget>[
+          content: Text(text),
+          actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Got It', style: TextStyle(color: Color.fromARGB(255, 150, 172, 252))),
             ),
           ],
         );
@@ -123,6 +126,7 @@ class _RegisterState extends State<Register> {
                     controller: emailController,
                     hintText: 'Email',
                     obscureText: false,
+                    inputType: TextInputType.text,
                   ),
 
                   const SizedBox(height: 25),
@@ -132,6 +136,7 @@ class _RegisterState extends State<Register> {
                     controller: passwordController,
                     hintText: 'Password',
                     obscureText: true,
+                    inputType: TextInputType.text,
                   ),
 
                   const SizedBox(height: 25),
@@ -141,6 +146,7 @@ class _RegisterState extends State<Register> {
                     controller: confrimPasswordController,
                     hintText: 'Confirm Password',
                     obscureText: true,
+                    inputType: TextInputType.text,
                   ),
 
                   const SizedBox(height: 35),

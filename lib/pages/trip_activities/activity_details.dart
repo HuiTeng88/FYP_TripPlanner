@@ -20,6 +20,7 @@ class ActivityDetails extends StatefulWidget {
   String actCost;
   String actNotes;
   String actConf;
+  String actBudget;
 
   ActivityDetails({
     super.key,
@@ -36,10 +37,9 @@ class ActivityDetails extends StatefulWidget {
     required this.actAddress,
     required this.actCost,
     required this.actNotes,
-    required this.actConf, 
+    required this.actConf,
+    required this.actBudget
   });
-
-
 
   @override
   State<ActivityDetails> createState() => _ActivityDetailsState();
@@ -54,39 +54,31 @@ class _ActivityDetailsState extends State<ActivityDetails> {
   }
 
   Future<Map<String, dynamic>> getActivityData(String userEmail, String tripName, String actName) async {
-  final user = FirebaseAuth.instance.currentUser;
-  if (user == null) {
-    throw Exception("User not authenticated.");
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      throw Exception("User not authenticated.");
+    }
+
+    DocumentSnapshot snapshot = await firestoreService.tripCollection.doc(user.email!).collection('trips').doc(widget.tripName).collection('Plan').doc('Activity').collection('List').doc(widget.actName).get();
+
+    // Check if document exists and has the necessary fields
+    final data = snapshot.data() as Map<String, dynamic>? ?? {};
+
+    // Ensure the data has required fields and set defaults if not present
+    return {
+      'name': data['name'] ?? widget.actName,
+      'date': data['date'] ?? widget.actStartDate,
+      'time': data['time'] ?? widget.actStartTime,
+      'endDate': data['endDate'] ?? widget.actEndDate,
+      'endTime': data['endTime'] ?? widget.actEndTime,
+      'address': data['address'] ?? widget.actAddress,
+      'cost': data['cost'] ?? widget.actCost,
+      'notes': data['notes'] ?? widget.actNotes,
+      'confirmation': data['confirmation'] ?? widget.actConf,
+      'place': data['place'] ?? widget.actPlace,
+      'budget': data['budget'] ?? widget.actBudget,
+    };
   }
-
-  DocumentSnapshot snapshot = await firestoreService.tripCollection
-      .doc(user.email!)
-      .collection('trips')
-      .doc(widget.tripName)
-      .collection('Plan')
-      .doc('Activity')
-      .collection('List')
-      .doc(widget.actName)
-      .get();
-
-  // Check if document exists and has the necessary fields
-  final data = snapshot.data() as Map<String, dynamic>? ?? {};
-
-  // Ensure the data has required fields and set defaults if not present
-  return {
-    'name': data['name'] ?? widget.actName,
-    'date': data['date'] ?? widget.actStartDate,
-    'time': data['time'] ?? widget.actStartTime,
-    'endDate': data['endDate'] ?? widget.actEndDate,
-    'endTime': data['endTime'] ?? widget.actEndTime,
-    'address': data['address'] ?? widget.actAddress,
-    'cost': data['cost'] ?? widget.actCost,
-    'notes': data['notes'] ?? widget.actNotes,
-    'confirmation': data['confirmation'] ?? widget.actConf,
-    'place': data['place'] ?? widget.actPlace,
-  };
-}
-
 
   Future<void> deleteAct() async {
     final user = FirebaseAuth.instance.currentUser;
@@ -98,68 +90,66 @@ class _ActivityDetailsState extends State<ActivityDetails> {
     }
   }
 
-Future<void> editAct() async {
-  final updatedData = await Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => EditActivity(
-        tripName: widget.tripName,
-        startDate: widget.startDate,
-        endDate: widget.endDate,
-        actName: widget.actName,
-        actPlace: widget.actPlace,
-        actStartDate: widget.actStartDate,
-        actStartTime: widget.actStartTime,
-        actEndDate: widget.actEndDate,
-        actEndTime: widget.actEndTime,
-        actAddress: widget.actAddress,
-        actConf: widget.actConf,
-        actCost: widget.actCost,
-        actNotes: widget.actNotes,
+  Future<void> editAct() async {
+    final updatedData = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditActivity(
+          tripName: widget.tripName,
+          startDate: widget.startDate,
+          endDate: widget.endDate,
+          actName: widget.actName,
+          actPlace: widget.actPlace,
+          actStartDate: widget.actStartDate,
+          actStartTime: widget.actStartTime,
+          actEndDate: widget.actEndDate,
+          actEndTime: widget.actEndTime,
+          actAddress: widget.actAddress,
+          actConf: widget.actConf,
+          actCost: widget.actCost,
+          actNotes: widget.actNotes,
+          actBudget: widget.actBudget,
+        ),
       ),
-    ),
-  );
+    );
 
-  if (updatedData != null && updatedData is Map<String, dynamic>) {
-    setState(() {
-      widget.actName = updatedData['name'] ?? widget.actName;
-      widget.actPlace = updatedData['place'] ?? widget.actPlace;
-      widget.actStartDate = updatedData['date'] ?? widget.actStartDate;
-      widget.actStartTime = updatedData['time'] ?? widget.actStartTime;
-      widget.actEndDate = updatedData['endDate'] ?? widget.actEndDate;
-      widget.actEndTime = updatedData['endTime'] ?? widget.actEndTime;
-      widget.actAddress = updatedData['address'] ?? widget.actAddress;
-      widget.actConf = updatedData['confirmation'] ?? widget.actConf;
-      widget.actCost = updatedData['cost'] ?? widget.actCost;
-      widget.actNotes = updatedData['notes'] ?? widget.actNotes;
-      
-    });await fetchActivityData();
+    if (updatedData != null && updatedData is Map<String, dynamic>) {
+      setState(() {
+        widget.actName = updatedData['name'] ?? widget.actName;
+        widget.actPlace = updatedData['place'] ?? widget.actPlace;
+        widget.actStartDate = updatedData['date'] ?? widget.actStartDate;
+        widget.actStartTime = updatedData['time'] ?? widget.actStartTime;
+        widget.actEndDate = updatedData['endDate'] ?? widget.actEndDate;
+        widget.actEndTime = updatedData['endTime'] ?? widget.actEndTime;
+        widget.actAddress = updatedData['address'] ?? widget.actAddress;
+        widget.actConf = updatedData['confirmation'] ?? widget.actConf;
+        widget.actCost = updatedData['cost'] ?? widget.actCost;
+        widget.actNotes = updatedData['notes'] ?? widget.actNotes;
+        widget.actBudget = updatedData['budget'] ?? widget.actBudget;
+      });
+      await fetchActivityData();
+    }
   }
-}
-
-
 
   void errorMsg(String text) {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          backgroundColor: const Color.fromARGB(255, 249, 246, 239),
           title: const Center(
             child: Text(
               'Error',
-              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
-          content: Text(
-            text,
-            style: const TextStyle(fontSize: 20, color: Colors.white),
-            textAlign: TextAlign.center,
-          ),
-          actions: <Widget>[
+          content: Text(text),
+          actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Got It', style: TextStyle(color: Color.fromARGB(255, 150, 172, 252))),
             ),
           ],
         );
@@ -167,21 +157,10 @@ Future<void> editAct() async {
     );
   }
 
- String formatDate(String date) {
-  try {
-    // Assuming 'date' is in a format like 'yyyy-MM-dd' or 'dd-MM-yyyy'
-    DateFormat inputFormat = DateFormat('yyyy-MM-dd'); // Change format according to your date format
-    DateTime parsedDate = inputFormat.parse(date);
+  String formatDate(String date) {
+    DateTime parsedDate = DateTime.parse(date);
     return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
-  } catch (e) {
-    // Handle the parsing error or log it
-    print('Date parsing error: $e');
-    return 'Invalid Date';
   }
-}
-
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -232,7 +211,7 @@ Future<void> editAct() async {
                 Icon(Icons.directions_walk, size: 30),
                 SizedBox(width: 10),
                 Text(
-                  'Activity Details',
+                  ' Details',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 25,
@@ -287,14 +266,29 @@ Future<void> editAct() async {
                         ),
                       ],
                     ),
-                    Text(
-                      data['time'] ?? '',
-                      style: const TextStyle(fontSize: 20),
+
+                    //time
+                    Row(
+                      children: [
+                        const Text('Time : '),
+                        Text(
+                          data['time'] ?? '',
+                          style: const TextStyle(fontSize: 20),
+                        ),
+                      ],
                     ),
-                    Text(
-                      data['place'] ?? '',
-                      style: const TextStyle(fontSize: 20),
+
+                    //place
+                    Row(
+                      children: [
+                        const Text('Place : '),
+                        Text(
+                          data['place'] ?? '',
+                          style: const TextStyle(fontSize: 20),
+                        ),
+                      ],
                     ),
+                    
                     Container(
                       padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
                       color: const Color.fromARGB(255, 211, 211, 211),
@@ -309,6 +303,15 @@ Future<void> editAct() async {
                       ),
                     ),
                     const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        const Text('Budget : '),
+                        Text(
+                          data['budget'] ?? '',
+                          style: const TextStyle(fontSize: 20),
+                        ),
+                      ],
+                    ),
                     Row(
                       children: [
                         const Text(
