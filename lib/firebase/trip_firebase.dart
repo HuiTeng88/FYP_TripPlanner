@@ -254,5 +254,50 @@ class FirestoreService {
   Stream<QuerySnapshot> getAccoStream(String userEmail, String tripName) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Acco').collection('List').orderBy('date', descending: false).snapshots();
   }
-//
+
+//--------------CAR RENTAL-----------------------------------------------
+//----------------RESTAURANT---------------------------------------------------------------------------
+  //Add restaurant
+  Future<void> newCar(String userEmail, String tripName, String carAgency, String pickDate, String pickTime, String dropDate, String dropTime, String pickName, String carConf, String carCost, String carNotes, String carBudget, String pickAdd, String dropName, String dropAdd, String carPlate, String carType) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Restaurant').collection('List').doc(carAgency).set({
+      'name': pickName,
+      'date': pickDate,
+      'time': pickTime,
+      'endDate': dropDate,
+      'endTime': dropTime,
+      'address': pickAdd,
+      'confirmation': carConf,
+      'cost': carCost,
+      'notes': carNotes,
+      'budget': carBudget,
+      'agency': carAgency,
+      'dropAdd': dropName,
+      'dropSecAdd': dropAdd,
+      'carPlate': carPlate,
+      'carType': carType,
+    });
+  }
+
+// Update existing restaurant
+  Future<void> updateNewCar(String userEmail, String tripName, String restName, String restStartDate, String restStartTime, String restEndDate, String restEndTime, String restAdd, String restConf, String restCost, String restNotes, String restBudget) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Restaurant').collection('List').doc(restName).update({
+      'name': restName,
+      'date': restStartDate,
+      'time': restStartTime,
+      'endDate': restEndDate,
+      'endTime': restEndTime,
+      'address': restAdd,
+      'confirmation': restConf,
+      'cost': restCost,
+      'notes': restNotes,
+      'budget': restBudget,
+    });
+  }
+
+  //retrive data
+  Future<Map<String, dynamic>> getCarData(String userEmail, String tripName, String restaurantPlace) async {
+    DocumentSnapshot snapshot = await tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Restaurant').collection('List').doc(restaurantPlace).get();
+
+    return snapshot.data() as Map<String, dynamic>? ?? {};
+  }
 }

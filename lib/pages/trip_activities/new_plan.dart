@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/trip_activities/accom_new.dart';
+import 'package:fyp/pages/trip_activities/car_new.dart';
 import 'package:fyp/pages/trip_activities/flight_new.dart';
 import 'package:fyp/pages/trip_activities/activity_new.dart';
 import 'package:fyp/pages/trip_activities/restaurant_new.dart';
@@ -200,7 +201,7 @@ class _NewPlanState extends State<NewPlan> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => RestaurantNew(
+                          builder: (context) => CarNew(
                             userEmail: user!.email!,
                             tripName: widget.tripName,
                             startDate: widget.startDate,
