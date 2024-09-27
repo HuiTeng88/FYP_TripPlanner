@@ -329,6 +329,10 @@ class _BudgetState extends State<Budget> {
                   itemBuilder: (context, index) {
                     final entry = combinedList[index];
 
+                    if (entry['cost'] == null || entry['cost'].isEmpty) {
+                      return SizedBox.shrink(); // Skip entries without cost
+                    }
+
                     // Use appropriate icons and actions based on the type of entry (restaurant, flight, etc.)
                     IconData icon;
                     VoidCallback onTap; // Declare onTap action
@@ -412,7 +416,7 @@ class _BudgetState extends State<Budget> {
                       time: entry['time'], // Pass the time
                       icon: icon,
                       title: entry['name'],
-                      description: entry['cost'] ?? 'No cost specified', // Display the cost instead of the address
+                      description: entry['cost'] ?? 'No cost specified', 
                       onTap: onTap, // Pass the onTap callback
                     );
                   },

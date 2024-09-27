@@ -187,9 +187,7 @@ class _FlightState extends State<Flight> {
         flightBudgetController.text,
       );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Flight saved successfully!')),
-      );
+     
 
       Navigator.pop(context);
     } catch (e) {
@@ -225,6 +223,9 @@ class _FlightState extends State<Flight> {
 
   @override
   Widget build(BuildContext context) {
+    FocusNode depNameFocusNode = FocusNode();
+    FocusNode arrNameFocusNode = FocusNode();
+
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
 
@@ -311,15 +312,27 @@ class _FlightState extends State<Flight> {
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
 
-                const Text(
-                  'Departure Airport : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                const Row(
+                  children: [
+                    Text(
+                      'Departure Airport : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
                 GooglePlaceAutoCompleteTextField(
                   textEditingController: depNameController,
@@ -339,6 +352,7 @@ class _FlightState extends State<Flight> {
                   ),
                   debounceTime: 300,
                   isLatLngRequired: true,
+                  focusNode: depNameFocusNode,
                   getPlaceDetailWithLatLng: (prediction) {
                     String mainText = prediction.structuredFormatting?.mainText ?? '';
                     String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
@@ -384,12 +398,26 @@ class _FlightState extends State<Flight> {
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
+                    ),Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     SizedBox(width: 70),
                     Text(
                       'Depart. Time : ',
                       style: TextStyle(
                         color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -509,17 +537,30 @@ class _FlightState extends State<Flight> {
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
 
                 // Restaurant name with Google Places Autocomplete
-                const Text(
-                  'Arrival Airport : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                const Row(
+                  children: [
+                    Text(
+                      'Arrival Airport : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
+
                 GooglePlaceAutoCompleteTextField(
                   textEditingController: arrNameController,
                   googleAPIKey: "AIzaSyBdICDWX-tfLSchGycjUvwR9IYpsg4idhQ",
@@ -538,6 +579,7 @@ class _FlightState extends State<Flight> {
                   ),
                   debounceTime: 300,
                   isLatLngRequired: true,
+                  focusNode: arrNameFocusNode,
                   getPlaceDetailWithLatLng: (prediction) {
                     String mainText = prediction.structuredFormatting?.mainText ?? '';
                     String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
@@ -583,11 +625,27 @@ class _FlightState extends State<Flight> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     SizedBox(width: 90),
                     Text(
                       'Arr. Time : ',
                       style: TextStyle(
                         color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -709,7 +767,22 @@ class _FlightState extends State<Flight> {
                   inputType: TextInputType.number,
                 ),
 
-                const SizedBox(width: 300),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 15.0, vertical: 30),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        '* are required fields',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 255, 79, 79),
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

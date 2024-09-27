@@ -148,3 +148,89 @@ String formatDate(String date) {
               ),
 
 
+Future<void> _save() async {
+    // Check if any required fields are empty
+    if (pickNameController.text.isEmpty || pickDateController.text.isEmpty) {
+      errorMsg("Please enter all required fields.");
+      return; // Return immediately after showing the error message
+    }
+
+    if (carBudgetController.text.isNotEmpty) {
+      double? budget;
+      try {
+        budget = double.parse(carBudgetController.text);
+        if (budget <= 0) {
+          errorMsg('Please enter a valid number for the budget.');
+          return;
+        }
+      } catch (e) {
+        errorMsg('Please enter a valid number for the budget.');
+        return;
+      }
+    }
+
+    // Parse the dates only after confirming that the date field is not empty
+    try {
+      final dropDate = DateTime.parse(dropDateController.text);
+      final pickDate = DateTime.parse(pickDateController.text);
+      final startDate = DateTime.parse(widget.startDate);
+      final endDate = DateTime.parse(widget.endDate);
+
+      // Validate the selected date
+      if (pickDate.isBefore(startDate)) {
+        errorMsg('The pick up date cannot be earlier than your trip start date.');
+        return;
+      } else if (dropDate.isAfter(endDate)) {
+        errorMsg('The drop off date cannot be later than your trip end date.');
+        return;
+      }
+    } catch (e) {
+      errorMsg('Invalid. Please select a valid date.');
+      return;
+    }
+
+    // Continue with saving the data if all checks pass
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      errorMsg("User not authenticated.");
+      return;
+    }
+
+    try {
+      await firestoreService.newCar(
+        user.email!,
+        widget.tripName,
+        pickNameController.text,
+        pickDateController.text,
+        pickTimeController.text,
+        dropDateController.text,
+        dropTimeController.text,
+        pickAddController.text,
+        carConfController.text,
+        carCostController.text,
+        carNotesController.text,
+        carBudgetController.text,
+        carAgencyController.text,
+        dropNameController.text,
+        dropAddController.text,
+        carPlateController.text,
+        carTypeController.text,
+      );
+
+      Navigator.pop(context, {
+        'actName': actNameController.text,
+        'actPlace': actPlaceController.text,
+        'actStartDate': actStartDateController.text,
+        'actStartTime': actStartTimeController.text,
+        'actEndDate': actEndDateController.text,
+        'actEndTime': actEndTimeController.text,
+        'actAddress': actAddController.text,
+        'actCost': actCostController.text,
+        'actNotes': actNotesController.text,
+        'actConf': actConfController.text,
+        'actBudget': actBudgetController.text,
+      });
+    } catch (e) {
+      errorMsg('Failed to save restaurant');
+    }
+  }

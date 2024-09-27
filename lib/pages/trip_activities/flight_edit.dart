@@ -293,6 +293,9 @@ class _FlightEditState extends State<FlightEdit> {
 
   @override
   Widget build(BuildContext context) {
+    FocusNode arrNameFocusNode = FocusNode();
+    FocusNode depNameFocusNode = FocusNode();
+
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
       appBar: PreferredSize(
@@ -373,15 +376,27 @@ class _FlightEditState extends State<FlightEdit> {
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
 
-                const Text(
-                  'Departure Airport : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                const Row(
+                  children: [
+                    Text(
+                      'Departure Airport : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
                 GooglePlaceAutoCompleteTextField(
                   textEditingController: depNameController,
@@ -401,6 +416,7 @@ class _FlightEditState extends State<FlightEdit> {
                   ),
                   debounceTime: 300,
                   isLatLngRequired: true,
+                  focusNode: depNameFocusNode,
                   getPlaceDetailWithLatLng: (prediction) {
                     String mainText = prediction.structuredFormatting?.mainText ?? '';
                     String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
@@ -446,12 +462,26 @@ class _FlightEditState extends State<FlightEdit> {
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
+                    ),Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     SizedBox(width: 70),
                     Text(
                       'Depart. Time : ',
                       style: TextStyle(
                         color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -571,17 +601,30 @@ class _FlightEditState extends State<FlightEdit> {
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
 
                 // Restaurant name with Google Places Autocomplete
-                const Text(
-                  'Arrival Airport : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                const Row(
+                  children: [
+                    Text(
+                      'Arrival Airport : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
+
                 GooglePlaceAutoCompleteTextField(
                   textEditingController: arrNameController,
                   googleAPIKey: "AIzaSyBdICDWX-tfLSchGycjUvwR9IYpsg4idhQ",
@@ -600,6 +643,7 @@ class _FlightEditState extends State<FlightEdit> {
                   ),
                   debounceTime: 300,
                   isLatLngRequired: true,
+                  focusNode: arrNameFocusNode,
                   getPlaceDetailWithLatLng: (prediction) {
                     String mainText = prediction.structuredFormatting?.mainText ?? '';
                     String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
@@ -645,11 +689,27 @@ class _FlightEditState extends State<FlightEdit> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     SizedBox(width: 90),
                     Text(
                       'Arr. Time : ',
                       style: TextStyle(
                         color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -750,8 +810,10 @@ class _FlightEditState extends State<FlightEdit> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 40),
 
+                  const SizedBox(height: 30),
+
+                // Address
                 const Text(
                   'Budget : ',
                   style: TextStyle(
@@ -761,59 +823,16 @@ class _FlightEditState extends State<FlightEdit> {
                   ),
                 ),
 
-                // Confirmation input field
+                // Address input field
                 MyTextField(
                   controller: flightBudgetController,
-                  hintText: 'Enter Budget',
+                  hintText: 'Budget',
                   obscureText: false,
                   inputType: TextInputType.number,
                 ),
-
-                const SizedBox(height: 40),
-
-                // cost
-                const Text(
-                  'Cost : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Confirmation input field
-                MyTextField(
-                  controller: flightCostController,
-                  hintText: 'Cost',
-                  obscureText: false,
-                  inputType: TextInputType.number,
-                ),
-
-                const SizedBox(height: 40),
-
-                // notes
-                const Text(
-                  'Notes : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Confirmation input field
-                MyTextField(
-                  controller: flightNotesController,
-                  hintText: 'Notes',
-                  obscureText: false,
-                  inputType: TextInputType.text,
-                ),
-
-
-                const SizedBox(height: 17),
 
                 const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 15.0),
+                  padding: EdgeInsets.symmetric(horizontal: 15.0, vertical: 30),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
@@ -827,7 +846,7 @@ class _FlightEditState extends State<FlightEdit> {
                       ),
                     ],
                   ),
-                )
+                ),
               ],
             ),
           ),

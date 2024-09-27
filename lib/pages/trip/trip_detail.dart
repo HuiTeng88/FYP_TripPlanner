@@ -7,11 +7,10 @@ import 'package:fyp/pages/checklist/checklist.dart';
 import 'package:fyp/pages/trip/update_trip.dart';
 import 'package:fyp/pages/trip_activities/accom_details.dart';
 import 'package:fyp/pages/trip_activities/activity_details.dart';
+import 'package:fyp/pages/trip_activities/car_details.dart';
 import 'package:fyp/pages/trip_activities/flight_details.dart';
-import 'package:fyp/pages/trip_activities/flight_new.dart';
 import 'package:fyp/pages/trip_activities/new_plan.dart';
 import 'package:fyp/pages/trip_activities/restaurant_details.dart';
-import 'package:fyp/pages/trip_activities/restaurant_new.dart';
 import 'package:intl/intl.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -309,8 +308,9 @@ class _TripDetailState extends State<TripDetail> {
                 firestoreService.getArrivalStream(user!.email!, widget.tripName),
                 firestoreService.getActivityStream(user!.email!, widget.tripName),
                 firestoreService.getAccoStream(user!.email!, widget.tripName),
+                firestoreService.getCarStream(user!.email!, widget.tripName),
+                
                 //firestoreService.getTransStream(user!.email!, widget.tripName),
-                //firestoreService.getCarStream(user!.email!, widget.tripName),
               ]),
               builder: (context, snapshots) {
                 if (snapshots.connectionState == ConnectionState.waiting) {
@@ -322,10 +322,10 @@ class _TripDetailState extends State<TripDetail> {
                 final flightSnapshots = snapshots.data?[1];
                 final activitySnapshots = snapshots.data?[2];
                 final accoSnapshots = snapshots.data?[3];
-                //final transportSnapshots = snapshots.data?[4];
-                //final carSnapshots = snapshots.data?[5];
+                final carSnapshots = snapshots.data?[4];
+                //final transportSnapshots = snapshots.data?[5];
 
-                if ((restaurantSnapshots == null || restaurantSnapshots.docs.isEmpty) && (flightSnapshots == null || flightSnapshots.docs.isEmpty) && (activitySnapshots == null || activitySnapshots.docs.isEmpty) && (accoSnapshots == null || accoSnapshots.docs.isEmpty)) {
+                if ((restaurantSnapshots == null || restaurantSnapshots.docs.isEmpty) && (flightSnapshots == null || flightSnapshots.docs.isEmpty) && (activitySnapshots == null || activitySnapshots.docs.isEmpty) && (accoSnapshots == null || accoSnapshots.docs.isEmpty) && (carSnapshots == null || carSnapshots.docs.isEmpty)) {
                   return const Center(child: Text('No plan yet.'));
                 }
 
@@ -402,11 +402,33 @@ class _TripDetailState extends State<TripDetail> {
                   };
                 }).toList();
 
+                final carEntries = carSnapshots!.docs.map((doc) {
+                  return {
+                    'type': 'car',
+                    'name': doc['name']?? '',
+                    'date': doc['date']?? '',
+                    'time': doc['time']?? '',
+                    'endDate': doc['endDate']?? '',
+                    'endTime': doc['endTime']?? '',
+                    'address': doc['address'],
+                    'confirmation': doc['confirmation']?? '',
+                    'cost': doc['cost']?? '',
+                    'notes': doc['notes']?? '',
+                    'budget': doc['budget']?? '',
+                    'agency': doc['agency']?? '',
+                    'dropAdd': doc['dropAdd']?? '',
+                    'dropSecAdd': doc['dropSecAdd']?? '',
+                    'carPlate': doc['carPlate']?? '',
+                    'carType': doc['carType']?? '',
+                  };
+                }).toList();
+
                 final combinedList = [
                   ...restaurantEntries,
                   ...flightEntries,
                   ...activityEntries,
                   ...accoEntries,
+                  ...carEntries,
                 ];
 
                 // Group by date
@@ -557,6 +579,38 @@ class _TripDetailState extends State<TripDetail> {
                                       accoCost: entry['cost'] ?? '',
                                       accoNotes: entry['notes'] ?? '',
                                       accoBudget: entry['budget'] ?? '',
+                                    ),
+                                  ),
+                                );
+                              };
+                              break;
+
+                            case 'car':
+                              icon = Icons.directions_car;
+                              onTap = () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => CarDetails(
+                                      userEmail: user!.email!,
+                                      tripName: widget.tripName,
+                                      startDate: widget.startDate,
+                                      endDate: widget.endDate,
+                                      pickName: entry['name'] ?? '',
+                                      pickDate: entry['date'] ?? '',
+                                      pickTime: entry['time'] ?? '',
+                                      dropDate: entry['endDate'] ?? '',
+                                      dropTime: entry['endTime'] ?? '',
+                                      pickAdd: entry['address'] ?? '',
+                                      carConf: entry['confirmation'] ?? '',
+                                      carCost: entry['cost'] ?? '',
+                                      carNotes: entry['notes'] ?? '',
+                                      carBudget: entry['budget'] ?? '',
+                                      carAgency: entry['agency'] ?? '',
+                                      dropName: entry['dropAdd'] ?? '',
+                                      dropAdd: entry['dropSecAdd'] ?? '',
+                                      carPlate: entry['carPlate'] ?? '',
+                                      carType: entry['carType'] ?? '',
                                     ),
                                   ),
                                 );

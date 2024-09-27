@@ -44,6 +44,13 @@ class _CarNewState extends State<CarNew> {
   final carCostController = TextEditingController();
   final carNotesController = TextEditingController();
 
+  @override
+  void initState() {
+    super.initState();
+    pickDateController.text = widget.startDate;
+    dropDateController.text = widget.endDate;
+  }
+
   // Depart Date picker
   Future<void> _pickDate(BuildContext context) async {
     final DateTime? pickedDate = await showDatePicker(
@@ -55,10 +62,6 @@ class _CarNewState extends State<CarNew> {
     if (pickedDate != null) {
       setState(() {
         pickDateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
-
-        if (dropDateController.text.isEmpty) {
-          dropDateController.text = pickDateController.text;
-        }
       });
     }
   }
@@ -106,7 +109,7 @@ class _CarNewState extends State<CarNew> {
 
   Future<void> _save() async {
     // Check if any required fields are empty
-    if (carAgencyController.text.isEmpty || pickNameController.text.isEmpty || pickTimeController.text.isEmpty) {
+    if (pickNameController.text.isEmpty || pickDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
       return; // Return immediately after showing the error message
     }
@@ -128,16 +131,16 @@ class _CarNewState extends State<CarNew> {
     // Parse the dates only after confirming that the date field is not empty
     try {
       final dropDate = DateTime.parse(dropDateController.text);
-      final pickDate = DateTime.parse(pickAddController.text);
+      final pickDate = DateTime.parse(pickDateController.text);
       final startDate = DateTime.parse(widget.startDate);
       final endDate = DateTime.parse(widget.endDate);
 
       // Validate the selected date
-      if (dropDate.isBefore(startDate)) {
-        errorMsg('The drop off date cannot be earlier than your trip start date.');
+      if (pickDate.isBefore(startDate)) {
+        errorMsg('The pick up date cannot be earlier than your trip start date.');
         return;
-      } else if (pickDate.isAfter(endDate)) {
-        errorMsg('The pick up date cannot be later than your trip end date.');
+      } else if (dropDate.isAfter(endDate)) {
+        errorMsg('The drop off date cannot be later than your trip end date.');
         return;
       }
     } catch (e) {
@@ -173,11 +176,9 @@ class _CarNewState extends State<CarNew> {
         carTypeController.text,
       );
 
-      
-
       Navigator.pop(context);
     } catch (e) {
-      errorMsg('Failed to save restaurant');
+      errorMsg('Failed to save car rental');
     }
   }
 
@@ -284,7 +285,6 @@ class _CarNewState extends State<CarNew> {
               children: [
                 const SizedBox(height: 20),
 
-
                 Container(
                   padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
                   color: const Color.fromARGB(255, 211, 211, 211),
@@ -299,15 +299,27 @@ class _CarNewState extends State<CarNew> {
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
 
-                const Text(
-                  'Pick Up Loction : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                const Row(
+                  children: [
+                    Text(
+                      'Pick Up Location : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
                 GooglePlaceAutoCompleteTextField(
                   textEditingController: pickNameController,
@@ -337,10 +349,17 @@ class _CarNewState extends State<CarNew> {
                   },
                   itemClick: (prediction) {
                     pickNameController.text = prediction.structuredFormatting?.mainText ?? '';
+
                     pickAddController.text = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
                     pickNameController.selection = TextSelection.fromPosition(
                       TextPosition(offset: pickNameController.text.length),
                     );
+                    if (dropNameController.text.isEmpty) {
+                      dropNameController.text = pickNameController.text;
+                    }
+                    if (dropAddController.text.isEmpty) {
+                      dropAddController.text = pickAddController.text;
+                    }
                   },
                 ),
 
@@ -370,6 +389,14 @@ class _CarNewState extends State<CarNew> {
                       'Pick Up Date : ',
                       style: TextStyle(
                         color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -433,7 +460,7 @@ class _CarNewState extends State<CarNew> {
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
 
                 const Text(
                   'Drop Off Loction : ',
@@ -567,6 +594,8 @@ class _CarNewState extends State<CarNew> {
                   ),
                 ),
 
+                const SizedBox(height: 10),
+
                 // Address
                 const Text(
                   'Car Plate : ',
@@ -587,7 +616,7 @@ class _CarNewState extends State<CarNew> {
 
                 const SizedBox(height: 30),
 
-                 const Text(
+                const Text(
                   'Car Type : ',
                   style: TextStyle(
                     color: Color.fromARGB(255, 87, 87, 87),
@@ -605,7 +634,7 @@ class _CarNewState extends State<CarNew> {
                 ),
 
                 const SizedBox(height: 30),
-const Text(
+                const Text(
                   'Rental Agency : ',
                   style: TextStyle(
                     color: Color.fromARGB(255, 87, 87, 87),
@@ -621,7 +650,7 @@ const Text(
                   inputType: TextInputType.text,
                 ),
 
-                const SizedBox(height: 40),
+                const SizedBox(height: 30),
 
                 const Text(
                   '#Confirmation : ',
@@ -659,7 +688,22 @@ const Text(
                   inputType: TextInputType.number,
                 ),
 
-                const SizedBox(width: 300),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 15.0, vertical: 30),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        '* are required fields',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 255, 79, 79),
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
