@@ -180,11 +180,11 @@ class _FlightState extends State<Flight> {
         arrTimeController.text,
         arrNumController.text,
         arrSeatController.text,
-        flightCostController.text,
+        flightCostController.text as double,
         flightNotesController.text,
         depCompController.text,
         arrCompController.text,
-        flightBudgetController.text,
+        flightBudgetController.text as double,
       );
 
      

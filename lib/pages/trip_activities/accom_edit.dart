@@ -17,7 +17,7 @@ class AccomEdit extends StatefulWidget {
   final String accoStartDate;
   final String accoAdd;
   final String accoConf;
-  final String accoCost;
+  final double accoCost;
   final String accoNotes;
   final String accoBudget;
 
@@ -66,7 +66,7 @@ class _AccomEditState extends State<AccomEdit> {
     accoStartDateController.text = widget.accoStartDate;
     accoAddController.text = widget.accoAdd;
     accoConfController.text = widget.accoConf;
-    accoCostController.text = widget.accoCost;
+    accoCostController.text = widget.accoCost as String;
     accoNotesController.text = widget.accoNotes;
     accoBudgetController.text = widget.accoBudget;
   }
@@ -128,9 +128,9 @@ class _AccomEditState extends State<AccomEdit> {
         accoEndTimeController.text,
         accoAddController.text,
         accoConfController.text,
-        accoCostController.text,
+        accoCostController.text as double,
         accoNotesController.text,
-        accoBudgetController.text,
+        accoBudgetController.text as double,
       );
 
       Navigator.pop(context, {

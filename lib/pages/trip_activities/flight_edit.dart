@@ -24,9 +24,9 @@ class FlightEdit extends StatefulWidget {
   final String arrSeat;
   final String depDate;
   final String arrDate;
-  final String flightCost;
+  final double flightCost;
   final String flightNotes;
-  final String flightBudget;
+  final double flightBudget;
 
   const FlightEdit({
     super.key,
@@ -94,9 +94,9 @@ class _FlightEditState extends State<FlightEdit> {
     arrSeatController.text = widget.arrSeat;
     depDateController.text = widget.depDate;
     arrDateController.text = widget.arrDate;
-    flightCostController.text = widget.flightCost;
+    flightCostController.text = widget.flightCost as String;
     flightNotesController.text = widget.flightNotes;
-    flightBudgetController.text = widget.flightBudget;
+    flightBudgetController.text = widget.flightBudget as String;
   }
 
   Future<void> _save() async {
@@ -159,11 +159,11 @@ class _FlightEditState extends State<FlightEdit> {
         arrTimeController.text,
         arrNumController.text,
         arrSeatController.text,
-        flightCostController.text,
+        flightCostController.text as double,
         flightNotesController.text,
         depCompController.text,
         arrCompController.text,
-        flightBudgetController.text
+        flightBudgetController.text as double
       );
 
       ScaffoldMessenger.of(context).showSnackBar(

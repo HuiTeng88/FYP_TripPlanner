@@ -17,7 +17,7 @@ class EditActivity extends StatefulWidget {
   final String actEndDate;
   final String actEndTime;
   final String actAddress;
-  final String actCost;
+  final double actCost;
   final String actNotes;
   final String actConf;
   final String actBudget;
@@ -70,7 +70,7 @@ class _EditActivityState extends State<EditActivity> {
     actEndTimeController.text = widget.actEndTime;
     actAddController.text = widget.actAddress;
     actConfController.text = widget.actConf;
-    actCostController.text = widget.actCost;
+    actCostController.text = widget.actCost as String;
     actNotesController.text = widget.actNotes;
     actBudgetController.text = widget.actBudget;
   }
@@ -134,9 +134,9 @@ class _EditActivityState extends State<EditActivity> {
         actEndTimeController.text,
         actAddController.text,
         actConfController.text,
-        actCostController.text,
+        actCostController.text as double,
         actNotesController.text,
-        actBudgetController.text,
+        actBudgetController.text as double,
       );
 
 

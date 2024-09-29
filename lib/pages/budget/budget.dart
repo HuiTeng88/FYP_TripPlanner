@@ -19,7 +19,7 @@ class Budget extends StatefulWidget {
   final String endDate;
   final String description;
   final String currency;
-  final String budget;
+  final double budget;
 
   const Budget({
     super.key,
@@ -202,7 +202,7 @@ class _BudgetState extends State<Budget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Display budget information once
-                      if (double.tryParse(widget.budget) != null) ...[
+                      if (double.tryParse(widget.budget as String) != null) ...[
                         Text(
                           'Total Budget: ${widget.currency} ${widget.budget}',
                           style: const TextStyle(
@@ -222,9 +222,9 @@ class _BudgetState extends State<Budget> {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          'Left: ${widget.currency} ${((double.tryParse(widget.budget) ?? 0.0) - totalSpent).toStringAsFixed(2)}',
+                          'Left: ${widget.currency} ${(widget.budget - totalSpent).toStringAsFixed(2)}',
                           style: TextStyle(
-                            color: ((double.tryParse(widget.budget) ?? 0.0) - totalSpent) < 0
+                            color: (widget.budget  - totalSpent) < 0
                                 ? const Color.fromARGB(255, 243, 40, 40) // Red color if negative
                                 : const Color.fromARGB(255, 79, 150, 51), // Green color if positive or zero
                             fontSize: 18,

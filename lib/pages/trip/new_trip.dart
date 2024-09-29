@@ -93,7 +93,7 @@ class _NewTripState extends State<NewTrip> {
         startDateController.text,
         endDateController.text,
         currencyController.text,
-        budgetController.text,
+        budgetController.text as double,
       );
       Navigator.pop(context);
     } catch (e) {

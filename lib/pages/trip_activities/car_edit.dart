@@ -22,8 +22,8 @@ class CarEdit extends StatefulWidget {
   final String dropDate;
   final String carPlate;
   final String carType;
-  final String carBudget;
-  final String carCost;
+  final double carBudget;
+  final double carCost;
   final String carNotes;
 
   const CarEdit({
@@ -86,8 +86,8 @@ class _CarEditState extends State<CarEdit> {
     dropDateController.text = widget.dropDate;
     carPlateController.text = widget.carPlate;
     carTypeController.text = widget.carType;
-    carBudgetController.text = widget.carBudget;
-    carCostController.text = widget.carCost;
+    carBudgetController.text = widget.carBudget as String;
+    carCostController.text = widget.carCost as String;
     carNotesController.text = widget.carNotes;
   }
 
@@ -150,9 +150,9 @@ class _CarEditState extends State<CarEdit> {
         dropTimeController.text,
         pickAddController.text,
         carConfController.text,
-        carCostController.text,
+        carCostController.text as double,
         carNotesController.text,
-        carBudgetController.text,
+        carBudgetController.text as double,
         carAgencyController.text,
         dropNameController.text,
         dropAddController.text,

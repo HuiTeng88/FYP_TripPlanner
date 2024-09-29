@@ -24,9 +24,9 @@ class FlightDetails extends StatefulWidget {
   String arrSeat;
   String depDate;
   String arrDate;
-  String flightCost;
+  double flightCost;
   String flightNotes;
-  String flightBudget;
+  double flightBudget;
 
   FlightDetails({
     super.key,

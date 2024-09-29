@@ -18,7 +18,7 @@ class AccomDetails extends StatefulWidget {
   String accoStartDate;
   String accoAdd;
   String accoConf;
-  String accoCost;
+  double accoCost;
   String accoNotes;
   String accoBudget;
 

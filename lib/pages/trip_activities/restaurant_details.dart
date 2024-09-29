@@ -16,10 +16,10 @@ class RestaurantDetails extends StatefulWidget {
   String restEndDate;
   String restEndTime;
   String restAddress;
-  String restCost;
+  double restCost;
   String restNotes;
   String restConf;
-  String restBudget;
+  double restBudget;
 
   RestaurantDetails({
     super.key,

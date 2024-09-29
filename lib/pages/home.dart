@@ -110,7 +110,7 @@ class Home extends StatelessWidget {
                     String startDate = data['startDate'];
                     String endDate = data['endDate'];
                     String currency = data['currency'] ?? ' ';
-                    String budget = data['budget'] ?? 'No Budget';
+                    double budget = data['budget'] ?? 'No Budget';
 
                     // Format date
                     String formattedStartDate = formatDate(startDate);

@@ -21,7 +21,7 @@ class TripDetail extends StatefulWidget {
   final String endDate;
   final String description;
   final String currency;
-  final String budget;
+  final double budget;
 
   const TripDetail({
     super.key,

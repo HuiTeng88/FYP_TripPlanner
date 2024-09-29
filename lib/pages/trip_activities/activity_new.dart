@@ -100,9 +100,9 @@ class _NewActivityState extends State<NewActivity> {
         actEndTimeController.text,
         actAddController.text,
         actConfController.text,
-        actCostController.text,
+        actCostController.text as double,
         actNotesController.text,
-        actBudgetController.text,
+        actBudgetController.text as double,
       );
 
       ScaffoldMessenger.of(context).showSnackBar(

@@ -14,7 +14,7 @@ class FirestoreService {
   }
 
   //-----------------------TRIP-----------------------------------------------------
-  Future<void> addNewTrip(String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, String budget) {
+  Future<void> addNewTrip(String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, double budget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).set({
       'tripName': tripName,
       'destination': destination,
@@ -30,7 +30,7 @@ class FirestoreService {
     return tripCollection.doc(userEmail).collection('trips').orderBy('startDate', descending: true).snapshots();
   }
 
-  Future<void> updateTrip(String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, String budget) {
+  Future<void> updateTrip(String userEmail, String tripName, String destination, String description, String startDate, String endDate, String currency, double budget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).update({
       'tripName': tripName,
       'destination': destination,
@@ -43,7 +43,7 @@ class FirestoreService {
   }
 
   //----------------RESTAURANT---------------------------------------------------------------------------
-  Future<void> newRestaurant(String userEmail, String tripName, String restName, String restStartDate, String restStartTime, String restEndDate, String restEndTime, String restAdd, String restConf, String restCost, String restNotes, String restBudget) {
+  Future<void> newRestaurant(String userEmail, String tripName, String restName, String restStartDate, String restStartTime, String restEndDate, String restEndTime, String restAdd, String restConf, double restCost, String restNotes, double restBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Restaurant').collection('List').doc(restName).set({
       'name': restName,
       'date': restStartDate,
@@ -58,7 +58,7 @@ class FirestoreService {
     });
   }
 
-  Future<void> updateNewRestaurant(String userEmail, String tripName, String restName, String restStartDate, String restStartTime, String restEndDate, String restEndTime, String restAdd, String restConf, String restCost, String restNotes, String restBudget) {
+  Future<void> updateNewRestaurant(String userEmail, String tripName, String restName, String restStartDate, String restStartTime, String restEndDate, String restEndTime, String restAdd, String restConf, double restCost, String restNotes, double restBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Restaurant').collection('List').doc(restName).update({
       'name': restName,
       'date': restStartDate,
@@ -84,7 +84,7 @@ class FirestoreService {
 //
 
   //----------------ACTIVITY---------------------------------------------------------------------------
-  Future<void> newActivity(String userEmail, String tripName, String actName, String actPlace, String actStartDate, String actStartTime, String actEndDate, String actEndTime, String actAdd, String actConf, String actCost, String actNotes, String actBudget) {
+  Future<void> newActivity(String userEmail, String tripName, String actName, String actPlace, String actStartDate, String actStartTime, String actEndDate, String actEndTime, String actAdd, String actConf, double actCost, String actNotes, double actBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).set({
       'name': actName,
       'place': actPlace,
@@ -100,7 +100,7 @@ class FirestoreService {
     });
   }
 
-  Future<void> updateNewActivity(String userEmail, String tripName, String actName, String actPlace, String actStartDate, String actStartTime, String actEndDate, String actEndTime, String actAdd, String actConf, String actCost, String actNotes, String actBudget) {
+  Future<void> updateNewActivity(String userEmail, String tripName, String actName, String actPlace, String actStartDate, String actStartTime, String actEndDate, String actEndTime, String actAdd, String actConf, double actCost, String actNotes, double actBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Activity').collection('List').doc(actName).update({
       'name': actName,
       'place': actPlace,
@@ -126,7 +126,7 @@ class FirestoreService {
   }
 
 //----------------FLIGHT---------------------------------------------------------------------------
-  Future<void> newFlight(String userEmail, String tripName, String depName, String depAdd, String depDate, String depTime, String depNum, String depSeat, String arrName, String arrAdd, String arrDate, String arrTime, String arrNum, String arrSeat, String flightCost, String flightNotes, String depComp, String arrComp, String flightBudget) {
+  Future<void> newFlight(String userEmail, String tripName, String depName, String depAdd, String depDate, String depTime, String depNum, String depSeat, String arrName, String arrAdd, String arrDate, String arrTime, String arrNum, String arrSeat, double flightCost, String flightNotes, String depComp, String arrComp, double flightBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('List').doc(depName).set({
       'name': depName,
       'date': depDate,
@@ -148,7 +148,7 @@ class FirestoreService {
     });
   }
 
-  Future<void> updateNewFlight(String userEmail, String tripName, String depName, String depAdd, String depDate, String depTime, String depNum, String depSeat, String arrName, String arrAdd, String arrDate, String arrTime, String arrNum, String arrSeat, String flightCost, String flightNotes, String depComp, String arrComp, String flightBudget) {
+  Future<void> updateNewFlight(String userEmail, String tripName, String depName, String depAdd, String depDate, String depTime, String depNum, String depSeat, String arrName, String arrAdd, String arrDate, String arrTime, String arrNum, String arrSeat, double flightCost, String flightNotes, String depComp, String arrComp, double flightBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('List').doc(depName).update({
       'name': depName,
       'date': depDate,
@@ -193,7 +193,7 @@ class FirestoreService {
   }
 
   //----------------ACCOMMODATIO---------------------------------------------------------------------------
-  Future<void> newAcco(String userEmail, String tripName, String accoName, String accoStartDate, String accoStartTime, String accoEndDate, String accoEndTime, String accoAdd, String accoConf, String accoCost, String accoNotes, String accoBudget) {
+  Future<void> newAcco(String userEmail, String tripName, String accoName, String accoStartDate, String accoStartTime, String accoEndDate, String accoEndTime, String accoAdd, String accoConf, double accoCost, String accoNotes, double accoBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Acco').collection('List').doc(accoName).set({
       'name': accoName,
       'date': accoStartDate,
@@ -208,7 +208,7 @@ class FirestoreService {
     });
   }
 
-  Future<void> updateNewAcco(String userEmail, String tripName, String accoName, String accoStartDate, String accoStartTime, String accoEndDate, String accoEndTime, String accoAdd, String accoConf, String accoCost, String accoNotes, String accoBudget) {
+  Future<void> updateNewAcco(String userEmail, String tripName, String accoName, String accoStartDate, String accoStartTime, String accoEndDate, String accoEndTime, String accoAdd, String accoConf, double accoCost, String accoNotes, double accoBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Acco').collection('List').doc(accoName).update({
       'name': accoName,
       'date': accoStartDate,
@@ -234,7 +234,7 @@ class FirestoreService {
   }
 
 //--------------CAR RENTAL-----------------------------------------------
-  Future<void> newCar(String userEmail, String tripName, String pickName, String pickDate, String pickTime, String dropDate, String dropTime, String pickAdd, String carConf, String carCost, String carNotes, String carBudget, String carAgency, String dropName, String dropAdd, String carPlate, String carType) {
+  Future<void> newCar(String userEmail, String tripName, String pickName, String pickDate, String pickTime, String dropDate, String dropTime, String pickAdd, String carConf, double carCost, String carNotes, double carBudget, String carAgency, String dropName, String dropAdd, String carPlate, String carType) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Car').collection('List').doc(pickName).set({
       'name': pickName,
       'date': pickDate,
@@ -254,7 +254,7 @@ class FirestoreService {
     });
   }
 
-  Future<void> updateNewCar(String userEmail, String tripName, String pickName, String pickDate, String pickTime, String dropDate, String dropTime, String pickAdd, String carConf, String carCost, String carNotes, String carBudget, String carAgency, String dropName, String dropAdd, String carPlate, String carType) {
+  Future<void> updateNewCar(String userEmail, String tripName, String pickName, String pickDate, String pickTime, String dropDate, String dropTime, String pickAdd, String carConf, double carCost, String carNotes, double carBudget, String carAgency, String dropName, String dropAdd, String carPlate, String carType) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Car').collection('List').doc(pickName).update({
       'name': pickName,
       'date': pickDate,

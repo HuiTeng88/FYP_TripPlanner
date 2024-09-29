@@ -17,7 +17,7 @@ class ActivityDetails extends StatefulWidget {
   String actEndDate;
   String actEndTime;
   String actAddress;
-  String actCost;
+  double actCost;
   String actNotes;
   String actConf;
   String actBudget;

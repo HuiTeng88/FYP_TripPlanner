@@ -16,10 +16,10 @@ class RestaurantEdit extends StatefulWidget {
   final String restEndDate;
   final String restEndTime;
   final String restAddress;
-  final String restCost;
+  final double restCost;
   final String restNotes;
   final String restConf;
-  final String restBudget;
+  final double restBudget;
 
 
   const RestaurantEdit({
@@ -66,9 +66,9 @@ class _RestaurantEditState extends State<RestaurantEdit> {
     restEndTimeController.text = widget.restEndTime;
     restAddController.text = widget.restAddress;
     restConfController.text = widget.restConf;
-    restCostController.text = widget.restCost;
+    restCostController.text = widget.restCost as String;
     restNotesController.text = widget.restNotes;
-    restBudgetController.text = widget.restBudget;
+    restBudgetController.text = widget.restBudget as String;
   }
 
   Future<void> _save() async {
@@ -127,9 +127,9 @@ class _RestaurantEditState extends State<RestaurantEdit> {
         restEndTimeController.text,
         restAddController.text,
         restConfController.text,
-        restCostController.text,
+        restCostController.text as double,
         restNotesController.text,
-        restBudgetController.text
+        restBudgetController.text as double
       );
 
       ScaffoldMessenger.of(context).showSnackBar(

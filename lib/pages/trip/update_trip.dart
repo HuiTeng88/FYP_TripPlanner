@@ -12,7 +12,7 @@ class UpdateTrip extends StatefulWidget {
   final String endDate;
   final String description;
   final String currency;
-  final String budget;
+  final double budget;
 
   const UpdateTrip({
     super.key,
@@ -52,7 +52,7 @@ class _UpdateTripState extends State<UpdateTrip> {
     endDateController.text = widget.endDate;
     descriptionController.text = widget.description;
     currencyController.text = widget.currency;
-    budgetController.text = widget.budget;
+    budgetController.text = widget.budget as String;
   }
 
   // Save button function
@@ -93,7 +93,7 @@ class _UpdateTripState extends State<UpdateTrip> {
         startDateController.text,
         endDateController.text,
         currencyController.text,
-        budgetController.text,
+        budgetController.text as double,
       );
       Navigator.pop(context);
     } catch (e) {

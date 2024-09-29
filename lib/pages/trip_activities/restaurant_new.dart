@@ -98,9 +98,9 @@ class _RestaurantNewState extends State<RestaurantNew> {
         restEndTimeController.text,
         restAddController.text,
         restConfController.text,
-        restCostController.text,
+        restCostController.text as double,
         restNotesController.text,
-        restBudgetController.text
+        restBudgetController.text as double
       );
 
       ScaffoldMessenger.of(context).showSnackBar(

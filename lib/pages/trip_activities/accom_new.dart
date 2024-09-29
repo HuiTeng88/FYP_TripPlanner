@@ -95,9 +95,9 @@ class _AccomNewState extends State<AccomNew> {
         accoEndTimeController.text,
         accoAddController.text,
         accoConfController.text,
-        accoCostController.text,
+        accoCostController.text as double,
         accoNotesController.text,
-        accoBudgetController.text,
+        accoBudgetController.text as double,
       );
 
       Navigator.pop(context, {

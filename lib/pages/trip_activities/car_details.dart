@@ -23,8 +23,8 @@ class CarDetails extends StatefulWidget {
   String dropDate;
   String carPlate;
   String carType;
-  String carBudget;
-  String carCost;
+  double carBudget;
+  double carCost;
   String carNotes;
 
   CarDetails({
