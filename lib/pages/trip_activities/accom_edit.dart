@@ -110,7 +110,7 @@ class _AccomEditState extends State<AccomEdit> {
     if (accoBudgetController.text.isNotEmpty) {
       try {
         budget = double.parse(accoBudgetController.text);
-        if (budget <= 0) {
+        if (budget < 0) {
           errorMsg('Please enter a valid number for the budget.');
           return;
         }

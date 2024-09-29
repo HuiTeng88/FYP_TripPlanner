@@ -33,13 +33,10 @@ class _FlightState extends State<Flight> {
   final depAddController = TextEditingController();
   final arrAddController = TextEditingController();
   final depCompController = TextEditingController();
-  final arrCompController = TextEditingController();
   final depNumController = TextEditingController();
-  final arrNumController = TextEditingController();
   final depTimeController = TextEditingController();
   final arrTimeController = TextEditingController();
   final depSeatController = TextEditingController();
-  final arrSeatController = TextEditingController();
   final depDateController = TextEditingController();
   final arrDateController = TextEditingController();
   final flightCostController = TextEditingController();
@@ -184,12 +181,9 @@ class _FlightState extends State<Flight> {
         arrAddController.text,
         arrDateController.text,
         arrTimeController.text,
-        arrNumController.text,
-        arrSeatController.text,
         cost,
         flightNotesController.text,
         depCompController.text,
-        arrCompController.text,
         budget,
       );
 
@@ -686,69 +680,6 @@ class _FlightState extends State<Flight> {
                           obscureText: false,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 30),
-
-                // Address
-                const Text(
-                  'Airline : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Address input field
-                MyTextField(
-                  controller: arrCompController,
-                  hintText: 'Airline Company',
-                  obscureText: false,
-                  inputType: TextInputType.text,
-                ),
-
-                const SizedBox(height: 30),
-
-                // Phone number
-                const Row(
-                  children: [
-                    Text(
-                      'Flight Number : ',
-                      style: TextStyle(
-                        color: Color.fromARGB(255, 87, 87, 87),
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(width: 60),
-                    Text(
-                      'Seat(s) : ',
-                      style: TextStyle(
-                        color: Color.fromARGB(255, 87, 87, 87),
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 10),
-
-                Row(
-                  children: [
-                    Shorttextfield(
-                      controller: arrNumController,
-                      hintText: 'Flight No.',
-                      obscureText: false,
-                    ),
-                    const SizedBox(width: 30),
-                    // Phone number input field
-                    Shorttextfield(
-                      controller: arrSeatController,
-                      hintText: 'Seat(s) No.',
-                      obscureText: false,
                     ),
                   ],
                 ),

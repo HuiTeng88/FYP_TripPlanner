@@ -116,7 +116,7 @@ class _EditActivityState extends State<EditActivity> {
       double? budget;
       try {
         budget = double.parse(actBudgetController.text);
-        if (budget <= 0) {
+        if (budget < 0) {
           errorMsg('Please enter a valid number for the budget.');
           return;
         }
@@ -270,6 +270,7 @@ class _EditActivityState extends State<EditActivity> {
   @override
   Widget build(BuildContext context) {
     FocusNode actPlaceFocusNode = FocusNode();
+    FocusNode actAddFocusNode = FocusNode();
 
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
@@ -398,7 +399,7 @@ class _EditActivityState extends State<EditActivity> {
                   ),
                   debounceTime: 300,
                   isLatLngRequired: true,
-                  focusNode: actPlaceFocusNode,
+                  focusNode: actAddFocusNode,
                   getPlaceDetailWithLatLng: (prediction) {
                     String mainText = prediction.structuredFormatting?.mainText ?? '';
                     String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;

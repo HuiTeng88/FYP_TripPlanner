@@ -108,10 +108,6 @@ class _NewActivityState extends State<NewActivity> {
         budget,
       );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Activity saved successfully!')),
-      );
-
       Navigator.pop(context, {
         'actName': actNameController.text,
         'actPlace': actPlaceController.text,
@@ -240,6 +236,8 @@ class _NewActivityState extends State<NewActivity> {
 
   @override
   Widget build(BuildContext context) {
+    FocusNode actAddFocusNode = FocusNode();
+
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 249, 246, 239),
 
@@ -381,6 +379,7 @@ class _NewActivityState extends State<NewActivity> {
                   ),
                   debounceTime: 300,
                   isLatLngRequired: true,
+                  focusNode: actAddFocusNode,
                   getPlaceDetailWithLatLng: (prediction) {
                     String mainText = prediction.structuredFormatting?.mainText ?? '';
                     String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;

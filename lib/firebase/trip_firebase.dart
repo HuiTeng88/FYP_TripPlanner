@@ -131,7 +131,7 @@ class FirestoreService {
   }
 
 //----------------FLIGHT---------------------------------------------------------------------------
-  Future<void> newFlight(String userEmail, String tripName, String depName, String depAdd, String depDate, String depTime, String depNum, String depSeat, String arrName, String arrAdd, String arrDate, String arrTime, String arrNum, String arrSeat, double flightCost, String flightNotes, String depComp, String arrComp, double flightBudget) {
+  Future<void> newFlight(String userEmail, String tripName, String depName, String depAdd, String depDate, String depTime, String depNum, String depSeat, String arrName, String arrAdd, String arrDate, String arrTime, double flightCost, String flightNotes, String depComp,double flightBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('List').doc(depName).set({
       'name': depName,
       'date': depDate,
@@ -145,15 +145,12 @@ class FirestoreService {
       'num': depNum,
       'arrName': arrName,
       'arrAddress': arrAdd,
-      'arrSeat': arrSeat,
-      'arrNum': arrNum,
       'depComp': depComp,
-      'arrComp': arrComp,
       'budget': flightBudget
     });
   }
 
-  Future<void> updateNewFlight(String userEmail, String tripName, String depName, String depAdd, String depDate, String depTime, String depNum, String depSeat, String arrName, String arrAdd, String arrDate, String arrTime, String arrNum, String arrSeat, double flightCost, String flightNotes, String depComp, String arrComp, double flightBudget) {
+  Future<void> updateNewFlight(String userEmail, String tripName, String depName, String depAdd, String depDate, String depTime, String depNum, String depSeat, String arrName, String arrAdd, String arrDate, String arrTime, double flightCost, String flightNotes, String depComp, double flightBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Flight').collection('List').doc(depName).update({
       'name': depName,
       'date': depDate,
@@ -167,10 +164,7 @@ class FirestoreService {
       'num': depNum,
       'arrName': arrName,
       'arrAddress': arrAdd,
-      'arrSeat': arrSeat,
-      'arrNum': arrNum,
       'depComp': depComp,
-      'arrComp': arrComp,
       'budget': flightBudget
     });
   }

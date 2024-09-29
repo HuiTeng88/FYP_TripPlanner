@@ -105,7 +105,7 @@ class _CarEditState extends State<CarEdit> {
     if (carBudgetController.text.isNotEmpty) {
       try {
         budget = double.parse(carBudgetController.text);
-        if (budget <= 0) {
+        if (budget < 0) {
           errorMsg('Please enter a valid number for the budget.');
           return;
         }
@@ -146,7 +146,7 @@ class _CarEditState extends State<CarEdit> {
       await firestoreService.updateNewCar(
         user.email!,
         widget.tripName,
-        pickNameController.text,
+        carAgencyController.text,
         pickDateController.text,
         pickTimeController.text,
         dropDateController.text,
@@ -156,7 +156,7 @@ class _CarEditState extends State<CarEdit> {
         cost,
         carNotesController.text,
         budget,
-        carAgencyController.text,
+        pickNameController.text,
         dropNameController.text,
         dropAddController.text,
         carPlateController.text,
@@ -763,6 +763,41 @@ class _CarEditState extends State<CarEdit> {
                   hintText: 'Enter Budget',
                   obscureText: false,
                   inputType: TextInputType.number,
+                ),
+                const SizedBox(height: 30),
+                const Text(
+                  'Cost : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Confirmation input field
+                MyTextField(
+                  controller: carCostController,
+                  hintText: 'Enter Cost',
+                  obscureText: false,
+                  inputType: TextInputType.number,
+                ),
+
+                const SizedBox(height: 30),
+                const Text(
+                  'Notes : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Confirmation input field
+                MyTextField(
+                  controller: carNotesController,
+                  hintText: 'Enter notes',
+                  obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const Padding(

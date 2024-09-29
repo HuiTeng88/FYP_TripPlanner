@@ -4,11 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/checklist/checklist.dart';
 import 'package:fyp/pages/trip/trip_detail.dart';
-import 'package:fyp/pages/trip_activities/accom_details.dart';
-import 'package:fyp/pages/trip_activities/activity_details.dart';
-import 'package:fyp/pages/trip_activities/car_details.dart';
-import 'package:fyp/pages/trip_activities/flight_details.dart';
-import 'package:fyp/pages/trip_activities/restaurant_details.dart';
 import 'package:intl/intl.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -36,11 +31,26 @@ class Budget extends StatefulWidget {
   State<Budget> createState() => _BudgetState();
 }
 
+extension StringExtension on String {
+  String capitalize() {
+    if (this.isEmpty) return this;
+    return this[0].toUpperCase() + this.substring(1).toLowerCase();
+  }
+}
+
 class _BudgetState extends State<Budget> {
   final FirestoreService firestoreService = FirestoreService();
   final User? user = FirebaseAuth.instance.currentUser;
 
   double totalSpent = 0.0;
+  bool showTotalByCategory = false;
+  Map<String, double> totalByCategory = {
+    'restaurant': 0.0,
+    'flight': 0.0,
+    'activity': 0.0,
+    'accommodation': 0.0,
+    'car rental': 0.0,
+  };
 
   String formatDate(String date) {
     DateTime parsedDate = DateTime.parse(date);
@@ -142,6 +152,8 @@ class _BudgetState extends State<Budget> {
                 const SizedBox(height: 10),
                 Text('$formattedStartDate - $formattedEndDate', style: const TextStyle(fontSize: 18)),
                 const SizedBox(height: 10),
+                Text('Total Budget : ${widget.currency} ${widget.budget}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 10),
               ],
             ),
           ),
@@ -171,6 +183,7 @@ class _BudgetState extends State<Budget> {
 
                 // Reset totalSpent for each new build
                 totalSpent = 0.0;
+                totalByCategory.clear();
 
                 // Extract and compute costs
                 final combinedList = [
@@ -180,6 +193,13 @@ class _BudgetState extends State<Budget> {
                   ..._extractEntries(accoSnapshots!, 'accommodation'),
                   ..._extractEntries(carSnapshots!, 'car rental'),
                 ];
+
+                for (var entry in combinedList) {
+                  final category = entry['type'];
+                  if (category != null) {
+                    totalByCategory[category] = (totalByCategory[category] ?? 0) + entry['cost'];
+                  }
+                }
 
                 // Group by date
                 final Map<String, List<Map<String, dynamic>>> groupedEntries = {};
@@ -203,16 +223,7 @@ class _BudgetState extends State<Budget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Display budget information once
-                      if (widget.budget != null) ...[
-                        Text(
-                          'Total Budget: ${widget.currency} ${widget.budget}',
-                          style: const TextStyle(
-                            color: Color.fromARGB(255, 79, 150, 51),
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
+                      ...[
                         Text(
                           "Spent: ${widget.currency} ${totalSpent.toStringAsFixed(2)}",
                           style: const TextStyle(
@@ -296,6 +307,69 @@ class _BudgetState extends State<Budget> {
                           },
                         ),
                       ),
+                      GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            showTotalByCategory = !showTotalByCategory; // Toggle the visibility
+                          });
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 10.0, right: 15),
+                          child: Container(
+                            padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                            color: const Color.fromARGB(255, 211, 211, 211),
+                            alignment: Alignment.centerLeft,
+                            child: const Text(
+                              'Display Expenses Category ',
+                              style: TextStyle(
+                                color: Color.fromARGB(255, 87, 87, 87),
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (showTotalByCategory)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: totalByCategory.entries.map((entry) {
+                            IconData categoryIcon;
+                            switch (entry.key) {
+                              case 'restaurant':
+                                categoryIcon = Icons.restaurant;
+                                break;
+                              case 'flight':
+                                categoryIcon = Icons.flight;
+                                break;
+                              case 'activity':
+                                categoryIcon = Icons.directions_walk;
+                                break;
+                              case 'accommodation':
+                                categoryIcon = Icons.bed;
+                                break;
+                              case 'car rental':
+                                categoryIcon = Icons.directions_car;
+                                break;
+                              default:
+                                categoryIcon = Icons.attach_money;
+                            }
+
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 5.0),
+                              child: Row(
+                                children: [
+                                  Icon(categoryIcon, size: 24),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    '${entry.key.capitalize()} Total: ${widget.currency} ${entry.value.toStringAsFixed(2)}',
+                                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                        ),
                     ],
                   ),
                 );
@@ -311,7 +385,7 @@ class _BudgetState extends State<Budget> {
   List<Map<String, dynamic>> _extractEntries(QuerySnapshot snapshot, String type) {
     return snapshot.docs.map((doc) {
       final cost = doc['cost'];
-      totalSpent += cost; // Add to total spent
+      totalSpent += cost;
       return {
         'type': type,
         'name': doc['name'],

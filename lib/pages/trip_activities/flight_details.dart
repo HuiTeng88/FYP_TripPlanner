@@ -15,13 +15,10 @@ class FlightDetails extends StatefulWidget {
   String depAdd;
   String arrAdd;
   String depComp;
-  String arrComp;
   String depNum;
-  String arrNum;
   String depTime;
   String arrTime;
   String depSeat;
-  String arrSeat;
   String depDate;
   String arrDate;
   double flightCost;
@@ -39,13 +36,10 @@ class FlightDetails extends StatefulWidget {
     required this.depAdd,
     required this.arrAdd,
     required this.depComp,
-    required this.arrComp,
     required this.depNum,
-    required this.arrNum,
     required this.depTime,
     required this.arrTime,
     required this.depSeat,
-    required this.arrSeat,
     required this.depDate,
     required this.arrDate,
     required this.flightCost,
@@ -90,10 +84,7 @@ class _FlightDetailsState extends State<FlightDetails> {
       'num': data['num'] ?? widget.depNum,
       'arrName': data['arrName'] ?? widget.arrName,
       'arrAddress': data['arrAddress'] ?? widget.arrAdd,
-      'arrSeat': data['arrSeat'] ?? widget.arrSeat,
-      'arrNum': data['arrNum'] ?? widget.arrNum,
       'depComp': data['depComp'] ?? widget.depComp,
-      'arrComp': data['arrComp'] ?? widget.arrComp,
       'budget': data['budget'] ?? widget.flightBudget,
     };
   }
@@ -128,10 +119,7 @@ class _FlightDetailsState extends State<FlightDetails> {
           depNum: widget.depNum,
           arrName: widget.arrName,
           arrAdd: widget.arrAdd,
-          arrSeat: widget.arrSeat,
-          arrNum: widget.arrNum,
           depComp: widget.depComp,
-          arrComp: widget.arrComp,
           flightBudget: widget.flightBudget,
         ),
       ),
@@ -151,10 +139,7 @@ class _FlightDetailsState extends State<FlightDetails> {
         widget.depNum = updatedData['num'] ?? widget.depNum;
         widget.arrName = updatedData['arrName'] ?? widget.arrName;
         widget.arrAdd = updatedData['arrAddress'] ?? widget.arrAdd;
-        widget.arrSeat = updatedData['arrSeat'] ?? widget.arrSeat;
-        widget.arrNum = updatedData['arrNum'] ?? widget.arrNum;
         widget.depComp = updatedData['depComp'] ?? widget.depComp;
-        widget.arrComp = updatedData['arrComp'] ?? widget.arrComp;
         widget.flightBudget = updatedData['budget'] ?? widget.flightBudget;
       });
       await fetchFlightData();

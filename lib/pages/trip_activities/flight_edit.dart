@@ -15,13 +15,10 @@ class FlightEdit extends StatefulWidget {
   final String depAdd;
   final String arrAdd;
   final String depComp;
-  final String arrComp;
   final String depNum;
-  final String arrNum;
   final String depTime;
   final String arrTime;
   final String depSeat;
-  final String arrSeat;
   final String depDate;
   final String arrDate;
   final double flightCost;
@@ -38,13 +35,10 @@ class FlightEdit extends StatefulWidget {
     required this.depAdd,
     required this.arrAdd,
     required this.depComp,
-    required this.arrComp,
     required this.depNum,
-    required this.arrNum,
     required this.depTime,
     required this.arrTime,
     required this.depSeat,
-    required this.arrSeat,
     required this.depDate,
     required this.arrDate,
     required this.flightCost,
@@ -64,13 +58,10 @@ class _FlightEditState extends State<FlightEdit> {
   final depAddController = TextEditingController();
   final arrAddController = TextEditingController();
   final depCompController = TextEditingController();
-  final arrCompController = TextEditingController();
   final depNumController = TextEditingController();
-  final arrNumController = TextEditingController();
   final depTimeController = TextEditingController();
   final arrTimeController = TextEditingController();
   final depSeatController = TextEditingController();
-  final arrSeatController = TextEditingController();
   final depDateController = TextEditingController();
   final arrDateController = TextEditingController();
   final flightCostController = TextEditingController();
@@ -85,13 +76,10 @@ class _FlightEditState extends State<FlightEdit> {
     depAddController.text = widget.depAdd;
     arrAddController.text = widget.arrAdd;
     depCompController.text = widget.depComp;
-    arrCompController.text = widget.arrComp;
     depNumController.text = widget.depNum;
-    arrNumController.text = widget.arrNum;
     depTimeController.text = widget.depTime;
     arrTimeController.text = widget.arrTime;
     depSeatController.text = widget.depSeat;
-    arrSeatController.text = widget.arrSeat;
     depDateController.text = widget.depDate;
     arrDateController.text = widget.arrDate;
     flightCostController.text = widget.flightCost.toString();
@@ -137,7 +125,7 @@ class _FlightEditState extends State<FlightEdit> {
     if (flightBudgetController.text.isNotEmpty) {
       try {
         budget = double.parse(flightBudgetController.text);
-        if (budget <= 0) {
+        if (budget < 0) {
           errorMsg('Please enter a valid number for the budget.');
           return;
         }
@@ -161,18 +149,13 @@ class _FlightEditState extends State<FlightEdit> {
         arrAddController.text,
         arrDateController.text,
         arrTimeController.text,
-        arrNumController.text,
-        arrSeatController.text,
         cost,
         flightNotesController.text,
         depCompController.text,
-        arrCompController.text,
         budget,
       );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Flight saved successfully!')),
-      );
+      
 
       Navigator.pop(context, {
         'depName': depNameController.text,
@@ -187,10 +170,7 @@ class _FlightEditState extends State<FlightEdit> {
         'depNum': depNumController.text,
         'arrName': arrNameController.text,
         'arrAdd': arrAddController.text,
-        'arrSeat': arrSeatController.text,
-        'arrNum': arrNumController.text,
         'depComp': depCompController.text,
-        'arrComp': arrCompController.text,
         'flightBudget': flightBudgetController.text,
       });
     } catch (e) {
@@ -333,10 +313,7 @@ class _FlightEditState extends State<FlightEdit> {
                   'depNum': depNumController.text,
                   'arrName': arrNameController.text,
                   'arrAdd': arrAddController.text,
-                  'arrSeat': arrSeatController.text,
-                  'arrNum': arrNumController.text,
                   'depComp': depCompController.text,
-                  'arrComp': arrCompController.text,
                   'flightBudget': flightBudgetController.text,
                 });
               },
@@ -754,68 +731,8 @@ class _FlightEditState extends State<FlightEdit> {
                   ],
                 ),
 
-                const SizedBox(height: 30),
-
-                // Address
-                const Text(
-                  'Airline : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Address input field
-                MyTextField(
-                  controller: arrCompController,
-                  hintText: 'Airline Company',
-                  obscureText: false,
-                  inputType: TextInputType.text,
-                ),
-
-                const SizedBox(height: 30),
-
-                // Phone number
-                const Row(
-                  children: [
-                    Text(
-                      'Flight Number : ',
-                      style: TextStyle(
-                        color: Color.fromARGB(255, 87, 87, 87),
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(width: 60),
-                    Text(
-                      'Seat(s) : ',
-                      style: TextStyle(
-                        color: Color.fromARGB(255, 87, 87, 87),
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 10),
-
-                Row(
-                  children: [
-                    Shorttextfield(
-                      controller: arrNumController,
-                      hintText: 'Flight No.',
-                      obscureText: false,
-                    ),
-                    const SizedBox(width: 30),
-                    // Phone number input field
-                    Shorttextfield(
-                      controller: arrSeatController,
-                      hintText: 'Seat(s) No.',
-                      obscureText: false,
-                    ),
-                  ],
-                ),
+                
+                
 
                 const SizedBox(height: 30),
 

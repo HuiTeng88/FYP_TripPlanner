@@ -45,6 +45,8 @@ class _TripDetailState extends State<TripDetail> {
   final User? user = FirebaseAuth.instance.currentUser;
   String getSafeValue(String? value) => value ?? '';
 
+  double totalSpent = 0.0;
+
   Future<void> deleteTrip() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
@@ -237,119 +239,79 @@ class _TripDetailState extends State<TripDetail> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Container(
-              padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
-              color: const Color.fromARGB(255, 220, 220, 220),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Icon(
-                    Icons.pin_drop_outlined,
-                    size: 40,
-                    color: Colors.grey[800],
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => Budget(
-                            tripName: widget.tripName,
-                            destination: widget.destination,
-                            startDate: widget.startDate,
-                            endDate: widget.endDate,
-                            description: widget.description,
-                            currency: widget.currency,
-                            budget: widget.budget,
-                          ),
-                        ),
-                      );
-                    },
-                    child: Icon(
-                      Icons.attach_money,
-                      size: 40,
-                      color: Colors.grey[800],
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => Checklist(
-                            tripName: widget.tripName,
-                            destination: widget.destination,
-                            startDate: widget.startDate,
-                            endDate: widget.endDate,
-                            description: widget.description,
-                            currency: widget.currency,
-                            budget: widget.budget,
-                          ),
-                        ),
-                      );
-                    },
-                    child: Icon(
-                      Icons.playlist_add_check,
-                      size: 40,
-                      color: Colors.grey[800],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Text(
-              "${widget.tripName}, ${widget.destination}",
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 24,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              '$formattedStartDate - $formattedEndDate',
-              style: const TextStyle(fontSize: 18),
-            ),
-            const SizedBox(height: 10),
-            Row(
+          Container(
+            padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+            color: const Color.fromARGB(255, 220, 220, 220),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                const Text(
-                  'Total: ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                const Icon(
+                  Icons.pin_drop_outlined,
+                  size: 40,
+                  color: Colors.grey,
+                ),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => Budget(
+                          tripName: widget.tripName,
+                          destination: widget.destination,
+                          startDate: widget.startDate,
+                          endDate: widget.endDate,
+                          description: widget.description,
+                          currency: widget.currency,
+                          budget: widget.budget,
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Icon(
+                    Icons.attach_money,
+                    size: 40,
+                    color: Colors.grey,
                   ),
                 ),
-                Text(
-                  "${widget.currency} ${widget.budget}",
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => Checklist(
+                          tripName: widget.tripName,
+                          destination: widget.destination,
+                          startDate: widget.startDate,
+                          endDate: widget.endDate,
+                          description: widget.description,
+                          currency: widget.currency,
+                          budget: widget.budget,
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Icon(
+                    Icons.playlist_add_check,
+                    size: 40,
+                    color: Colors.grey,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
-            const Text(
-              'Spent:',
-              style: TextStyle(
-                color: Color.fromARGB(255, 243, 40, 40),
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("${widget.tripName}, ${widget.destination}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 24)),
+                const SizedBox(height: 10),
+                Text('$formattedStartDate - $formattedEndDate', style: const TextStyle(fontSize: 18)),
+                const SizedBox(height: 10),
+                Text('Total Budget : ${widget.currency} ${widget.budget}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 10),
+              ],
             ),
-            const SizedBox(height: 10),
-            const Text(
-              'Left:',
-              style: TextStyle(
-                color: Color.fromARGB(255, 79, 150, 51),
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 10),
           ),
           Expanded(
             child: StreamBuilder<List<QuerySnapshot>>(
@@ -365,7 +327,6 @@ class _TripDetailState extends State<TripDetail> {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                // Check if snapshots are not null
                 final restaurantSnapshots = snapshots.data?[0];
                 final flightSnapshots = snapshots.data?[1];
                 final activitySnapshots = snapshots.data?[2];
@@ -478,6 +439,15 @@ class _TripDetailState extends State<TripDetail> {
                   ...carEntries,
                 ];
 
+                for (var entry in combinedList) {
+                  final cost = entry['cost'];
+                  if (cost is double) {
+                    totalSpent += cost; // Add up only if it's a double
+                  } else if (cost is String) {
+                    totalSpent += double.tryParse(cost) ?? 0.0; // Attempt to parse if it's a string
+                  }
+                }
+
                 // Group by date
                 final Map<String, List<Map<String, dynamic>>> groupedEntries = {};
                 for (var entry in combinedList) {
@@ -493,193 +463,224 @@ class _TripDetailState extends State<TripDetail> {
                 // Sort dates
                 final sortedDates = groupedEntries.keys.toList()..sort((a, b) => DateTime.parse(a).compareTo(DateTime.parse(b)));
 
-                return ListView.builder(
-                  itemCount: sortedDates.length,
-                  itemBuilder: (context, index) {
-                    final date = sortedDates[index];
-                    final entries = groupedEntries[date]!;
-
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(5.0),
-                          child: Text(
-                            DateFormat('EEE, dd MMM yyyy').format(DateTime.parse(date)),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 22,
-                              color: Colors.black87,
-                            ),
+                return Padding(
+                  padding: const EdgeInsets.only(left: 16.0, bottom: 16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Display budget information once
+                      ...[
+                        Text(
+                          "Spent: ${widget.currency} ${totalSpent.toStringAsFixed(2)}",
+                          style: const TextStyle(
+                            color: Color.fromARGB(255, 243, 40, 40),
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        ...entries.map((entry) {
-                          IconData icon;
-                          VoidCallback onTap;
-
-                          switch (entry['type']) {
-                            case 'flight':
-                              icon = Icons.flight;
-                              onTap = () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => FlightDetails(
-                                      userEmail: user!.email!,
-                                      tripName: widget.tripName,
-                                      startDate: widget.startDate,
-                                      endDate: widget.endDate,
-                                      depName: entry['name'] ?? '',
-                                      depDate: entry['date'] ?? '',
-                                      depTime: entry['time'] ?? '',
-                                      arrDate: entry['endDate'] ?? '',
-                                      arrTime: entry['endTime'] ?? '',
-                                      depAdd: entry['address'] ?? '',
-                                      flightCost: entry['cost'] ?? '',
-                                      flightNotes: entry['notes'] ?? '',
-                                      depSeat: entry['seat'] ?? '',
-                                      depNum: entry['num'] ?? '',
-                                      arrName: entry['arrName'] ?? '',
-                                      arrAdd: entry['arrAddress'] ?? '',
-                                      arrSeat: entry['arrSeat'] ?? '',
-                                      arrNum: entry['arrNum'] ?? '',
-                                      depComp: entry['depComp'] ?? '',
-                                      arrComp: entry['arrComp'] ?? '',
-                                      flightBudget: entry['budget'] ?? '',
-                                    ),
-                                  ),
-                                );
-                              };
-                              break;
-                            case 'restaurant':
-                              icon = Icons.restaurant;
-                              onTap = () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => RestaurantDetails(
-                                      userEmail: user!.email!,
-                                      tripName: widget.tripName,
-                                      startDate: widget.startDate,
-                                      endDate: widget.endDate,
-                                      restName: entry['name'] ?? '',
-                                      restStartDate: entry['date'] ?? '',
-                                      restStartTime: entry['time'] ?? '',
-                                      restEndDate: entry['endDate'] ?? '',
-                                      restEndTime: entry['endTime'] ?? '',
-                                      restAddress: entry['address'] ?? '',
-                                      restConf: entry['confirmation'] ?? '',
-                                      restCost: entry['cost'] ?? '',
-                                      restNotes: entry['notes'] ?? '',
-                                      restBudget: entry['budget'] ?? '',
-                                    ),
-                                  ),
-                                );
-                              };
-                              break;
-                            case 'activity':
-                              icon = Icons.directions_walk;
-                              onTap = () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => ActivityDetails(
-                                      userEmail: user!.email!,
-                                      tripName: widget.tripName,
-                                      startDate: widget.startDate,
-                                      endDate: widget.endDate,
-                                      actName: entry['name'] ?? '',
-                                      actPlace: entry['place'] ?? '',
-                                      actStartDate: entry['date'] ?? '',
-                                      actStartTime: entry['time'] ?? '',
-                                      actEndDate: entry['endDate'] ?? '',
-                                      actEndTime: entry['endTime'] ?? '',
-                                      actAddress: entry['address'] ?? '',
-                                      actConf: entry['confirmation'] ?? '',
-                                      actCost: entry['cost'] ?? '',
-                                      actNotes: entry['notes'] ?? '',
-                                      actBudget: entry['budget'] ?? '',
-                                    ),
-                                  ),
-                                );
-                              };
-                              break;
-
-                            case 'accommodation':
-                              icon = Icons.bed;
-                              onTap = () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => AccomDetails(
-                                      userEmail: user!.email!,
-                                      tripName: widget.tripName,
-                                      startDate: widget.startDate,
-                                      endDate: widget.endDate,
-                                      accoName: entry['name'] ?? '',
-                                      accoStartDate: entry['date'] ?? '',
-                                      accoStartTime: entry['time'] ?? '',
-                                      accoEndDate: entry['endDate'] ?? '',
-                                      accoEndTime: entry['endTime'] ?? '',
-                                      accoAdd: entry['address'] ?? '',
-                                      accoConf: entry['confirmation'] ?? '',
-                                      accoCost: entry['cost'] ?? '',
-                                      accoNotes: entry['notes'] ?? '',
-                                      accoBudget: entry['budget'] ?? '',
-                                    ),
-                                  ),
-                                );
-                              };
-                              break;
-
-                            case 'car':
-                              icon = Icons.directions_car;
-                              onTap = () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => CarDetails(
-                                      userEmail: user!.email!,
-                                      tripName: widget.tripName,
-                                      startDate: widget.startDate,
-                                      endDate: widget.endDate,
-                                      carAgency: entry['name'] ?? '',
-                                      pickDate: entry['date'] ?? '',
-                                      pickTime: entry['time'] ?? '',
-                                      dropDate: entry['endDate'] ?? '',
-                                      dropTime: entry['endTime'] ?? '',
-                                      pickAdd: entry['address'] ?? '',
-                                      carConf: entry['confirmation'] ?? '',
-                                      carCost: entry['cost'] ?? '',
-                                      carNotes: entry['notes'] ?? '',
-                                      carBudget: entry['budget'] ?? '',
-                                      pickName: entry['pickName'] ?? '',
-                                      dropName: entry['dropAdd'] ?? '',
-                                      dropAdd: entry['dropSecAdd'] ?? '',
-                                      carPlate: entry['carPlate'] ?? '',
-                                      carType: entry['carType'] ?? '',
-                                    ),
-                                  ),
-                                );
-                              };
-                              break;
-
-                            default:
-                              icon = Icons.event;
-                              onTap = () {};
-                          }
-
-                          return _buildTimelineEntry(
-                            time: entry['time'] ?? '',
-                            icon: icon,
-                            title: entry['name'] ?? '',
-                            description: entry['address'] ?? '',
-                            onTap: onTap,
-                          );
-                        }).toList(),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Left: ${widget.currency} ${(widget.budget - totalSpent).toStringAsFixed(2)}',
+                          style: TextStyle(
+                            color: (widget.budget - totalSpent) < 0
+                                ? const Color.fromARGB(255, 243, 40, 40) // Red color if negative
+                                : const Color.fromARGB(255, 79, 150, 51), // Green color if positive or zero
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
                       ],
-                    );
-                  },
+
+                      Expanded(
+                        child: ListView.builder(
+                          itemCount: sortedDates.length,
+                          itemBuilder: (context, index) {
+                            final date = sortedDates[index];
+                            final entries = groupedEntries[date]!;
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(5.0),
+                                  child: Text(
+                                    DateFormat('EEE, dd MMM yyyy').format(DateTime.parse(date)),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 22,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ),
+                                ...entries.map((entry) {
+                                  IconData icon;
+                                  VoidCallback onTap;
+
+                                  switch (entry['type']) {
+                                    case 'flight':
+                                      icon = Icons.flight;
+                                      onTap = () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => FlightDetails(
+                                              userEmail: user!.email!,
+                                              tripName: widget.tripName,
+                                              startDate: widget.startDate,
+                                              endDate: widget.endDate,
+                                              depName: entry['name'] ?? '',
+                                              depDate: entry['date'] ?? '',
+                                              depTime: entry['time'] ?? '',
+                                              arrDate: entry['endDate'] ?? '',
+                                              arrTime: entry['endTime'] ?? '',
+                                              depAdd: entry['address'] ?? '',
+                                              flightCost: entry['cost'] ?? '',
+                                              flightNotes: entry['notes'] ?? '',
+                                              depSeat: entry['seat'] ?? '',
+                                              depNum: entry['num'] ?? '',
+                                              arrName: entry['arrName'] ?? '',
+                                              arrAdd: entry['arrAddress'] ?? '',
+                                              depComp: entry['depComp'] ?? '',
+                                              flightBudget: entry['budget'] ?? '',
+                                            ),
+                                          ),
+                                        );
+                                      };
+                                      break;
+                                    case 'restaurant':
+                                      icon = Icons.restaurant;
+                                      onTap = () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => RestaurantDetails(
+                                              userEmail: user!.email!,
+                                              tripName: widget.tripName,
+                                              startDate: widget.startDate,
+                                              endDate: widget.endDate,
+                                              restName: entry['name'] ?? '',
+                                              restStartDate: entry['date'] ?? '',
+                                              restStartTime: entry['time'] ?? '',
+                                              restEndDate: entry['endDate'] ?? '',
+                                              restEndTime: entry['endTime'] ?? '',
+                                              restAddress: entry['address'] ?? '',
+                                              restConf: entry['confirmation'] ?? '',
+                                              restCost: entry['cost'] ?? '',
+                                              restNotes: entry['notes'] ?? '',
+                                              restBudget: entry['budget'] ?? '',
+                                            ),
+                                          ),
+                                        );
+                                      };
+                                      break;
+                                    case 'activity':
+                                      icon = Icons.directions_walk;
+                                      onTap = () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => ActivityDetails(
+                                              userEmail: user!.email!,
+                                              tripName: widget.tripName,
+                                              startDate: widget.startDate,
+                                              endDate: widget.endDate,
+                                              actName: entry['name'] ?? '',
+                                              actPlace: entry['place'] ?? '',
+                                              actStartDate: entry['date'] ?? '',
+                                              actStartTime: entry['time'] ?? '',
+                                              actEndDate: entry['endDate'] ?? '',
+                                              actEndTime: entry['endTime'] ?? '',
+                                              actAddress: entry['address'] ?? '',
+                                              actConf: entry['confirmation'] ?? '',
+                                              actCost: entry['cost'] ?? '',
+                                              actNotes: entry['notes'] ?? '',
+                                              actBudget: entry['budget'] ?? '',
+                                            ),
+                                          ),
+                                        );
+                                      };
+                                      break;
+
+                                    case 'accommodation':
+                                      icon = Icons.bed;
+                                      onTap = () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => AccomDetails(
+                                              userEmail: user!.email!,
+                                              tripName: widget.tripName,
+                                              startDate: widget.startDate,
+                                              endDate: widget.endDate,
+                                              accoName: entry['name'] ?? '',
+                                              accoStartDate: entry['date'] ?? '',
+                                              accoStartTime: entry['time'] ?? '',
+                                              accoEndDate: entry['endDate'] ?? '',
+                                              accoEndTime: entry['endTime'] ?? '',
+                                              accoAdd: entry['address'] ?? '',
+                                              accoConf: entry['confirmation'] ?? '',
+                                              accoCost: entry['cost'] ?? '',
+                                              accoNotes: entry['notes'] ?? '',
+                                              accoBudget: entry['budget'] ?? '',
+                                            ),
+                                          ),
+                                        );
+                                      };
+                                      break;
+
+                                    case 'car':
+                                      icon = Icons.directions_car;
+                                      onTap = () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => CarDetails(
+                                              userEmail: user!.email!,
+                                              tripName: widget.tripName,
+                                              startDate: widget.startDate,
+                                              endDate: widget.endDate,
+                                              carAgency: entry['name'] ?? '',
+                                              pickDate: entry['date'] ?? '',
+                                              pickTime: entry['time'] ?? '',
+                                              dropDate: entry['endDate'] ?? '',
+                                              dropTime: entry['endTime'] ?? '',
+                                              pickAdd: entry['address'] ?? '',
+                                              carConf: entry['confirmation'] ?? '',
+                                              carCost: entry['cost'] ?? '',
+                                              carNotes: entry['notes'] ?? '',
+                                              carBudget: entry['budget'] ?? '',
+                                              pickName: entry['pickName'] ?? '',
+                                              dropName: entry['dropAdd'] ?? '',
+                                              dropAdd: entry['dropSecAdd'] ?? '',
+                                              carPlate: entry['carPlate'] ?? '',
+                                              carType: entry['carType'] ?? '',
+                                            ),
+                                          ),
+                                        );
+                                      };
+                                      break;
+
+                                    default:
+                                      icon = Icons.event;
+                                      onTap = () {};
+                                  }
+
+                                  return _buildTimelineEntry(
+                                    time: entry['time'] ?? '',
+                                    icon: icon,
+                                    title: entry['name'] ?? '',
+                                    description: entry['address'] ?? '',
+                                    onTap: onTap,
+                                  );
+                                }).toList(),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                 );
               },
             ),
