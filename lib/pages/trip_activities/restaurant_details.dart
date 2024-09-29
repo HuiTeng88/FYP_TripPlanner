@@ -161,9 +161,16 @@ class _RestaurantDetailsState extends State<RestaurantDetails> {
       DateTime parsedDate = inputFormat.parse(date);
       return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
     } catch (e) {
-      // Handle the parsing error or log it
-      print('Date parsing error: $e');
       return 'Invalid Date';
+    }
+  }
+
+  String formatTime(String time) {
+    try {
+      DateTime parsedTime = DateFormat('HH:mm:ss').parse(time); // Parse the time (modify the pattern if needed)
+      return DateFormat('HH:mm').format(parsedTime); // Format to hh:mm
+    } catch (e) {
+      return time; // Return original string if parsing fails
     }
   }
 
@@ -213,7 +220,7 @@ class _RestaurantDetailsState extends State<RestaurantDetails> {
             padding: EdgeInsets.only(top: 30.0, right: 10.0),
             child: Row(
               children: [
-                Icon(Icons.directions_walk, size: 30),
+                Icon(Icons.restaurant, size: 30),
                 SizedBox(width: 10),
                 Text(
                   'Details',
@@ -241,6 +248,9 @@ class _RestaurantDetailsState extends State<RestaurantDetails> {
           final data = snapshot.data!;
 
           String formattedDate = formatDate(data['date'] ?? '');
+          String formattedEndDate = formatDate(data['endDate'] ?? '');
+          String formattedTime = formatTime(data['time'] ?? '');
+          String formattedEndTime = formatTime(data['endTime'] ?? '');
 
           return SafeArea(
             child: SingleChildScrollView(
@@ -250,34 +260,22 @@ class _RestaurantDetailsState extends State<RestaurantDetails> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 20),
-                    Text(
-                      data['name'] ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
-                    ),
-                    Text(
-                      data['address'] ?? '',
-                      style: const TextStyle(fontSize: 25),
-                    ),
-                    Text(
-                      formattedDate,
-                      style: const TextStyle(fontSize: 20),
-                    ),
-                    Row(
-                      children: [
-                        const Text('Confirmation : '),
-                        Text(
-                          data['confirmation'] ?? '',
-                          style: const TextStyle(fontSize: 20),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      data['time'] ?? '',
-                      style: const TextStyle(fontSize: 20),
-                    ),
-                    Text(
-                      data['name'] ?? '',
-                      style: const TextStyle(fontSize: 20),
+                    Center(
+                      child: Column(
+                        children: [
+                          const Text('Start :', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
+                          Text(data['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
+                          Text(data['address'] ?? ''),
+                          Text('$formattedDate -- $formattedTime', style: const TextStyle(fontSize: 18)),
+                          const Padding(
+                            padding: EdgeInsets.all(18.0),
+                            child: Icon(Icons.restaurant),
+                          ),
+                          const Text('End :', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
+                          Text('$formattedEndDate -- $formattedEndTime', style: const TextStyle(fontSize: 18)),
+                          const SizedBox(height: 10),
+                        ],
+                      ),
                     ),
                     Container(
                       padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
@@ -292,6 +290,46 @@ class _RestaurantDetailsState extends State<RestaurantDetails> {
                         ),
                       ),
                     ),
+                    Row(
+                      children: [
+                        const Text('#Confirmation : '),
+                        Text(data['confirmation'] ?? '', style: const TextStyle(fontSize: 20)),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                      color: const Color.fromARGB(255, 211, 211, 211),
+                      alignment: Alignment.centerLeft,
+                      child: const Text(
+                        'Others ',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 87, 87, 87),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        const Text(
+                          'Budget',
+                          style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 87, 87, 87)),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                data['budget'] != null ? data['budget'].toStringAsFixed(2) : '0.00',
+                                style: const TextStyle(fontSize: 20),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 10),
                     Row(
                       children: [
@@ -304,8 +342,8 @@ class _RestaurantDetailsState extends State<RestaurantDetails> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                data['cost'] ?? '',
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
+                                data['cost'] != null ? data['cost'].toStringAsFixed(2) : '0.00',
+                                style: const TextStyle(fontSize: 20),
                               ),
                             ],
                           ),
@@ -317,9 +355,9 @@ class _RestaurantDetailsState extends State<RestaurantDetails> {
                       'Notes',
                       style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 87, 87, 87)),
                     ),
-                    Text(
-                      data['notes'] ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.red),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                      child: Text(data['notes'] ?? ''),
                     ),
                   ],
                 ),

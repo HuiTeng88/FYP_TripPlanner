@@ -39,7 +39,11 @@ class _AccomNewState extends State<AccomNew> {
   final accoBudgetController = TextEditingController();
 
   Future<void> _save() async {
-    // Continue with saving the data if all checks pass
+    double? budget = double.tryParse(accoBudgetController.text);
+    double? cost = double.tryParse(accoCostController.text);
+    cost ??= 0;
+    budget ??= 0;
+
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       errorMsg("User not authenticated.");
@@ -71,7 +75,6 @@ class _AccomNewState extends State<AccomNew> {
     }
 
     if (accoBudgetController.text.isNotEmpty) {
-      double? budget;
       try {
         budget = double.parse(accoBudgetController.text);
         if (budget <= 0) {
@@ -95,23 +98,12 @@ class _AccomNewState extends State<AccomNew> {
         accoEndTimeController.text,
         accoAddController.text,
         accoConfController.text,
-        accoCostController.text as double,
+        cost,
         accoNotesController.text,
-        accoBudgetController.text as double,
+        budget,
       );
 
-      Navigator.pop(context, {
-        'accoName': accoNameController.text,
-        'accoStartDate': accoStartDateController.text,
-        'accoStartTime': accoStartTimeController.text,
-        'accoEndDate': accoEndDateController.text,
-        'accoEndTime': accoEndTimeController.text,
-        'accoAddress': accoAddController.text,
-        'accoCost': accoCostController.text,
-        'accoNotes': accoNotesController.text,
-        'accoConf': accoConfController.text,
-        'accoBudget': accoBudgetController.text,
-      });
+      Navigator.pop(context);
     } catch (e) {
       errorMsg('Failed to save accomaodation');
     }
@@ -259,7 +251,7 @@ class _AccomNewState extends State<AccomNew> {
                 color: Colors.black,
               ),
               onPressed: () {
-                Navigator.pop(context); 
+                Navigator.pop(context);
               },
             ),
           ),
@@ -353,6 +345,24 @@ class _AccomNewState extends State<AccomNew> {
                       TextPosition(offset: accoNameController.text.length),
                     );
                   },
+                ),
+
+                const SizedBox(height: 40),
+                const Text(
+                  'Address : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Address input field
+                MyTextField(
+                  controller: accoAddController,
+                  hintText: 'Address',
+                  obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 40),
@@ -473,25 +483,6 @@ class _AccomNewState extends State<AccomNew> {
                   ],
                 ),
 
-                const SizedBox(height: 40),
-
-                // Address
-                const Text(
-                  'Address : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Address input field
-                MyTextField(
-                  controller: accoAddController,
-                  hintText: 'Address',
-                  obscureText: false,
-                  inputType: TextInputType.text,
-                ),
                 const SizedBox(height: 40),
 
                 // Confirmation

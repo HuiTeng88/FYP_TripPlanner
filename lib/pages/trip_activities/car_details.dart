@@ -75,7 +75,7 @@ class _CarDetailsState extends State<CarDetails> {
 
     // Ensure the data has required fields and set defaults if not present
     return {
-      'name': data['name'] ?? widget.pickName,
+      'name': data['name'] ?? widget.carAgency,
       'date': data['date'] ?? widget.pickDate,
       'time': data['time'] ?? widget.pickTime,
       'endDate': data['endDate'] ?? widget.dropDate,
@@ -85,7 +85,7 @@ class _CarDetailsState extends State<CarDetails> {
       'cost': data['cost'] ?? widget.carCost,
       'notes': data['notes'] ?? widget.carNotes,
       'budget': data['budget'] ?? widget.carBudget,
-      'agency': data['agency'] ?? widget.carAgency,
+      'pickName': data['pickName'] ?? widget.pickName,
       'dropAdd': data['dropAdd'] ?? widget.dropName,
       'dropSecAdd': data['dropSecAdd'] ?? widget.dropAdd,
       'carPlate': data['carPlate'] ?? widget.carPlate,
@@ -132,7 +132,7 @@ class _CarDetailsState extends State<CarDetails> {
 
     if (updatedData != null && updatedData is Map<String, dynamic>) {
       setState(() {
-        widget.pickName = updatedData['name'] ?? widget.pickName;
+        widget.carAgency = updatedData['name'] ?? widget.carAgency;
         widget.pickDate = updatedData['date'] ?? widget.pickDate;
         widget.pickTime = updatedData['time'] ?? widget.pickTime;
         widget.dropDate = updatedData['endDate'] ?? widget.dropDate;
@@ -142,7 +142,7 @@ class _CarDetailsState extends State<CarDetails> {
         widget.carCost = updatedData['cost'] ?? widget.carCost;
         widget.carNotes = updatedData['notes'] ?? widget.carNotes;
         widget.carBudget = updatedData['budget'] ?? widget.carBudget;
-        widget.carAgency = updatedData['agency'] ?? widget.carAgency;
+        widget.pickName = updatedData['pickName'] ?? widget.pickName;
         widget.dropName = updatedData['dropAdd'] ?? widget.dropName;
         widget.dropAdd = updatedData['dropSecAdd'] ?? widget.dropAdd;
         widget.carPlate = updatedData['carPlate'] ?? widget.carPlate;
@@ -179,8 +179,23 @@ class _CarDetailsState extends State<CarDetails> {
   }
 
   String formatDate(String date) {
-    DateTime parsedDate = DateTime.parse(date);
-    return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
+    try {
+      // Assuming 'date' is in a format like 'yyyy-MM-dd' or 'dd-MM-yyyy'
+      DateFormat inputFormat = DateFormat('yyyy-MM-dd'); // Change format according to your date format
+      DateTime parsedDate = inputFormat.parse(date);
+      return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
+    } catch (e) {
+      return 'Invalid Date';
+    }
+  }
+
+  String formatTime(String time) {
+    try {
+      DateTime parsedTime = DateFormat('HH:mm:ss').parse(time); // Parse the time (modify the pattern if needed)
+      return DateFormat('HH:mm').format(parsedTime); // Format to hh:mm
+    } catch (e) {
+      return time; // Return original string if parsing fails
+    }
   }
 
   @override
@@ -257,6 +272,9 @@ class _CarDetailsState extends State<CarDetails> {
           final data = snapshot.data!;
 
           String formattedDate = formatDate(data['date'] ?? '');
+          String formattedEndDate = formatDate(data['endDate'] ?? '');
+          String formattedTime = formatTime(data['time'] ?? '');
+          String formattedEndTime = formatTime(data['endTime'] ?? '');
 
           return SafeArea(
             child: SingleChildScrollView(
@@ -265,57 +283,70 @@ class _CarDetailsState extends State<CarDetails> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 20),
-                    Text(
-                      data['name'] ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
+                    const SizedBox(height: 10),
+                    Center(
+                      child: Column(
+                        children: [
+                          const Text("Pick Up : ", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
+                          Text(data['pickName'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                          Text(data['address'] ?? ''),
+                          Text('$formattedDate -- $formattedTime', style: const TextStyle(fontSize: 18)),
+                          const Padding(
+                            padding: EdgeInsets.all(18.0),
+                            child: Icon(Icons.directions_car),
+                          ),
+                          const Text("Drop Off : ", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
+                          Text(data['dropAdd'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
+                          Text(data['dropSecAdd'] ?? ''),
+                          Text('$formattedEndDate -- $formattedEndTime', style: const TextStyle(fontSize: 18)),
+                          const SizedBox(height: 10),
+                        ],
+                      ),
                     ),
-                    Text(
-                      data['address'] ?? '',
-                      style: const TextStyle(fontSize: 25),
-                    ),
-                    Text(
-                      formattedDate,
-                      style: const TextStyle(fontSize: 20),
-                    ),
-                    Row(
-                      children: [
-                        const Text('Confirmation : '),
-                        Text(
-                          data['confirmation'] ?? '',
-                          style: const TextStyle(fontSize: 20),
-                        ),
-                      ],
-                    ),
-
-                    //time
-                    Row(
-                      children: [
-                        const Text('Time : '),
-                        Text(
-                          data['time'] ?? '',
-                          style: const TextStyle(fontSize: 20),
-                        ),
-                      ],
-                    ),
-
-                    //place
-                    Row(
-                      children: [
-                        const Text('Place : '),
-                        Text(
-                          data['address'] ?? '',
-                          style: const TextStyle(fontSize: 20),
-                        ),
-                      ],
-                    ),
-
                     Container(
                       padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
                       color: const Color.fromARGB(255, 211, 211, 211),
                       alignment: Alignment.centerLeft,
                       child: const Text(
-                        'Details ',
+                        "Car Details",
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 87, 87, 87),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        const Text('Rental Agency : '),
+                        Text(data['name'] ?? '', style: const TextStyle(fontSize: 20)),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        const Text('#Confirmation : '),
+                        Text(data['confirmation'] ?? '', style: const TextStyle(fontSize: 20)),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        const Text('Car Plate : '),
+                        Text(data['carPlate'] ?? '', style: const TextStyle(fontSize: 20)),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        const Text('Car Type : '),
+                        Text(data['carType'] ?? '', style: const TextStyle(fontSize: 20)),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                      color: const Color.fromARGB(255, 211, 211, 211),
+                      alignment: Alignment.centerLeft,
+                      child: const Text(
+                        'Others ',
                         style: TextStyle(
                           color: Color.fromARGB(255, 87, 87, 87),
                           fontSize: 18,
@@ -326,13 +357,24 @@ class _CarDetailsState extends State<CarDetails> {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        const Text('Budget : '),
-                        Text(
-                          data['budget'] ?? '',
-                          style: const TextStyle(fontSize: 20),
+                        const Text(
+                          'Budget',
+                          style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 87, 87, 87)),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                data['budget'] != null ? data['budget'].toStringAsFixed(2) : '0.00',
+                                style: const TextStyle(fontSize: 20),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
+                    const SizedBox(height: 10),
                     Row(
                       children: [
                         const Text(
@@ -344,8 +386,8 @@ class _CarDetailsState extends State<CarDetails> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                data['cost'] ?? '',
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
+                                data['cost'] != null ? data['cost'].toStringAsFixed(2) : '0.00',
+                                style: const TextStyle(fontSize: 20),
                               ),
                             ],
                           ),
@@ -357,9 +399,9 @@ class _CarDetailsState extends State<CarDetails> {
                       'Notes',
                       style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 87, 87, 87)),
                     ),
-                    Text(
-                      data['notes'] ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.red),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                      child: Text(data['notes'] ?? ''),
                     ),
                   ],
                 ),

@@ -37,6 +37,10 @@ class _NewTripState extends State<NewTrip> {
     if (pickedDate != null) {
       setState(() {
         startDateController.text = pickedDate.toString().split(" ")[0];
+
+        if (endDateController.text.isEmpty) {
+          endDateController.text = startDateController.text;
+        }
       });
     }
   }
@@ -57,6 +61,7 @@ class _NewTripState extends State<NewTrip> {
   }
 
   Future<void> _save() async {
+    double? budget = double.tryParse(budgetController.text);
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       errorMsg("User not authenticated.");
@@ -71,7 +76,6 @@ class _NewTripState extends State<NewTrip> {
     }
 
     if (budgetController.text.isNotEmpty) {
-      double? budget;
       try {
         budget = double.parse(budgetController.text);
         if (budget <= 0) {
@@ -93,7 +97,7 @@ class _NewTripState extends State<NewTrip> {
         startDateController.text,
         endDateController.text,
         currencyController.text,
-        budgetController.text as double,
+        budget!,
       );
       Navigator.pop(context);
     } catch (e) {
@@ -270,11 +274,11 @@ class _NewTripState extends State<NewTrip> {
                     ),
                     debounceTime: 300,
                     isLatLngRequired: true,
-                    focusNode: destinationFocusNode, 
+                    focusNode: destinationFocusNode,
                     getPlaceDetailWithLatLng: (prediction) {
                       String mainText = prediction.structuredFormatting?.mainText ?? '';
                       //String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
-                  
+
                       destinationController.text = mainText;
                       //actAddController.text = secondaryText;
                     },

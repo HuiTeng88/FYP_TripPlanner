@@ -37,9 +37,13 @@ class _RestaurantNewState extends State<RestaurantNew> {
   final restCostController = TextEditingController();
   final restNotesController = TextEditingController();
   final restBudgetController = TextEditingController();
-  
 
   Future<void> _save() async {
+    double? budget = double.tryParse(restBudgetController.text);
+    double? cost = double.tryParse(restCostController.text);
+    cost ??= 0;
+    budget ??= 0;
+
     // Check if any required fields are empty
     if (restNameController.text.isEmpty || restStartDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
@@ -73,19 +77,18 @@ class _RestaurantNewState extends State<RestaurantNew> {
     }
 
     if (restBudgetController.text.isNotEmpty) {
-        double? budget;
-        try {
-          budget = double.parse(restBudgetController.text);
-          if (budget <= 0) {
-            errorMsg('Please enter a valid number for the budget.');
-            return;
-          }
-        } catch (e) {
+      double? budget;
+      try {
+        budget = double.parse(restBudgetController.text);
+        if (budget <= 0) {
           errorMsg('Please enter a valid number for the budget.');
           return;
         }
+      } catch (e) {
+        errorMsg('Please enter a valid number for the budget.');
+        return;
       }
-
+    }
 
     try {
       await firestoreService.newRestaurant(
@@ -98,18 +101,14 @@ class _RestaurantNewState extends State<RestaurantNew> {
         restEndTimeController.text,
         restAddController.text,
         restConfController.text,
-        restCostController.text as double,
+        cost,
         restNotesController.text,
-        restBudgetController.text as double
-      );
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Restaurant saved successfully!')),
+        budget,
       );
 
       Navigator.pop(context, {
-        'restName':restNameController.text,
-        'restStartDate':restStartDateController.text,
+        'restName': restNameController.text,
+        'restStartDate': restStartDateController.text,
         'restStartTime': restStartTimeController.text,
         'restEndDate': restEndDateController.text,
         'restEndTime': restEndTimeController.text,
@@ -364,6 +363,25 @@ class _RestaurantNewState extends State<RestaurantNew> {
 
                 const SizedBox(height: 40),
 
+                const Text(
+                  'Address : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Address input field
+                MyTextField(
+                  controller: restAddController,
+                  hintText: 'Address',
+                  obscureText: false,
+                  inputType: TextInputType.text,
+                ),
+
+                const SizedBox(height: 40),
+
                 const Row(
                   children: [
                     Text(
@@ -482,25 +500,6 @@ class _RestaurantNewState extends State<RestaurantNew> {
 
                 const SizedBox(height: 40),
 
-                // Address
-                const Text(
-                  'Address : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Address input field
-                MyTextField(
-                  controller: restAddController,
-                  hintText: 'Address',
-                  obscureText: false,
-                  inputType: TextInputType.text,
-                ),
-                const SizedBox(height: 40),
-
                 // Confirmation
                 const Text(
                   '#Confirmation : ',
@@ -538,7 +537,6 @@ class _RestaurantNewState extends State<RestaurantNew> {
                   obscureText: false,
                   inputType: TextInputType.number,
                 ),
-
 
                 const SizedBox(height: 17),
 

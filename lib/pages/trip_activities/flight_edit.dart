@@ -94,13 +94,18 @@ class _FlightEditState extends State<FlightEdit> {
     arrSeatController.text = widget.arrSeat;
     depDateController.text = widget.depDate;
     arrDateController.text = widget.arrDate;
-    flightCostController.text = widget.flightCost as String;
+    flightCostController.text = widget.flightCost.toString();
     flightNotesController.text = widget.flightNotes;
-    flightBudgetController.text = widget.flightBudget as String;
+    flightBudgetController.text = widget.flightBudget.toString();
   }
 
   Future<void> _save() async {
-    // Ensure all required fields are filled
+    double? budget = double.tryParse(flightBudgetController.text);
+    double? cost = double.tryParse(flightCostController.text);
+
+    cost ??= 0;
+    budget ??= 0;
+
     if (depNameController.text.isEmpty || depDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
       return;
@@ -130,18 +135,17 @@ class _FlightEditState extends State<FlightEdit> {
     }
 
     if (flightBudgetController.text.isNotEmpty) {
-        double? budget;
-        try {
-          budget = double.parse(flightBudgetController.text);
-          if (budget <= 0) {
-            errorMsg('Please enter a valid number for the budget.');
-            return;
-          }
-        } catch (e) {
+      try {
+        budget = double.parse(flightBudgetController.text);
+        if (budget <= 0) {
           errorMsg('Please enter a valid number for the budget.');
           return;
         }
+      } catch (e) {
+        errorMsg('Please enter a valid number for the budget.');
+        return;
       }
+    }
 
     try {
       await firestoreService.updateNewFlight(
@@ -159,11 +163,11 @@ class _FlightEditState extends State<FlightEdit> {
         arrTimeController.text,
         arrNumController.text,
         arrSeatController.text,
-        flightCostController.text as double,
+        cost,
         flightNotesController.text,
         depCompController.text,
         arrCompController.text,
-        flightBudgetController.text as double
+        budget,
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -462,7 +466,8 @@ class _FlightEditState extends State<FlightEdit> {
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
-                    ),Text(
+                    ),
+                    Text(
                       '*',
                       style: TextStyle(
                         color: Color.fromARGB(255, 255, 79, 79),
@@ -478,7 +483,8 @@ class _FlightEditState extends State<FlightEdit> {
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
-                    ),Text(
+                    ),
+                    Text(
                       '*',
                       style: TextStyle(
                         color: Color.fromARGB(255, 255, 79, 79),
@@ -811,8 +817,22 @@ class _FlightEditState extends State<FlightEdit> {
                   ],
                 ),
 
-                  const SizedBox(height: 30),
+                const SizedBox(height: 30),
 
+                Container(
+                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                  color: const Color.fromARGB(255, 211, 211, 211),
+                  alignment: Alignment.centerLeft,
+                  child: const Text(
+                    'Others ',
+                    style: TextStyle(
+                      color: Color.fromARGB(255, 87, 87, 87),
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
                 // Address
                 const Text(
                   'Budget : ',
@@ -829,6 +849,41 @@ class _FlightEditState extends State<FlightEdit> {
                   hintText: 'Budget',
                   obscureText: false,
                   inputType: TextInputType.number,
+                ),
+                const SizedBox(height: 30),
+                const Text(
+                  'Actual Cost : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Address input field
+                MyTextField(
+                  controller: flightCostController,
+                  hintText: 'Actual cost',
+                  obscureText: false,
+                  inputType: TextInputType.number,
+                ),
+                const SizedBox(height: 30),
+
+                const Text(
+                  'Notes : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Address input field
+                MyTextField(
+                  controller: flightNotesController,
+                  hintText: 'Notes',
+                  obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const Padding(

@@ -19,7 +19,7 @@ class AccomEdit extends StatefulWidget {
   final String accoConf;
   final double accoCost;
   final String accoNotes;
-  final String accoBudget;
+  final double accoBudget;
 
   const AccomEdit({
     super.key,
@@ -66,13 +66,17 @@ class _AccomEditState extends State<AccomEdit> {
     accoStartDateController.text = widget.accoStartDate;
     accoAddController.text = widget.accoAdd;
     accoConfController.text = widget.accoConf;
-    accoCostController.text = widget.accoCost as String;
+    accoCostController.text = widget.accoCost.toString();
     accoNotesController.text = widget.accoNotes;
-    accoBudgetController.text = widget.accoBudget;
+    accoBudgetController.text = widget.accoBudget.toString();
   }
 
   Future<void> _save() async {
-    // Continue with saving the data if all checks pass
+    double? budget = double.tryParse(accoBudgetController.text);
+    double? cost = double.tryParse(accoCostController.text);
+    cost ??= 0;
+    budget ??= 0;
+
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       errorMsg("User not authenticated.");
@@ -128,9 +132,9 @@ class _AccomEditState extends State<AccomEdit> {
         accoEndTimeController.text,
         accoAddController.text,
         accoConfController.text,
-        accoCostController.text as double,
+        cost,
         accoNotesController.text,
-        accoBudgetController.text as double,
+        budget,
       );
 
       Navigator.pop(context, {
@@ -391,6 +395,26 @@ class _AccomEditState extends State<AccomEdit> {
 
                 const SizedBox(height: 40),
 
+                // Address
+                const Text(
+                  'Address : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Address input field
+                MyTextField(
+                  controller: accoAddController,
+                  hintText: 'Address',
+                  obscureText: false,
+                  inputType: TextInputType.text,
+                ),
+
+                const SizedBox(height: 40),
+
                 const Row(
                   children: [
                     Text(
@@ -509,25 +533,6 @@ class _AccomEditState extends State<AccomEdit> {
 
                 const SizedBox(height: 40),
 
-                // Address
-                const Text(
-                  'Address : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Address input field
-                MyTextField(
-                  controller: accoAddController,
-                  hintText: 'Address',
-                  obscureText: false,
-                  inputType: TextInputType.text,
-                ),
-                const SizedBox(height: 40),
-
                 // Confirmation
                 const Text(
                   '#Confirmation : ',
@@ -564,6 +569,45 @@ class _AccomEditState extends State<AccomEdit> {
                   hintText: 'Enter budget',
                   obscureText: false,
                   inputType: TextInputType.number,
+                ),
+
+                const SizedBox(height: 40),
+
+                // Confirmation
+                const Text(
+                  'Actual cost : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Confirmation input field
+                MyTextField(
+                  controller: accoCostController,
+                  hintText: 'Enter actual cost',
+                  obscureText: false,
+                  inputType: TextInputType.number,
+                ),
+                const SizedBox(height: 40),
+
+                // Confirmation
+                const Text(
+                  'Notes : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Confirmation input field
+                MyTextField(
+                  controller: accoNotesController,
+                  hintText: 'Enter notes',
+                  obscureText: false,
+                  inputType: TextInputType.text,
                 ),
 
                 const SizedBox(height: 17),

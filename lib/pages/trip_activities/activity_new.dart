@@ -40,6 +40,11 @@ class _NewActivityState extends State<NewActivity> {
   final actBudgetController = TextEditingController();
 
   Future<void> _save() async {
+    double? budget = double.tryParse(actBudgetController.text);
+    double? cost = double.tryParse(actCostController.text);
+    cost ??= 0;
+    budget ??= 0;
+
     // Continue with saving the data if all checks pass
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
@@ -73,20 +78,18 @@ class _NewActivityState extends State<NewActivity> {
     }
 
     if (actBudgetController.text.isNotEmpty) {
-        double? budget;
-        try {
-          budget = double.parse(actBudgetController.text);
-          if (budget <= 0) {
-            errorMsg('Please enter a valid number for the budget.');
-            return;
-          }
-        } catch (e) {
+      double? budget;
+      try {
+        budget = double.parse(actBudgetController.text);
+        if (budget <= 0) {
           errorMsg('Please enter a valid number for the budget.');
           return;
         }
+      } catch (e) {
+        errorMsg('Please enter a valid number for the budget.');
+        return;
       }
-
-    
+    }
 
     try {
       await firestoreService.newActivity(
@@ -100,9 +103,9 @@ class _NewActivityState extends State<NewActivity> {
         actEndTimeController.text,
         actAddController.text,
         actConfController.text,
-        actCostController.text as double,
+        cost,
         actNotesController.text,
-        actBudgetController.text as double,
+        budget,
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -395,7 +398,25 @@ class _NewActivityState extends State<NewActivity> {
                 ),
 
                 const SizedBox(height: 40),
+                // Address
+                const Text(
+                  'Address : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
 
+                // Address input field
+                MyTextField(
+                  controller: actAddController,
+                  hintText: 'Address',
+                  obscureText: false,
+                  inputType: TextInputType.text,
+                ),
+
+                const SizedBox(height: 40),
                 const Row(
                   children: [
                     Text(
@@ -512,25 +533,6 @@ class _NewActivityState extends State<NewActivity> {
                   ],
                 ),
 
-                const SizedBox(height: 40),
-
-                // Address
-                const Text(
-                  'Address : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Address input field
-                MyTextField(
-                  controller: actAddController,
-                  hintText: 'Address',
-                  obscureText: false,
-                  inputType: TextInputType.text,
-                ),
                 const SizedBox(height: 40),
 
                 // Confirmation

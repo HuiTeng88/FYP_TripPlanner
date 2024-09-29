@@ -21,7 +21,6 @@ class RestaurantEdit extends StatefulWidget {
   final String restConf;
   final double restBudget;
 
-
   const RestaurantEdit({
     super.key,
     required this.tripName,
@@ -35,7 +34,8 @@ class RestaurantEdit extends StatefulWidget {
     required this.restAddress,
     required this.restCost,
     required this.restNotes,
-    required this.restConf, required this.restBudget,
+    required this.restConf,
+    required this.restBudget,
   });
 
   @override
@@ -66,13 +66,17 @@ class _RestaurantEditState extends State<RestaurantEdit> {
     restEndTimeController.text = widget.restEndTime;
     restAddController.text = widget.restAddress;
     restConfController.text = widget.restConf;
-    restCostController.text = widget.restCost as String;
+    restCostController.text = widget.restCost.toString();
     restNotesController.text = widget.restNotes;
-    restBudgetController.text = widget.restBudget as String;
+    restBudgetController.text = widget.restBudget.toString();
   }
 
   Future<void> _save() async {
-    // Ensure all required fields are filled
+    double? budget = double.tryParse(restBudgetController.text);
+    double? cost = double.tryParse(restCostController.text);
+    cost ??= 0;
+    budget ??= 0;
+
     if (restNameController.text.isEmpty || restStartDateController.text.isEmpty) {
       _showErrorDialog("Please enter all required fields.");
       return;
@@ -102,19 +106,17 @@ class _RestaurantEditState extends State<RestaurantEdit> {
     }
 
     if (restBudgetController.text.isNotEmpty) {
-        double? budget;
-        try {
-          budget = double.parse(restBudgetController.text);
-          if (budget <= 0) {
-            _showErrorDialog('Please enter a valid number for the budget.');
-            return;
-          }
-        } catch (e) {
+      try {
+        budget = double.parse(restBudgetController.text);
+        if (budget <= 0) {
           _showErrorDialog('Please enter a valid number for the budget.');
           return;
         }
+      } catch (e) {
+        _showErrorDialog('Please enter a valid number for the budget.');
+        return;
       }
-
+    }
 
     try {
       await firestoreService.updateNewRestaurant(
@@ -127,13 +129,9 @@ class _RestaurantEditState extends State<RestaurantEdit> {
         restEndTimeController.text,
         restAddController.text,
         restConfController.text,
-        restCostController.text as double,
+        cost,
         restNotesController.text,
-        restBudgetController.text as double
-      );
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Restaurant saved successfully!')),
+        budget,
       );
 
       Navigator.pop(context, {
@@ -284,11 +282,6 @@ class _RestaurantEditState extends State<RestaurantEdit> {
               icon: const Icon(Icons.arrow_back, size: 30, color: Colors.black),
               onPressed: () {
                 Navigator.pop(context, {
-                  
-
-
-
-
                   'restName': restNameController.text,
                   'restStartDate': restStartDateController.text,
                   'restStartTime': restStartTimeController.text,
@@ -345,8 +338,6 @@ class _RestaurantEditState extends State<RestaurantEdit> {
                     ),
                   ],
                 ),
-
-                
 
                 GooglePlaceAutoCompleteTextField(
                   textEditingController: restNameController,
@@ -537,6 +528,24 @@ class _RestaurantEditState extends State<RestaurantEdit> {
                   hintText: 'Confirmation Details',
                   obscureText: false,
                   inputType: TextInputType.text,
+                ),
+
+                const SizedBox(height: 40),
+                const Text(
+                  'Budget : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Confirmation input field
+                MyTextField(
+                  controller: restBudgetController,
+                  hintText: 'Budget',
+                  obscureText: false,
+                  inputType: TextInputType.number,
                 ),
 
                 const SizedBox(height: 40),

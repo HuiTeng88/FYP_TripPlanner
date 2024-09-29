@@ -20,7 +20,7 @@ class EditActivity extends StatefulWidget {
   final double actCost;
   final String actNotes;
   final String actConf;
-  final String actBudget;
+  final double actBudget;
 
   const EditActivity({
     super.key,
@@ -70,13 +70,17 @@ class _EditActivityState extends State<EditActivity> {
     actEndTimeController.text = widget.actEndTime;
     actAddController.text = widget.actAddress;
     actConfController.text = widget.actConf;
-    actCostController.text = widget.actCost as String;
+    actCostController.text = widget.actCost.toString();
     actNotesController.text = widget.actNotes;
-    actBudgetController.text = widget.actBudget;
+    actBudgetController.text = widget.actBudget.toString();
   }
 
   Future<void> _save() async {
-    // Continue with saving the data if all checks pass
+    double? budget = double.tryParse(actBudgetController.text);
+    double? cost = double.tryParse(actCostController.text);
+    cost ??= 0;
+    budget ??= 0;
+
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       errorMsg("User not authenticated.");
@@ -134,11 +138,10 @@ class _EditActivityState extends State<EditActivity> {
         actEndTimeController.text,
         actAddController.text,
         actConfController.text,
-        actCostController.text as double,
+        cost,
         actNotesController.text,
-        actBudgetController.text as double,
+        budget,
       );
-
 
       Navigator.pop(context, {
         'actName': actNameController.text,
@@ -414,6 +417,26 @@ class _EditActivityState extends State<EditActivity> {
 
                 const SizedBox(height: 40),
 
+                // Address
+                const Text(
+                  'Address : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Address input field
+                MyTextField(
+                  controller: actAddController,
+                  hintText: 'Address',
+                  obscureText: false,
+                  inputType: TextInputType.text,
+                ),
+
+                const SizedBox(height: 40),
+
                 const Row(
                   children: [
                     Text(
@@ -528,26 +551,6 @@ class _EditActivityState extends State<EditActivity> {
                       ),
                     ),
                   ],
-                ),
-
-                const SizedBox(height: 40),
-
-                // Address
-                const Text(
-                  'Address : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Address input field
-                MyTextField(
-                  controller: actAddController,
-                  hintText: 'Address',
-                  obscureText: false,
-                  inputType: TextInputType.text,
                 ),
                 const SizedBox(height: 40),
 

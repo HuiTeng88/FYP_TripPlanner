@@ -45,7 +45,6 @@ class _FlightState extends State<Flight> {
   final flightCostController = TextEditingController();
   final flightNotesController = TextEditingController();
   final flightBudgetController = TextEditingController();
-  
 
   // Depart Date picker
   Future<void> _departDate(BuildContext context) async {
@@ -117,6 +116,12 @@ class _FlightState extends State<Flight> {
   }
 
   Future<void> _save() async {
+    double? budget = double.tryParse(flightBudgetController.text);
+    double? cost = double.tryParse(flightCostController.text);
+
+    cost ??= 0;
+    budget ??= 0;
+
     // Check if any required fields are empty
     if (depNameController.text.isEmpty || arrNameController.text.isEmpty || arrTimeController.text.isEmpty || depTimeController.text.isEmpty || arrDateController.text.isEmpty || depDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
@@ -124,18 +129,17 @@ class _FlightState extends State<Flight> {
     }
 
     if (flightBudgetController.text.isNotEmpty) {
-        double? budget;
-        try {
-          budget = double.parse(flightBudgetController.text);
-          if (budget <= 0) {
-            errorMsg('Please enter a valid number for the budget.');
-            return;
-          }
-        } catch (e) {
+      try {
+        budget = double.parse(flightBudgetController.text);
+        if (budget <= 0) {
           errorMsg('Please enter a valid number for the budget.');
           return;
         }
+      } catch (e) {
+        errorMsg('Please enter a valid number for the budget.');
+        return;
       }
+    }
 
     // Parse the dates only after confirming that the date field is not empty
     try {
@@ -164,6 +168,8 @@ class _FlightState extends State<Flight> {
       return;
     }
 
+    
+
     try {
       await firestoreService.newFlight(
         user.email!,
@@ -180,18 +186,16 @@ class _FlightState extends State<Flight> {
         arrTimeController.text,
         arrNumController.text,
         arrSeatController.text,
-        flightCostController.text as double,
+        cost,
         flightNotesController.text,
         depCompController.text,
         arrCompController.text,
-        flightBudgetController.text as double,
+        budget,
       );
-
-     
 
       Navigator.pop(context);
     } catch (e) {
-      errorMsg('Failed to save restaurant');
+      errorMsg('Failed to save flight $e');
     }
   }
 
@@ -398,7 +402,8 @@ class _FlightState extends State<Flight> {
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
-                    ),Text(
+                    ),
+                    Text(
                       '*',
                       style: TextStyle(
                         color: Color.fromARGB(255, 255, 79, 79),
@@ -414,7 +419,8 @@ class _FlightState extends State<Flight> {
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
-                    ),Text(
+                    ),
+                    Text(
                       '*',
                       style: TextStyle(
                         color: Color.fromARGB(255, 255, 79, 79),
@@ -747,7 +753,21 @@ class _FlightState extends State<Flight> {
                   ],
                 ),
 
-                  const SizedBox(height: 30),
+                const SizedBox(height: 30),
+
+                Container(
+                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                  color: const Color.fromARGB(255, 211, 211, 211),
+                  alignment: Alignment.centerLeft,
+                  child: const Text(
+                    'Others ',
+                    style: TextStyle(
+                      color: Color.fromARGB(255, 87, 87, 87),
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
 
                 // Address
                 const Text(

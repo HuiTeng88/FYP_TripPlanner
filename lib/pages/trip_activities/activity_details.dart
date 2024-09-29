@@ -20,26 +20,9 @@ class ActivityDetails extends StatefulWidget {
   double actCost;
   String actNotes;
   String actConf;
-  String actBudget;
+  double actBudget;
 
-  ActivityDetails({
-    super.key,
-    required this.userEmail,
-    required this.tripName,
-    required this.startDate,
-    required this.endDate,
-    required this.actName,
-    required this.actPlace,
-    required this.actStartDate,
-    required this.actStartTime,
-    required this.actEndDate,
-    required this.actEndTime,
-    required this.actAddress,
-    required this.actCost,
-    required this.actNotes,
-    required this.actConf,
-    required this.actBudget
-  });
+  ActivityDetails({super.key, required this.userEmail, required this.tripName, required this.startDate, required this.endDate, required this.actName, required this.actPlace, required this.actStartDate, required this.actStartTime, required this.actEndDate, required this.actEndTime, required this.actAddress, required this.actCost, required this.actNotes, required this.actConf, required this.actBudget});
 
   @override
   State<ActivityDetails> createState() => _ActivityDetailsState();
@@ -158,8 +141,23 @@ class _ActivityDetailsState extends State<ActivityDetails> {
   }
 
   String formatDate(String date) {
-    DateTime parsedDate = DateTime.parse(date);
-    return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
+    try {
+      // Assuming 'date' is in a format like 'yyyy-MM-dd' or 'dd-MM-yyyy'
+      DateFormat inputFormat = DateFormat('yyyy-MM-dd'); // Change format according to your date format
+      DateTime parsedDate = inputFormat.parse(date);
+      return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
+    } catch (e) {
+      return 'Invalid Date';
+    }
+  }
+
+  String formatTime(String time) {
+    try {
+      DateTime parsedTime = DateFormat('HH:mm:ss').parse(time); // Parse the time (modify the pattern if needed)
+      return DateFormat('HH:mm').format(parsedTime); // Format to hh:mm
+    } catch (e) {
+      return time; // Return original string if parsing fails
+    }
   }
 
   @override
@@ -236,6 +234,9 @@ class _ActivityDetailsState extends State<ActivityDetails> {
           final data = snapshot.data!;
 
           String formattedDate = formatDate(data['date'] ?? '');
+          String formattedEndDate = formatDate(data['endDate'] ?? '');
+          String formattedTime = formatTime(data['time'] ?? '');
+          String formattedEndTime = formatTime(data['endTime'] ?? '');
 
           return SafeArea(
             child: SingleChildScrollView(
@@ -244,51 +245,24 @@ class _ActivityDetailsState extends State<ActivityDetails> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 20),
-                    Text(
-                      data['name'] ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
+                    const SizedBox(height: 10),
+                    Center(
+                      child: Column(
+                        children: [
+                          const Text('Start : ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
+                          Text(data['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
+                          Text(data['address'] ?? ''),
+                          Text('$formattedDate -- $formattedTime', style: const TextStyle(fontSize: 18)),
+                          const Padding(
+                            padding: EdgeInsets.all(18.0),
+                            child: Icon(Icons.directions_walk),
+                          ),
+                          const Text('End : ', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
+                          Text('$formattedEndDate -- $formattedEndTime', style: const TextStyle(fontSize: 18)),
+                          const SizedBox(height: 10),
+                        ],
+                      ),
                     ),
-                    Text(
-                      data['address'] ?? '',
-                      style: const TextStyle(fontSize: 25),
-                    ),
-                    Text(
-                      formattedDate,
-                      style: const TextStyle(fontSize: 20),
-                    ),
-                    Row(
-                      children: [
-                        const Text('Confirmation : '),
-                        Text(
-                          data['confirmation'] ?? '',
-                          style: const TextStyle(fontSize: 20),
-                        ),
-                      ],
-                    ),
-
-                    //time
-                    Row(
-                      children: [
-                        const Text('Time : '),
-                        Text(
-                          data['time'] ?? '',
-                          style: const TextStyle(fontSize: 20),
-                        ),
-                      ],
-                    ),
-
-                    //place
-                    Row(
-                      children: [
-                        const Text('Place : '),
-                        Text(
-                          data['place'] ?? '',
-                          style: const TextStyle(fontSize: 20),
-                        ),
-                      ],
-                    ),
-                    
                     Container(
                       padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
                       color: const Color.fromARGB(255, 211, 211, 211),
@@ -302,16 +276,47 @@ class _ActivityDetailsState extends State<ActivityDetails> {
                         ),
                       ),
                     ),
+                    Row(
+                      children: [
+                        const Text('#Confirmation : '),
+                        Text(data['confirmation'] ?? '', style: const TextStyle(fontSize: 20)),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                      color: const Color.fromARGB(255, 211, 211, 211),
+                      alignment: Alignment.centerLeft,
+                      child: const Text(
+                        'Others ',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 87, 87, 87),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        const Text('Budget : '),
-                        Text(
-                          data['budget'] ?? '',
-                          style: const TextStyle(fontSize: 20),
+                        const Text(
+                          'Budget',
+                          style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 87, 87, 87)),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                data['budget'] != null ? data['budget'].toStringAsFixed(2) : '0.00',
+                                style: const TextStyle(fontSize: 20),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
+                    const SizedBox(height: 10),
                     Row(
                       children: [
                         const Text(
@@ -323,8 +328,8 @@ class _ActivityDetailsState extends State<ActivityDetails> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                data['cost'] ?? '',
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
+                                data['cost'] != null ? data['cost'].toStringAsFixed(2) : '0.00',
+                                style: const TextStyle(fontSize: 20),
                               ),
                             ],
                           ),
@@ -336,9 +341,9 @@ class _ActivityDetailsState extends State<ActivityDetails> {
                       'Notes',
                       style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 87, 87, 87)),
                     ),
-                    Text(
-                      data['notes'] ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.red),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                      child: Text(data['notes'] ?? ''),
                     ),
                   ],
                 ),

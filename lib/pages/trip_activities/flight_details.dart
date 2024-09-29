@@ -200,6 +200,15 @@ class _FlightDetailsState extends State<FlightDetails> {
     }
   }
 
+  String formatTime(String time) {
+    try {
+      DateTime parsedTime = DateFormat('HH:mm:ss').parse(time); // Parse the time (modify the pattern if needed)
+      return DateFormat('HH:mm').format(parsedTime); // Format to hh:mm
+    } catch (e) {
+      return time; // Return original string if parsing fails
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -246,7 +255,7 @@ class _FlightDetailsState extends State<FlightDetails> {
             padding: EdgeInsets.only(top: 30.0, right: 10.0),
             child: Row(
               children: [
-                Icon(Icons.directions_walk, size: 30),
+                Icon(Icons.flight, size: 30),
                 SizedBox(width: 10),
                 Text(
                   'Details',
@@ -274,6 +283,9 @@ class _FlightDetailsState extends State<FlightDetails> {
           final data = snapshot.data!;
 
           String formattedDate = formatDate(data['date'] ?? '');
+          String formattedEndDate = formatDate(data['endDate'] ?? '');
+          String formattedTime = formatTime(data['time'] ?? '');
+          String formattedEndTime = formatTime(data['endTime'] ?? '');
 
           return SafeArea(
             child: SingleChildScrollView(
@@ -282,48 +294,120 @@ class _FlightDetailsState extends State<FlightDetails> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 20),
-                    Text(
-                      data['name'] ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
-                    ),
-                    Text(
-                      data['address'] ?? '',
-                      style: const TextStyle(fontSize: 25),
-                    ),
-                    Text(
-                      formattedDate,
-                      style: const TextStyle(fontSize: 20),
-                    ),
-                    Row(
-                      children: [
-                        const Text('Dep Company : '),
-                        Text(
-                          data['depComp'] ?? '',
-                          style: const TextStyle(fontSize: 20),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      data['time'] ?? '',
-                      style: const TextStyle(fontSize: 20),
-                    ),
-                    Text(
-                      data['place'] ?? '',
-                      style: const TextStyle(fontSize: 20),
+                    const SizedBox(height: 10),
+                    Center(
+                      child: Column(
+                        children: [
+                          Text(data['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
+                          Text(data['address'] ?? ''),
+                          Text('$formattedDate -- $formattedTime', style: const TextStyle(fontSize: 18)),
+                          const Padding(
+                            padding: EdgeInsets.all(18.0),
+                            child: Icon(Icons.flight),
+                          ),
+                          Text(data['arrName'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20)),
+                          Text(data['arrAddress'] ?? ''),
+                          Text('$formattedEndDate -- $formattedEndTime', style: const TextStyle(fontSize: 18)),
+                          const SizedBox(height: 10),
+                        ],
+                      ),
                     ),
                     Container(
                       padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
                       color: const Color.fromARGB(255, 211, 211, 211),
                       alignment: Alignment.centerLeft,
                       child: const Text(
-                        'Details ',
+                        "Departure",
                         style: TextStyle(
                           color: Color.fromARGB(255, 87, 87, 87),
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+                    ),
+                    Row(
+                      children: [
+                        const Text('Dep. Airline : '),
+                        Text(data['depComp'] ?? '', style: const TextStyle(fontSize: 20)),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        const Text('Dep. Flight Number : '),
+                        Text(data['num'] ?? '', style: const TextStyle(fontSize: 20)),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        const Text('Dep. Seat(s) : '),
+                        Text(data['seat'] ?? '', style: const TextStyle(fontSize: 20)),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                      color: const Color.fromARGB(255, 211, 211, 211),
+                      alignment: Alignment.centerLeft,
+                      child: const Text(
+                        "Arrival",
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 87, 87, 87),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        const Text('Arr. Airline : '),
+                        Text(data['arrComp'] ?? '', style: const TextStyle(fontSize: 20)),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        const Text('Arr. Flight Number : '),
+                        Text(data['arrNum'] ?? '', style: const TextStyle(fontSize: 20)),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        const Text('Arr. Seat(s) : '),
+                        Text(data['arrSeat'] ?? '', style: const TextStyle(fontSize: 20)),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                      color: const Color.fromARGB(255, 211, 211, 211),
+                      alignment: Alignment.centerLeft,
+                      child: const Text(
+                        'Others ',
+                        style: TextStyle(
+                          color: Color.fromARGB(255, 87, 87, 87),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        const Text(
+                          'Budget',
+                          style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 87, 87, 87)),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                data['budget'] != null ? data['budget'].toStringAsFixed(2) : '0.00',
+                                style: const TextStyle(fontSize: 20),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 10),
                     Row(
@@ -337,8 +421,8 @@ class _FlightDetailsState extends State<FlightDetails> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                data['cost'] ?? '',
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 25),
+                                data['cost'] != null ? data['cost'].toStringAsFixed(2) : '0.00',
+                                style: const TextStyle(fontSize: 20),
                               ),
                             ],
                           ),
@@ -350,9 +434,9 @@ class _FlightDetailsState extends State<FlightDetails> {
                       'Notes',
                       style: TextStyle(fontSize: 20, color: Color.fromARGB(255, 87, 87, 87)),
                     ),
-                    Text(
-                      data['notes'] ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.red),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                      child: Text(data['notes'] ?? ''),
                     ),
                   ],
                 ),

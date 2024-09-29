@@ -234,9 +234,9 @@ class FirestoreService {
   }
 
 //--------------CAR RENTAL-----------------------------------------------
-  Future<void> newCar(String userEmail, String tripName, String pickName, String pickDate, String pickTime, String dropDate, String dropTime, String pickAdd, String carConf, double carCost, String carNotes, double carBudget, String carAgency, String dropName, String dropAdd, String carPlate, String carType) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Car').collection('List').doc(pickName).set({
-      'name': pickName,
+  Future<void> newCar(String userEmail, String tripName, String carAgency, String pickDate, String pickTime, String dropDate, String dropTime, String pickAdd, String carConf, double carCost, String carNotes, double carBudget, String pickName, String dropName, String dropAdd, String carPlate, String carType) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Car').collection('List').doc(carAgency).set({
+      'name': carAgency,
       'date': pickDate,
       'time': pickTime,
       'endDate': dropDate,
@@ -246,7 +246,7 @@ class FirestoreService {
       'cost': carCost,
       'notes': carNotes,
       'budget': carBudget,
-      'agency': carAgency,
+      'pickName': pickName,
       'dropAdd': dropName,
       'dropSecAdd': dropAdd,
       'carPlate': carPlate,
@@ -254,9 +254,9 @@ class FirestoreService {
     });
   }
 
-  Future<void> updateNewCar(String userEmail, String tripName, String pickName, String pickDate, String pickTime, String dropDate, String dropTime, String pickAdd, String carConf, double carCost, String carNotes, double carBudget, String carAgency, String dropName, String dropAdd, String carPlate, String carType) {
-    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Car').collection('List').doc(pickName).update({
-      'name': pickName,
+  Future<void> updateNewCar(String userEmail, String tripName, String carAgency, String pickDate, String pickTime, String dropDate, String dropTime, String pickAdd, String carConf, double carCost, String carNotes, double carBudget, String pickName, String dropName, String dropAdd, String carPlate, String carType) {
+    return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Car').collection('List').doc(carAgency).update({
+      'name': carAgency,
       'date': pickDate,
       'time': pickTime,
       'endDate': dropDate,
@@ -266,7 +266,7 @@ class FirestoreService {
       'cost': carCost,
       'notes': carNotes,
       'budget': carBudget,
-      'agency': carAgency,
+      'pickName': pickName,
       'dropAdd': dropName,
       'dropSecAdd': dropAdd,
       'carPlate': carPlate,

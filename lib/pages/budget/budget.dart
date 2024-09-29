@@ -197,12 +197,12 @@ class _BudgetState extends State<Budget> {
 
                 // Display the total spent amount
                 return Padding(
-                   padding: const EdgeInsets.only(left: 16.0, bottom: 16.0),
+                  padding: const EdgeInsets.only(left: 16.0, bottom: 16.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Display budget information once
-                      if (double.tryParse(widget.budget as String) != null) ...[
+                      if (widget.budget != null) ...[
                         Text(
                           'Total Budget: ${widget.currency} ${widget.budget}',
                           style: const TextStyle(
@@ -224,7 +224,7 @@ class _BudgetState extends State<Budget> {
                         Text(
                           'Left: ${widget.currency} ${(widget.budget - totalSpent).toStringAsFixed(2)}',
                           style: TextStyle(
-                            color: (widget.budget  - totalSpent) < 0
+                            color: (widget.budget - totalSpent) < 0
                                 ? const Color.fromARGB(255, 243, 40, 40) // Red color if negative
                                 : const Color.fromARGB(255, 79, 150, 51), // Green color if positive or zero
                             fontSize: 18,
@@ -233,7 +233,7 @@ class _BudgetState extends State<Budget> {
                         ),
                         const SizedBox(height: 10),
                       ],
-                  
+
                       // Now display entries for each date
                       Expanded(
                         child: ListView.builder(
@@ -241,7 +241,7 @@ class _BudgetState extends State<Budget> {
                           itemBuilder: (context, index) {
                             final date = sortedDates[index];
                             final entries = groupedEntries[date]!;
-                  
+
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -257,11 +257,11 @@ class _BudgetState extends State<Budget> {
                                     ),
                                   ),
                                 ),
-                  
+
                                 // Display each entry under the date
                                 ...entries.map((entry) {
                                   IconData icon;
-                  
+
                                   switch (entry['type']) {
                                     case 'flight':
                                       icon = Icons.flight;
@@ -277,12 +277,12 @@ class _BudgetState extends State<Budget> {
                                       break;
                                     case 'car rental':
                                       icon = Icons.directions_car;
-                  
+
                                       break;
                                     default:
                                       icon = Icons.event;
                                   }
-                  
+
                                   return _buildTimelineEntry(
                                     time: entry['time'] ?? '',
                                     icon: icon,
@@ -309,7 +309,7 @@ class _BudgetState extends State<Budget> {
   // Extract entries into a list
   List<Map<String, dynamic>> _extractEntries(QuerySnapshot snapshot, String type) {
     return snapshot.docs.map((doc) {
-      final cost = double.tryParse(doc['cost']?.toString() ?? '0') ?? 0.0;
+      final cost = doc['cost'];
       totalSpent += cost; // Add to total spent
       return {
         'type': type,

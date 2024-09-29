@@ -86,20 +86,23 @@ class _CarEditState extends State<CarEdit> {
     dropDateController.text = widget.dropDate;
     carPlateController.text = widget.carPlate;
     carTypeController.text = widget.carType;
-    carBudgetController.text = widget.carBudget as String;
-    carCostController.text = widget.carCost as String;
+    carBudgetController.text = widget.carBudget.toString();
+    carCostController.text = widget.carCost.toString();
     carNotesController.text = widget.carNotes;
   }
 
   Future<void> _save() async {
-    // Check if any required fields are empty
+    double? budget = double.tryParse(carBudgetController.text);
+    double? cost = double.tryParse(carCostController.text);
+    cost ??= 0;
+    budget ??= 0;
+
     if (pickNameController.text.isEmpty || pickDateController.text.isEmpty) {
       errorMsg("Please enter all required fields.");
       return; // Return immediately after showing the error message
     }
 
     if (carBudgetController.text.isNotEmpty) {
-      double? budget;
       try {
         budget = double.parse(carBudgetController.text);
         if (budget <= 0) {
@@ -150,9 +153,9 @@ class _CarEditState extends State<CarEdit> {
         dropTimeController.text,
         pickAddController.text,
         carConfController.text,
-        carCostController.text as double,
+        cost,
         carNotesController.text,
-        carBudgetController.text as double,
+        budget,
         carAgencyController.text,
         dropNameController.text,
         dropAddController.text,
@@ -171,7 +174,7 @@ class _CarEditState extends State<CarEdit> {
         'carCost': carCostController.text,
         'carNotes': carNotesController.text,
         'carBudget': carBudgetController.text,
-        'carAgenc': carAgencyController.text,
+        'carAgency': carAgencyController.text,
         'dropName': dropNameController.text,
         'dropAdd': dropAddController.text,
         'carPlate': carPlateController.text,
@@ -300,7 +303,7 @@ class _CarEditState extends State<CarEdit> {
                   'carCost': carCostController.text,
                   'carNotes': carNotesController.text,
                   'carBudget': carBudgetController.text,
-                  'carAgenc': carAgencyController.text,
+                  'carAgency': carAgencyController.text,
                   'dropName': dropNameController.text,
                   'dropAdd': dropAddController.text,
                   'carPlate': carPlateController.text,
@@ -333,6 +336,108 @@ class _CarEditState extends State<CarEdit> {
               children: [
                 const SizedBox(height: 20),
 
+                Container(
+                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+                  color: const Color.fromARGB(255, 211, 211, 211),
+                  alignment: Alignment.centerLeft,
+                  child: const Text(
+                    'Car Details ',
+                    style: TextStyle(
+                      color: Color.fromARGB(255, 87, 87, 87),
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                const Row(
+                  children: [
+                    Text(
+                      'Rental Agency : ',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 87, 87, 87),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      '*',
+                      style: TextStyle(
+                        color: Color.fromARGB(255, 255, 79, 79),
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+
+                MyTextField(
+                  controller: carAgencyController,
+                  hintText: 'Agency Name',
+                  obscureText: false,
+                  inputType: TextInputType.text,
+                ),
+
+                const SizedBox(height: 30),
+
+                // Address
+                const Text(
+                  'Car Plate : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Address input field
+                MyTextField(
+                  controller: carPlateController,
+                  hintText: 'Car Plate Number',
+                  obscureText: false,
+                  inputType: TextInputType.text,
+                ),
+
+                const SizedBox(height: 30),
+
+                const Text(
+                  'Car Type : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Address input field
+                MyTextField(
+                  controller: carTypeController,
+                  hintText: 'Car Type',
+                  obscureText: false,
+                  inputType: TextInputType.text,
+                ),
+
+                const SizedBox(height: 30),
+
+                const Text(
+                  '#Confirmation : ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+
+                // Confirmation input field
+                MyTextField(
+                  controller: carConfController,
+                  hintText: 'Confirmation Details',
+                  obscureText: false,
+                  inputType: TextInputType.text,
+                ),
+                const SizedBox(height: 20),
                 Container(
                   padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
                   color: const Color.fromARGB(255, 211, 211, 211),
@@ -633,7 +738,7 @@ class _CarEditState extends State<CarEdit> {
                   color: const Color.fromARGB(255, 211, 211, 211),
                   alignment: Alignment.centerLeft,
                   child: const Text(
-                    'Car Details ',
+                    'Others ',
                     style: TextStyle(
                       color: Color.fromARGB(255, 87, 87, 87),
                       fontSize: 18,
@@ -643,82 +748,6 @@ class _CarEditState extends State<CarEdit> {
                 ),
 
                 const SizedBox(height: 10),
-
-                // Address
-                const Text(
-                  'Car Plate : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Address input field
-                MyTextField(
-                  controller: carPlateController,
-                  hintText: 'Car Plate Number',
-                  obscureText: false,
-                  inputType: TextInputType.text,
-                ),
-
-                const SizedBox(height: 30),
-
-                const Text(
-                  'Car Type : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Address input field
-                MyTextField(
-                  controller: carTypeController,
-                  hintText: 'Car Type',
-                  obscureText: false,
-                  inputType: TextInputType.text,
-                ),
-
-                const SizedBox(height: 30),
-                const Text(
-                  'Rental Agency : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                MyTextField(
-                  controller: carAgencyController,
-                  hintText: 'Agency Name',
-                  obscureText: false,
-                  inputType: TextInputType.text,
-                ),
-
-                const SizedBox(height: 30),
-
-                const Text(
-                  '#Confirmation : ',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 87, 87, 87),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-
-                // Confirmation input field
-                MyTextField(
-                  controller: carConfController,
-                  hintText: 'Confirmation Details',
-                  obscureText: false,
-                  inputType: TextInputType.text,
-                ),
-
-                const SizedBox(height: 40),
-
                 const Text(
                   'Budget : ',
                   style: TextStyle(
