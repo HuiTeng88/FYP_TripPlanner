@@ -239,119 +239,117 @@ class _TripDetailState extends State<TripDetail> {
         children: [
           Padding(
             padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "${widget.tripName}, ${widget.destination}",
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 24,
+            child: Container(
+              padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+              color: const Color.fromARGB(255, 220, 220, 220),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Icon(
+                    Icons.pin_drop_outlined,
+                    size: 40,
+                    color: Colors.grey[800],
                   ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  '$formattedStartDate - $formattedEndDate',
-                  style: const TextStyle(fontSize: 18),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    const Text(
-                      'Total: ',
-                      style: TextStyle(
-                        color: Color.fromARGB(255, 87, 87, 87),
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      "${widget.currency} ${widget.budget}",
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Spent:',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 243, 40, 40),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Left:',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 79, 150, 51),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
-                  color: const Color.fromARGB(255, 220, 220, 220),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                    Icon(
-                      Icons.pin_drop_outlined,
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => Budget(
+                            tripName: widget.tripName,
+                            destination: widget.destination,
+                            startDate: widget.startDate,
+                            endDate: widget.endDate,
+                            description: widget.description,
+                            currency: widget.currency,
+                            budget: widget.budget,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Icon(
+                      Icons.attach_money,
                       size: 40,
                       color: Colors.grey[800],
                     ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => Budget(
-                              tripName: widget.tripName,
-                              destination: widget.destination,
-                              startDate: widget.startDate,
-                              endDate: widget.endDate,
-                              description: widget.description,
-                              currency: widget.currency,
-                              budget: widget.budget,
-                            ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => Checklist(
+                            tripName: widget.tripName,
+                            destination: widget.destination,
+                            startDate: widget.startDate,
+                            endDate: widget.endDate,
+                            description: widget.description,
+                            currency: widget.currency,
+                            budget: widget.budget,
                           ),
-                        );
-                      },
-                      child: Icon(
-                        Icons.attach_money,
-                        size: 40,
-                        color: Colors.grey[800],
-                      ),
+                        ),
+                      );
+                    },
+                    child: Icon(
+                      Icons.playlist_add_check,
+                      size: 40,
+                      color: Colors.grey[800],
                     ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => Checklist(
-                              tripName: widget.tripName,
-                              destination: widget.destination,
-                              startDate: widget.startDate,
-                              endDate: widget.endDate,
-                              description: widget.description,
-                              currency: widget.currency,
-                              budget: widget.budget,
-                            ),
-                          ),
-                        );
-                      },
-                      child: Icon(
-                        Icons.playlist_add_check,
-                        size: 40,
-                        color: Colors.grey[800],
-                      ),
-                    ),
-                  ]),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              "${widget.tripName}, ${widget.destination}",
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 24,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              '$formattedStartDate - $formattedEndDate',
+              style: const TextStyle(fontSize: 18),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Text(
+                  'Total: ',
+                  style: TextStyle(
+                    color: Color.fromARGB(255, 87, 87, 87),
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  "${widget.currency} ${widget.budget}",
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
                 ),
               ],
             ),
+            const SizedBox(height: 10),
+            const Text(
+              'Spent:',
+              style: TextStyle(
+                color: Color.fromARGB(255, 243, 40, 40),
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'Left:',
+              style: TextStyle(
+                color: Color.fromARGB(255, 79, 150, 51),
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
           ),
           Expanded(
             child: StreamBuilder<List<QuerySnapshot>>(

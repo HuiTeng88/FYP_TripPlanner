@@ -1,0 +1,60 @@
+Container(
+    padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+    color: const Color.fromARGB(255, 220, 220, 220),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        Icon(
+            Icons.pin_drop_outlined,
+            size: 40,
+            color: Colors.grey[800],
+          ),
+          GestureDetector(
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => Budget(
+                    tripName: widget.tripName,
+                    destination: widget.destination,
+                    startDate: widget.startDate,
+                    endDate: widget.endDate,
+                    description: widget.description,
+                    currency: widget.currency,
+                    budget: widget.budget,
+                  ),
+                ),
+              );
+            },
+            child: Icon(
+              Icons.attach_money,
+              size: 40,
+              color: Colors.grey[800],
+            ),
+          ),
+          GestureDetector(
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => Checklist(
+                    tripName: widget.tripName,
+                    destination: widget.destination,
+                    startDate: widget.startDate,
+                    endDate: widget.endDate,
+                    description: widget.description,
+                    currency: widget.currency,
+                    budget: widget.budget,
+                  ),
+                ),
+              );
+            },
+            child: Icon(
+              Icons.playlist_add_check,
+              size: 40,
+              color: Colors.grey[800],
+            ),
+        ),
+      ],
+    ),
+  ),
