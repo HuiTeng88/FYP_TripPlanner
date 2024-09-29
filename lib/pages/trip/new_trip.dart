@@ -62,6 +62,7 @@ class _NewTripState extends State<NewTrip> {
 
   Future<void> _save() async {
     double? budget = double.tryParse(budgetController.text);
+    budget ??= 0;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       errorMsg("User not authenticated.");

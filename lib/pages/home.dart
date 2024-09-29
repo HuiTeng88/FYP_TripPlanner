@@ -125,6 +125,7 @@ class Home extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (context) => TripDetail(
+                              userEmail: user!.email!,
                               tripName: tripName,
                               destination: destination,
                               description: description,
@@ -145,6 +146,7 @@ class Home extends StatelessWidget {
                             context,
                             MaterialPageRoute(
                               builder: (context) => TripDetail(
+                                userEmail: user!.email!,
                                 tripName: tripName,
                                 destination: destination,
                                 description: description,

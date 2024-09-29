@@ -108,7 +108,6 @@ class _AccomEditState extends State<AccomEdit> {
     }
 
     if (accoBudgetController.text.isNotEmpty) {
-      double? budget;
       try {
         budget = double.parse(accoBudgetController.text);
         if (budget <= 0) {

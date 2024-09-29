@@ -1,6 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fyp/component/shorttextfield.dart';
 import 'package:fyp/component/to_check.dart';
+import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/budget/budget.dart';
 import 'package:fyp/pages/trip/trip_detail.dart';
 import 'package:intl/intl.dart';
@@ -32,6 +34,10 @@ class Checklist extends StatefulWidget {
 }
 
 class _ChecklistState extends State<Checklist> {
+  
+  final FirestoreService firestoreService = FirestoreService();
+  final User? user = FirebaseAuth.instance.currentUser;
+  
   late SharedPreferences _prefs;
 
   //add new item controller
@@ -923,13 +929,14 @@ class _ChecklistState extends State<Checklist> {
                         context,
                         MaterialPageRoute(
                           builder: (context) => TripDetail(
+                            userEmail: user!.email!,
                             tripName: widget.tripName,
                             destination: widget.destination,
                             startDate: widget.startDate,
                             endDate: widget.endDate,
                             description: widget.description,
                             currency: widget.currency,
-                            budget: widget.budget,
+                            budget: widget.budget, 
                           ),
                         ),
                       );

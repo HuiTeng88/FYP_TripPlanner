@@ -15,15 +15,16 @@ import 'package:intl/intl.dart';
 import 'package:rxdart/rxdart.dart';
 
 class TripDetail extends StatefulWidget {
-  final String tripName;
-  final String destination;
-  final String startDate;
-  final String endDate;
-  final String description;
-  final String currency;
-  final double budget;
+  final String userEmail;
+  String tripName;
+  String destination;
+  String startDate;
+  String endDate;
+  String description;
+  String currency;
+  double budget;
 
-  const TripDetail({
+  TripDetail({
     super.key,
     required this.tripName,
     required this.destination,
@@ -32,6 +33,7 @@ class TripDetail extends StatefulWidget {
     required this.description,
     required this.currency,
     required this.budget,
+    required this.userEmail,
   });
 
   @override
@@ -41,6 +43,7 @@ class TripDetail extends StatefulWidget {
 class _TripDetailState extends State<TripDetail> {
   final FirestoreService firestoreService = FirestoreService();
   final User? user = FirebaseAuth.instance.currentUser;
+  String getSafeValue(String? value) => value ?? '';
 
   Future<void> deleteTrip() async {
     final user = FirebaseAuth.instance.currentUser;
@@ -53,8 +56,35 @@ class _TripDetailState extends State<TripDetail> {
     }
   }
 
+  Future<Map<String, dynamic>> fetchTripData() async {
+    return await firestoreService.getTripData(widget.userEmail, widget.tripName);
+  }
+
+  Future<Map<String, dynamic>> getTripData(String userEmail, String tripName) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      throw Exception("User not authenticated.");
+    }
+
+    DocumentSnapshot snapshot = await firestoreService.tripCollection.doc(user.email!).collection('trips').doc(widget.tripName).get();
+
+    // Check if document exists and has the necessary fields
+    final data = snapshot.data() as Map<String, dynamic>? ?? {};
+
+    // Ensure the data has required fields and set defaults if not present
+    return {
+      'tripName': data['tripName'] ?? widget.tripName,
+      'destination': data['destination'] ?? widget.destination,
+      'description': data['description'] ?? widget.description,
+      'startDate': data['startDate'] ?? widget.startDate,
+      'endDate': data['endDate'] ?? widget.endDate,
+      'currency': data['currency'] ?? widget.currency,
+      'budget': data['budget'] ?? widget.budget,
+    };
+  }
+
   Future<void> editTrip() async {
-    Navigator.push(
+    final updatedData = await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => UpdateTrip(
@@ -68,6 +98,28 @@ class _TripDetailState extends State<TripDetail> {
         ),
       ),
     );
+
+    if (updatedData != null && updatedData is Map<String, dynamic>) {
+      print("Updated budget: ${updatedData['budget']} (type: ${updatedData['budget'].runtimeType})");
+
+      setState(() {
+        widget.tripName = updatedData['tripName'] ?? widget.tripName;
+        widget.destination = updatedData['destination'] ?? widget.destination;
+        widget.description = updatedData['description'] ?? widget.description;
+        widget.startDate = updatedData['startDate'] ?? widget.startDate;
+        widget.endDate = updatedData['endDate'] ?? widget.endDate;
+        widget.currency = updatedData['currency'] ?? widget.currency;
+        if (updatedData['budget'] != null) {
+          // Ensure that we attempt to convert it only if it's a string
+          if (updatedData['budget'] is String) {
+            widget.budget = double.tryParse(updatedData['budget']) ?? widget.budget;
+          } else if (updatedData['budget'] is double) {
+            widget.budget = updatedData['budget'];
+          }
+        }
+      });
+      await fetchTripData();
+    }
   }
 
   void errorMsg(String text) {

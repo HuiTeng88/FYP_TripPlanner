@@ -42,6 +42,11 @@ class FirestoreService {
     });
   }
 
+  Future<Map<String, dynamic>> getTripData(String userEmail, String tripName) async {
+    DocumentSnapshot snapshot = await tripCollection.doc(userEmail).collection('trips').doc(tripName).get();
+    return snapshot.data() as Map<String, dynamic>? ?? {};
+  }
+
   //----------------RESTAURANT---------------------------------------------------------------------------
   Future<void> newRestaurant(String userEmail, String tripName, String restName, String restStartDate, String restStartTime, String restEndDate, String restEndTime, String restAdd, String restConf, double restCost, String restNotes, double restBudget) {
     return tripCollection.doc(userEmail).collection('trips').doc(tripName).collection('Plan').doc('Restaurant').collection('List').doc(restName).set({

@@ -52,11 +52,13 @@ class _UpdateTripState extends State<UpdateTrip> {
     endDateController.text = widget.endDate;
     descriptionController.text = widget.description;
     currencyController.text = widget.currency;
-    budgetController.text = widget.budget as String;
+    budgetController.text = widget.budget.toString();
   }
 
   // Save button function
   Future<void> _save() async {
+    double? budget = double.tryParse(budgetController.text);
+    budget ??= 0;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       errorMsg("User not authenticated.");
@@ -71,7 +73,6 @@ class _UpdateTripState extends State<UpdateTrip> {
     }
 
     if (budgetController.text.isNotEmpty) {
-      double? budget;
       try {
         budget = double.parse(budgetController.text);
         if (budget <= 0) {
@@ -93,9 +94,17 @@ class _UpdateTripState extends State<UpdateTrip> {
         startDateController.text,
         endDateController.text,
         currencyController.text,
-        budgetController.text as double,
+        budget,
       );
-      Navigator.pop(context);
+      Navigator.pop(context, {
+        'tripName': tripNameController.text,
+        'destination': destinationController.text,
+        'description': descriptionController.text,
+        'startDate': startDateController.text,
+        'endDate': endDateController.text,
+        'currency': currencyController.text,
+        'budget': budgetController.text,
+      });
     } catch (e) {
       errorMsg('Failed to save trip');
     }
@@ -301,11 +310,11 @@ class _UpdateTripState extends State<UpdateTrip> {
                     ),
                     debounceTime: 300,
                     isLatLngRequired: true,
-                    focusNode: destinationFocusNode, 
+                    focusNode: destinationFocusNode,
                     getPlaceDetailWithLatLng: (prediction) {
                       String mainText = prediction.structuredFormatting?.mainText ?? '';
                       //String secondaryText = prediction.structuredFormatting?.secondaryText ?? prediction.description!;
-                  
+
                       destinationController.text = mainText;
                       //actAddController.text = secondaryText;
                     },

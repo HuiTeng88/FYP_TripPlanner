@@ -96,6 +96,7 @@ class _BudgetState extends State<Budget> {
                       context,
                       MaterialPageRoute(
                         builder: (context) => TripDetail(
+                          userEmail: user!.email!,
                           tripName: widget.tripName,
                           destination: widget.destination,
                           startDate: widget.startDate,
