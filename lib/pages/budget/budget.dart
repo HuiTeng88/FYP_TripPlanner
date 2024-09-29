@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:fyp/firebase/trip_firebase.dart';
 import 'package:fyp/pages/checklist/checklist.dart';
 import 'package:fyp/pages/trip/trip_detail.dart';
+import 'package:fyp/pages/trip_activities/accom_details.dart';
 import 'package:fyp/pages/trip_activities/activity_details.dart';
-import 'package:fyp/pages/trip_activities/flight_new.dart';
-import 'package:fyp/pages/trip_activities/new_plan.dart';
+import 'package:fyp/pages/trip_activities/car_details.dart';
+import 'package:fyp/pages/trip_activities/flight_details.dart';
 import 'package:fyp/pages/trip_activities/restaurant_details.dart';
-import 'package:fyp/pages/trip_activities/restaurant_new.dart';
 import 'package:intl/intl.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -40,23 +40,15 @@ class _BudgetState extends State<Budget> {
   final FirestoreService firestoreService = FirestoreService();
   final User? user = FirebaseAuth.instance.currentUser;
 
-  // Format date function
+  double totalSpent = 0.0;
+
   String formatDate(String date) {
-    try {
-      // Assuming 'date' is in a format like 'yyyy-MM-dd' or 'dd-MM-yyyy'
-      DateFormat inputFormat = DateFormat('yyyy-MM-dd'); // Change format according to your date format
-      DateTime parsedDate = inputFormat.parse(date);
-      return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
-    } catch (e) {
-      // Handle the parsing error or log it
-      print('Date parsing error: $e');
-      return 'Invalid Date';
-    }
+    DateTime parsedDate = DateTime.parse(date);
+    return DateFormat('EEE, dd MMM yyyy').format(parsedDate);
   }
 
   @override
   Widget build(BuildContext context) {
-    // Format the start and end dates here
     String formattedStartDate = formatDate(widget.startDate);
     String formattedEndDate = formatDate(widget.endDate);
 
@@ -70,34 +62,21 @@ class _BudgetState extends State<Budget> {
             padding: EdgeInsets.only(top: 25.0, left: 20),
             child: Row(
               children: [
-                Icon(
-                  Icons.attach_money,
-                  size: 40,
-                ),
-                SizedBox(
-                  width: 10,
-                ),
-                Text(
-                  "Expenses Details",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 25,
-                  ),
-                ),
+                Icon(Icons.attach_money, size: 40),
+                SizedBox(width: 10),
+                Text("Expenses Details",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 25,
+                    )),
               ],
             ),
           ),
           leading: Padding(
             padding: const EdgeInsets.only(top: 20.0, left: 20.0),
             child: IconButton(
-              icon: const Icon(
-                Icons.arrow_back,
-                size: 30,
-                color: Colors.black,
-              ),
-              onPressed: () {
-                Navigator.pop(context);
-              },
+              icon: const Icon(Icons.arrow_back, size: 30, color: Colors.black),
+              onPressed: () => Navigator.pop(context),
             ),
           ),
         ),
@@ -105,122 +84,63 @@ class _BudgetState extends State<Budget> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Container(
+            padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
+            color: const Color.fromARGB(255, 220, 220, 220),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => TripDetail(
+                          tripName: widget.tripName,
+                          destination: widget.destination,
+                          startDate: widget.startDate,
+                          endDate: widget.endDate,
+                          description: widget.description,
+                          currency: widget.currency,
+                          budget: widget.budget,
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Icon(Icons.pin_drop_outlined, size: 40, color: Colors.grey),
+                ),
+                const Icon(Icons.attach_money, size: 40, color: Colors.grey),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => Checklist(
+                          tripName: widget.tripName,
+                          destination: widget.destination,
+                          startDate: widget.startDate,
+                          endDate: widget.endDate,
+                          description: widget.description,
+                          currency: widget.currency,
+                          budget: widget.budget,
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Icon(Icons.playlist_add_check, size: 40, color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.only(left: 16.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  "${widget.tripName}, ${widget.destination}",
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 24,
-                  ),
-                ),
+                Text("${widget.tripName}, ${widget.destination}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 24)),
                 const SizedBox(height: 10),
-                Text(
-                  '$formattedStartDate - $formattedEndDate',
-                  style: const TextStyle(fontSize: 18),
-                ),
+                Text('$formattedStartDate - $formattedEndDate', style: const TextStyle(fontSize: 18)),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    const Text(
-                      'Total: ',
-                      style: TextStyle(
-                        color: Color.fromARGB(255, 87, 87, 87),
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      "${widget.currency} ${widget.budget}",
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Spent:',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 243, 40, 40),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Left:',
-                  style: TextStyle(
-                    color: Color.fromARGB(255, 79, 150, 51),
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.only(left: 10, top: 5, bottom: 5),
-                  color: const Color.fromARGB(255, 220, 220, 220),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => TripDetail(
-                                tripName: widget.tripName,
-                                destination: widget.destination,
-                                startDate: widget.startDate,
-                                endDate: widget.endDate,
-                                description: widget.description,
-                                currency: widget.currency,
-                                budget: widget.budget,
-                              ),
-                            ),
-                          );
-                        },
-                        child: Icon(
-                          Icons.pin_drop_outlined,
-                          size: 40,
-                          color: Colors.grey[800],
-                        ),
-                      ),
-                      Icon(
-                        Icons.attach_money,
-                        size: 40,
-                        color: Colors.grey[800],
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => Checklist(
-                                tripName: widget.tripName,
-                                destination: widget.destination,
-                                startDate: widget.startDate,
-                                endDate: widget.endDate,
-                                description: widget.description,
-                                currency: widget.currency,
-                                budget: widget.budget,
-                              ),
-                            ),
-                          );
-                        },
-                        child: Icon(
-                          Icons.playlist_add_check,
-                          size: 40,
-                          color: Colors.grey[800],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
@@ -229,197 +149,154 @@ class _BudgetState extends State<Budget> {
               stream: CombineLatestStream.list([
                 firestoreService.getRestaurantStream(user!.email!, widget.tripName),
                 firestoreService.getArrivalStream(user!.email!, widget.tripName),
-                firestoreService.getActivityStream(user!.email!, widget.tripName), // Fetch activity data
+                firestoreService.getActivityStream(user!.email!, widget.tripName),
+                firestoreService.getAccoStream(user!.email!, widget.tripName),
+                firestoreService.getCarStream(user!.email!, widget.tripName),
               ]),
               builder: (context, snapshots) {
                 if (snapshots.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                // Check if snapshots are not null
                 final restaurantSnapshots = snapshots.data?[0];
                 final flightSnapshots = snapshots.data?[1];
-                final activitySnapshots = snapshots.data?[2]; // Correct index for activity data
+                final activitySnapshots = snapshots.data?[2];
+                final accoSnapshots = snapshots.data?[3];
+                final carSnapshots = snapshots.data?[4];
 
-                // Check if restaurant, flight, or activity data is missing
-                if ((restaurantSnapshots == null || restaurantSnapshots.docs.isEmpty) && (flightSnapshots == null || flightSnapshots.docs.isEmpty) && (activitySnapshots == null || activitySnapshots.docs.isEmpty)) {
+                if ((restaurantSnapshots == null || restaurantSnapshots.docs.isEmpty) && (flightSnapshots == null || flightSnapshots.docs.isEmpty) && (activitySnapshots == null || activitySnapshots.docs.isEmpty) && (accoSnapshots == null || accoSnapshots.docs.isEmpty) && (carSnapshots == null || carSnapshots.docs.isEmpty)) {
                   return const Center(child: Text('No plan yet.'));
                 }
 
-                // Extract restaurant data
-                final restaurantEntries = restaurantSnapshots!.docs.map((doc) {
-                  return {
-                    'type': 'restaurant',
-                    'name': doc['name'],
-                    'date': doc['date'],
-                    'time': doc['time'],
-                    'endDate': doc['endDate'],
-                    'endTime': doc['endTime'],
-                    'address': doc['address'],
-                    'confirmation': doc['confirmation'],
-                    'cost': doc['cost'],
-                    'notes': doc['notes'],
-                  };
-                }).toList();
+                // Reset totalSpent for each new build
+                totalSpent = 0.0;
 
-                // Extract flight data
-                final flightEntries = flightSnapshots!.docs.map((doc) {
-                  return {
-                    'type': 'flight',
-                    'name': doc['name'],
-                    'date': doc['date'],
-                    'time': doc['time'],
-                    'endDate': doc['endDate'],
-                    'endTime': doc['endTime'],
-                    'address': doc['address'],
-                    'cost': doc['cost'],
-                    'notes': doc['notes'],
-                    'seat': doc['seat'],
-                    'num': doc['num'],
-                    'arrName': doc['arrName'],
-                    'arrAddress': doc['arrAddress'],
-                    'arrSeat': doc['arrSeat'],
-                    'arrNum': doc['arrNum'],
-                    'depComp': doc['depComp'],
-                    'arrComp': doc['arrComp'],
-                  };
-                }).toList();
-
-                // Extract activity data
-                final activityEntries = activitySnapshots!.docs.map((doc) {
-                  return {
-                    'type': 'activity',
-                    'name': doc['name'],
-                    'date': doc['date'],
-                    'time': doc['time'],
-                    'endDate': doc['endDate'],
-                    'endTime': doc['endTime'],
-                    'address': doc['address'],
-                    'confirmation': doc['confirmation'],
-                    'cost': doc['cost'],
-                    'notes': doc['notes'],
-                    'place': doc['place'],
-                  };
-                }).toList();
-
-                // Combine all entries
+                // Extract and compute costs
                 final combinedList = [
-                  ...restaurantEntries,
-                  ...flightEntries,
-                  ...activityEntries,
+                  ..._extractEntries(restaurantSnapshots!, 'restaurant'),
+                  ..._extractEntries(flightSnapshots!, 'flight'),
+                  ..._extractEntries(activitySnapshots!, 'activity'),
+                  ..._extractEntries(accoSnapshots!, 'accommodation'),
+                  ..._extractEntries(carSnapshots!, 'car rental'),
                 ];
 
-                // Sort by date and time
-                combinedList.sort((a, b) {
-                  final dateA = DateTime.parse(a['date']);
-                  final dateB = DateTime.parse(b['date']);
-                  final timeA = a['time'];
-                  final timeB = b['time'];
-
-                  if (dateA.compareTo(dateB) == 0) {
-                    return timeA.compareTo(timeB); // Sort by time if dates are equal
-                  } else {
-                    return dateA.compareTo(dateB); // Sort by date
+                // Group by date
+                final Map<String, List<Map<String, dynamic>>> groupedEntries = {};
+                for (var entry in combinedList) {
+                  final date = entry['date'];
+                  if (date != null) {
+                    if (!groupedEntries.containsKey(date)) {
+                      groupedEntries[date] = [];
+                    }
+                    groupedEntries[date]!.add(entry);
                   }
-                });
+                }
 
-                // Display the combined and sorted data
-                return ListView.builder(
-                  itemCount: combinedList.length,
-                  itemBuilder: (context, index) {
-                    final entry = combinedList[index];
+                // Sort dates
+                final sortedDates = groupedEntries.keys.toList()..sort((a, b) => DateTime.parse(a).compareTo(DateTime.parse(b)));
 
-                    if (entry['cost'] == null || entry['cost'].isEmpty) {
-                      return SizedBox.shrink(); // Skip entries without cost
-                    }
-
-                    // Use appropriate icons and actions based on the type of entry (restaurant, flight, etc.)
-                    IconData icon;
-                    VoidCallback onTap; // Declare onTap action
-
-                    switch (entry['type']) {
-                      case 'flight':
-                        icon = Icons.flight;
-                        onTap = () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => Flight(
-                                tripName: widget.tripName,
-                                startDate: entry['date'],
-                                endDate: entry['date'],
-                                userEmail: '',
-                              ),
-                            ),
-                          );
-                        };
-                        break;
-                      case 'restaurant':
-                        icon = Icons.restaurant;
-                        onTap = () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => RestaurantDetails(
-                                userEmail: user!.email!,
-                                tripName: widget.tripName,
-                                startDate: widget.startDate,
-                                endDate: widget.endDate,
-                                restName: entry['name'] ?? '', // Pass correct activity name
-                                restStartDate: entry['date'] ?? '', // Pass correct activity date
-                                restStartTime: entry['time'] ?? '', // Pass correct activity  time
-                                restEndDate: entry['endDate'] ?? '', // Pass correct activity date
-                                restEndTime: entry['endTime'] ?? '', // Pass correct activity  time
-                                restAddress: entry['address'] ?? '', // Pass correct activity address
-                                restCost: entry['cost'] ?? '',
-                                restNotes: entry['notes'] ?? '',
-                                restConf: entry['confirmation'] ?? '',
-                                restBudget: entry['budget'] ?? '',
-                              ),
-                            ),
-                          );
-                        };
-                        break;
-                      case 'activity':
-                        icon = Icons.directions_walk;
-                        onTap = () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ActivityDetails(
-                                userEmail: user!.email!,
-                                tripName: widget.tripName,
-                                startDate: widget.startDate,
-                                endDate: widget.endDate,
-                                actName: entry['name'] ?? '',
-                                actPlace: entry['place'] ?? '', // Pass correct activity name
-                                actStartDate: entry['date'] ?? '', // Pass correct activity date
-                                actStartTime: entry['time'] ?? '', // Pass correct activity  time
-                                actEndDate: entry['endDate'] ?? '', // Pass correct activity date
-                                actEndTime: entry['endTime'] ?? '', // Pass correct activity  time
-                                actAddress: entry['address'] ?? '', // Pass correct activity address
-                                actCost: entry['cost'] ?? '',
-                                actNotes: entry['notes'] ?? '',
-                                actConf: entry['confirmation'] ?? '',
-                                actBudget: entry['budget'] ?? '',
-                              ),
-                            ),
-                          );
-                        };
-                        break;
-                      default:
-                        icon = Icons.event;
-                        onTap = () {}; // No action for other types
-                    }
-
-                    return _buildTimelineEntry(
-                      time: entry['time'], // Pass the time
-                      icon: icon,
-                      title: entry['name'],
-                      description: entry['cost'] ?? 'No cost specified', 
-                      onTap: onTap, // Pass the onTap callback
-                    );
-                  },
+                // Display the total spent amount
+                return Padding(
+                   padding: const EdgeInsets.only(left: 16.0, bottom: 16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Display budget information once
+                      if (double.tryParse(widget.budget) != null) ...[
+                        Text(
+                          'Total Budget: ${widget.currency} ${widget.budget}',
+                          style: const TextStyle(
+                            color: Color.fromARGB(255, 79, 150, 51),
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          "Spent: ${widget.currency} ${totalSpent.toStringAsFixed(2)}",
+                          style: const TextStyle(
+                            color: Color.fromARGB(255, 243, 40, 40),
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Left: ${widget.currency} ${((double.tryParse(widget.budget) ?? 0.0) - totalSpent).toStringAsFixed(2)}',
+                          style: TextStyle(
+                            color: ((double.tryParse(widget.budget) ?? 0.0) - totalSpent) < 0
+                                ? const Color.fromARGB(255, 243, 40, 40) // Red color if negative
+                                : const Color.fromARGB(255, 79, 150, 51), // Green color if positive or zero
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                  
+                      // Now display entries for each date
+                      Expanded(
+                        child: ListView.builder(
+                          itemCount: sortedDates.length,
+                          itemBuilder: (context, index) {
+                            final date = sortedDates[index];
+                            final entries = groupedEntries[date]!;
+                  
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Display the date header
+                                Padding(
+                                  padding: const EdgeInsets.all(5.0),
+                                  child: Text(
+                                    DateFormat('EEE, dd MMM yyyy').format(DateTime.parse(date)),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 22,
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                ),
+                  
+                                // Display each entry under the date
+                                ...entries.map((entry) {
+                                  IconData icon;
+                  
+                                  switch (entry['type']) {
+                                    case 'flight':
+                                      icon = Icons.flight;
+                                      break;
+                                    case 'restaurant':
+                                      icon = Icons.restaurant;
+                                      break;
+                                    case 'activity':
+                                      icon = Icons.directions_walk;
+                                      break;
+                                    case 'accommodation':
+                                      icon = Icons.bed;
+                                      break;
+                                    case 'car rental':
+                                      icon = Icons.directions_car;
+                  
+                                      break;
+                                    default:
+                                      icon = Icons.event;
+                                  }
+                  
+                                  return _buildTimelineEntry(
+                                    time: entry['time'] ?? '',
+                                    icon: icon,
+                                    title: entry['name'] ?? '',
+                                    description: '${entry['type'] ?? ''} - ${widget.currency} ${entry['cost']?.toStringAsFixed(2) ?? '0.00'}',
+                                  );
+                                }),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                 );
               },
             ),
@@ -427,6 +304,20 @@ class _BudgetState extends State<Budget> {
         ],
       ),
     );
+  }
+
+  // Extract entries into a list
+  List<Map<String, dynamic>> _extractEntries(QuerySnapshot snapshot, String type) {
+    return snapshot.docs.map((doc) {
+      final cost = double.tryParse(doc['cost']?.toString() ?? '0') ?? 0.0;
+      totalSpent += cost; // Add to total spent
+      return {
+        'type': type,
+        'name': doc['name'],
+        'date': doc['date'],
+        'cost': cost,
+      };
+    }).toList();
   }
 }
 
@@ -436,12 +327,10 @@ Widget _buildTimelineEntry({
   required IconData icon,
   required String title,
   required String description,
-  required VoidCallback onTap, // Add the onTap callback parameter
 }) {
   return GestureDetector(
-    onTap: onTap, // Handle tap event
     child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16.0),
+      padding: const EdgeInsets.only(left: 16.0, top: 16.0, bottom: 16.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

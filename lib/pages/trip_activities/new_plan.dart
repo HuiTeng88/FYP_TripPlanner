@@ -215,26 +215,7 @@ class _NewPlanState extends State<NewPlan> {
                 ),
                 const SizedBox(height: 30),
 
-                // Transportation
-                GestureDetector(
-                  onTap: () {
-                    if (user != null && user!.email != null) {
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => RestaurantNew(
-                            userEmail: user!.email!,
-                            tripName: widget.tripName,
-                            startDate: widget.startDate,
-                            endDate: widget.endDate,
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  child: _buildPlanOption(Icons.emoji_transportation, 'Transportation'),
-                ),
-                const SizedBox(height: 30),
+                
               ],
             ),
           ),

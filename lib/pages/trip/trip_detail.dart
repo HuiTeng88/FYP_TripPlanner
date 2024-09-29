@@ -310,7 +310,6 @@ class _TripDetailState extends State<TripDetail> {
                 firestoreService.getAccoStream(user!.email!, widget.tripName),
                 firestoreService.getCarStream(user!.email!, widget.tripName),
                 
-                //firestoreService.getTransStream(user!.email!, widget.tripName),
               ]),
               builder: (context, snapshots) {
                 if (snapshots.connectionState == ConnectionState.waiting) {
@@ -323,7 +322,6 @@ class _TripDetailState extends State<TripDetail> {
                 final activitySnapshots = snapshots.data?[2];
                 final accoSnapshots = snapshots.data?[3];
                 final carSnapshots = snapshots.data?[4];
-                //final transportSnapshots = snapshots.data?[5];
 
                 if ((restaurantSnapshots == null || restaurantSnapshots.docs.isEmpty) && (flightSnapshots == null || flightSnapshots.docs.isEmpty) && (activitySnapshots == null || activitySnapshots.docs.isEmpty) && (accoSnapshots == null || accoSnapshots.docs.isEmpty) && (carSnapshots == null || carSnapshots.docs.isEmpty)) {
                   return const Center(child: Text('No plan yet.'));
@@ -456,7 +454,7 @@ class _TripDetailState extends State<TripDetail> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Padding(
-                          padding: const EdgeInsets.all(8.0),
+                          padding: const EdgeInsets.all(5.0),
                           child: Text(
                             DateFormat('EEE, dd MMM yyyy').format(DateTime.parse(date)),
                             style: const TextStyle(

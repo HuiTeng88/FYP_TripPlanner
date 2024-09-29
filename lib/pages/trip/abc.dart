@@ -234,3 +234,53 @@ Future<void> _save() async {
       errorMsg('Failed to save restaurant');
     }
   }
+
+
+
+
+
+  return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (double.tryParse(widget.budget) != null)
+                      Text(
+                        'Total Budget: ${widget.currency} ${widget.budget}',
+                        style: const TextStyle(
+                          color: Color.fromARGB(255, 79, 150, 51),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    const SizedBox(height: 10),
+                    Text(
+                      "Spent: ${widget.currency} ${totalSpent.toStringAsFixed(2)}",
+                      style: const TextStyle(color: Color.fromARGB(255, 243, 40, 40), fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 10),
+                    if (double.tryParse(widget.budget) != null)
+                      Text(
+                        'Left: ${widget.currency} ${((double.tryParse(widget.budget) ?? 0.0) - totalSpent).toStringAsFixed(2)}',
+                        style: TextStyle(
+                          color: ((double.tryParse(widget.budget) ?? 0.0) - totalSpent) < 0
+                              ? const Color.fromARGB(255, 243, 40, 40) // Red color if negative
+                              : const Color.fromARGB(255, 79, 150, 51), // Green color if positive or zero
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: combinedList.length,
+                        itemBuilder: (context, index) {
+                          final entry = combinedList[index];
+                          return ListTile(
+                            title: Text(entry['name']),
+                            subtitle: Text(entry['type']),
+                            trailing: Text("${widget.currency} ${entry['cost'].toStringAsFixed(2)}"),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
