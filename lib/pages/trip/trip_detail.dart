@@ -337,7 +337,7 @@ class _TripDetailState extends State<TripDetail> {
                   return const Center(child: Text('No plan yet.'));
                 }
 
-                // Extract and combine entries
+                //combine entries
                 final restaurantEntries = restaurantSnapshots!.docs.map((doc) {
                   return {
                     'type': 'restaurant',
@@ -369,10 +369,7 @@ class _TripDetailState extends State<TripDetail> {
                     'num': doc['num'] ?? '',
                     'arrName': doc['arrName'] ?? '',
                     'arrAddress': doc['arrAddress'] ?? '',
-                    'arrSeat': doc['arrSeat'] ?? '',
-                    'arrNum': doc['arrNum'] ?? '',
                     'depComp': doc['depComp'] ?? '',
-                    'arrComp': doc['arrComp'] ?? '',
                     'budget': doc['budget'] ?? '',
                   };
                 }).toList();
@@ -448,7 +445,7 @@ class _TripDetailState extends State<TripDetail> {
                   }
                 }
 
-                // Group by date
+                
                 final Map<String, List<Map<String, dynamic>>> groupedEntries = {};
                 for (var entry in combinedList) {
                   final date = entry['date'];
@@ -460,7 +457,7 @@ class _TripDetailState extends State<TripDetail> {
                   }
                 }
 
-                // Sort dates
+                
                 final sortedDates = groupedEntries.keys.toList()..sort((a, b) => DateTime.parse(a).compareTo(DateTime.parse(b)));
 
                 return Padding(
@@ -468,7 +465,7 @@ class _TripDetailState extends State<TripDetail> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Display budget information once
+                      
                       ...[
                         Text(
                           "Spent: ${widget.currency} ${totalSpent.toStringAsFixed(2)}",
@@ -483,8 +480,8 @@ class _TripDetailState extends State<TripDetail> {
                           'Left: ${widget.currency} ${(widget.budget - totalSpent).toStringAsFixed(2)}',
                           style: TextStyle(
                             color: (widget.budget - totalSpent) < 0
-                                ? const Color.fromARGB(255, 243, 40, 40) // Red color if negative
-                                : const Color.fromARGB(255, 79, 150, 51), // Green color if positive or zero
+                                ? const Color.fromARGB(255, 243, 40, 40) 
+                                : const Color.fromARGB(255, 79, 150, 51), 
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),

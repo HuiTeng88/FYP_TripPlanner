@@ -38,6 +38,13 @@ class _AccomNewState extends State<AccomNew> {
   final accoNotesController = TextEditingController();
   final accoBudgetController = TextEditingController();
 
+  @override
+  void initState() {
+    super.initState();
+    accoStartDateController.text = widget.startDate;
+    accoEndDateController.text = widget.endDate;
+  }
+
   Future<void> _save() async {
     double? budget = double.tryParse(accoBudgetController.text);
     double? cost = double.tryParse(accoCostController.text);
@@ -62,10 +69,10 @@ class _AccomNewState extends State<AccomNew> {
       final endDate = DateTime.parse(widget.endDate);
 
       // Validate the selected date
-      if (selectedStartDate.isBefore(startDate) && selectedEndDate.isBefore(startDate)) {
+      if (selectedStartDate.isBefore(startDate) || selectedEndDate.isBefore(startDate)) {
         errorMsg('The date cannot be earlier than your trip start date.');
         return;
-      } else if (selectedStartDate.isAfter(endDate) && selectedEndDate.isAfter(endDate)) {
+      } else if (selectedStartDate.isAfter(endDate) || selectedEndDate.isAfter(endDate)) {
         errorMsg('The date cannot be later than your trip end date.');
         return;
       }
@@ -77,7 +84,7 @@ class _AccomNewState extends State<AccomNew> {
     if (accoBudgetController.text.isNotEmpty) {
       try {
         budget = double.parse(accoBudgetController.text);
-        if (budget <= 0) {
+        if (budget < 0) {
           errorMsg('Please enter a valid number for the budget.');
           return;
         }
@@ -86,6 +93,8 @@ class _AccomNewState extends State<AccomNew> {
         return;
       }
     }
+
+    
 
     try {
       await firestoreService.newAcco(

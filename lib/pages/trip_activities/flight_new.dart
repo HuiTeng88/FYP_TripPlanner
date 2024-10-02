@@ -149,8 +149,14 @@ class _FlightState extends State<Flight> {
       if (arrivalDate.isBefore(startDate)) {
         errorMsg('The arrival date cannot be earlier than your trip start date.');
         return;
+      } else if (arrivalDate.isAfter(endDate)) {
+        errorMsg('The arrival date cannot be later than your trip end date.');
+        return;
       } else if (departDate.isAfter(endDate)) {
         errorMsg('The deprature date cannot be later than your trip end date.');
+        return;
+      }else if (departDate.isBefore(startDate)) {
+        errorMsg('The deprature date cannot be earlier than your trip start date.');
         return;
       }
     } catch (e) {
@@ -164,8 +170,6 @@ class _FlightState extends State<Flight> {
       errorMsg("User not authenticated.");
       return;
     }
-
-    
 
     try {
       await firestoreService.newFlight(

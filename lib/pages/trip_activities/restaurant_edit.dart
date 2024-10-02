@@ -78,42 +78,57 @@ class _RestaurantEditState extends State<RestaurantEdit> {
     budget ??= 0;
 
     if (restNameController.text.isEmpty || restStartDateController.text.isEmpty) {
-      _showErrorDialog("Please enter all required fields.");
+      errorMsg("Please enter all required fields.");
       return;
     }
 
     try {
-      final selectedDate = DateTime.parse(restStartDateController.text);
+      final selectedStartDate = DateTime.parse(restStartDateController.text);
+      final selectedEndDate = DateTime.parse(restEndDateController.text);
       final startDate = DateTime.parse(widget.startDate);
       final endDate = DateTime.parse(widget.endDate);
 
-      if (selectedDate.isBefore(startDate)) {
-        _showErrorDialog('The date cannot be earlier than your trip start date.');
+      // Validate the selected date
+      if (selectedStartDate.isBefore(startDate) || selectedEndDate.isBefore(startDate)) {
+        errorMsg('The date cannot be earlier than your trip start date.');
         return;
-      } else if (selectedDate.isAfter(endDate)) {
-        _showErrorDialog('The date cannot be later than your trip end date.');
+      } else if (selectedStartDate.isAfter(endDate) || selectedEndDate.isAfter(endDate)) {
+        errorMsg('The date cannot be later than your trip end date.');
         return;
       }
     } catch (e) {
-      _showErrorDialog('Invalid date format. Please select a valid date.');
+      errorMsg('Invalid date format. Please select a valid date.');
       return;
     }
 
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      _showErrorDialog("User not authenticated.");
+      errorMsg("User not authenticated.");
       return;
     }
 
     if (restBudgetController.text.isNotEmpty) {
       try {
         budget = double.parse(restBudgetController.text);
-        if (budget <= 0) {
-          _showErrorDialog('Please enter a valid number for the budget.');
+        if (budget < 0) {
+          errorMsg('Please enter a valid number for the budget.');
           return;
         }
       } catch (e) {
-        _showErrorDialog('Please enter a valid number for the budget.');
+        errorMsg('Please enter a valid number for the budget.');
+        return;
+      }
+    }
+
+    if (restCostController.text.isNotEmpty) {
+      try {
+        cost = double.parse(restCostController.text);
+        if (cost < 0) {
+          errorMsg('Please enter a valid number for the cost.');
+          return;
+        }
+      } catch (e) {
+        errorMsg('Please enter a valid number for the cost.');
         return;
       }
     }
@@ -147,31 +162,29 @@ class _RestaurantEditState extends State<RestaurantEdit> {
         'restBudget': restBudgetController.text,
       });
     } catch (e) {
-      _showErrorDialog('Failed to save Restaurant');
+      errorMsg('Failed to save Restaurant');
     }
   }
 
-  void _showErrorDialog(String message) {
+  void errorMsg(String text) {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          backgroundColor: const Color.fromARGB(255, 249, 246, 239),
           title: const Center(
             child: Text(
               'Error',
-              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
-          content: Text(
-            message,
-            style: const TextStyle(fontSize: 20, color: Colors.white),
-            textAlign: TextAlign.center,
-          ),
-          actions: <Widget>[
+          content: Text(text),
+          actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Got It', style: TextStyle(color: Color.fromARGB(255, 150, 172, 252))),
             ),
           ],
         );

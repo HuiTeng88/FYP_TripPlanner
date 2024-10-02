@@ -237,8 +237,8 @@ class _BudgetState extends State<Budget> {
                           'Left: ${widget.currency} ${(widget.budget - totalSpent).toStringAsFixed(2)}',
                           style: TextStyle(
                             color: (widget.budget - totalSpent) < 0
-                                ? const Color.fromARGB(255, 243, 40, 40) // Red color if negative
-                                : const Color.fromARGB(255, 79, 150, 51), // Green color if positive or zero
+                                ? const Color.fromARGB(255, 243, 40, 40) 
+                                : const Color.fromARGB(255, 79, 150, 51), 
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),

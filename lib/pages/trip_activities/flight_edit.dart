@@ -100,15 +100,22 @@ class _FlightEditState extends State<FlightEdit> {
     }
 
     try {
-      final selectedDate = DateTime.parse(depDateController.text);
+      final arrivalDate = DateTime.parse(arrDateController.text);
+      final departDate = DateTime.parse(depDateController.text);
       final startDate = DateTime.parse(widget.startDate);
       final endDate = DateTime.parse(widget.endDate);
 
-      if (selectedDate.isBefore(startDate)) {
-        errorMsg('The date cannot be earlier than your trip start date.');
+      if (arrivalDate.isBefore(startDate)) {
+        errorMsg('The arrival date cannot be earlier than your trip start date.');
         return;
-      } else if (selectedDate.isAfter(endDate)) {
-        errorMsg('The date cannot be later than your trip end date.');
+      } else if (arrivalDate.isAfter(endDate)) {
+        errorMsg('The arrival date cannot be later than your trip end date.');
+        return;
+      } else if (departDate.isAfter(endDate)) {
+        errorMsg('The deprature date cannot be later than your trip end date.');
+        return;
+      } else if (departDate.isBefore(startDate)) {
+        errorMsg('The deprature date cannot be earlier than your trip start date.');
         return;
       }
     } catch (e) {
@@ -135,6 +142,19 @@ class _FlightEditState extends State<FlightEdit> {
       }
     }
 
+    if (flightCostController.text.isNotEmpty) {
+      try {
+        cost = double.parse(flightCostController.text);
+        if (cost < 0) {
+          errorMsg('Please enter a valid number for the cost.');
+          return;
+        }
+      } catch (e) {
+        errorMsg('Please enter a valid number for the cost.');
+        return;
+      }
+    }
+
     try {
       await firestoreService.updateNewFlight(
         user.email!,
@@ -154,8 +174,6 @@ class _FlightEditState extends State<FlightEdit> {
         depCompController.text,
         budget,
       );
-
-      
 
       Navigator.pop(context, {
         'depName': depNameController.text,
@@ -181,24 +199,22 @@ class _FlightEditState extends State<FlightEdit> {
   void errorMsg(String text) {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          backgroundColor: const Color.fromARGB(255, 249, 246, 239),
           title: const Center(
             child: Text(
               'Error',
-              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
-          content: Text(
-            text,
-            style: const TextStyle(fontSize: 20, color: Colors.white),
-            textAlign: TextAlign.center,
-          ),
-          actions: <Widget>[
+          content: Text(text),
+          actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Got It', style: TextStyle(color: Color.fromARGB(255, 150, 172, 252))),
             ),
           ],
         );
@@ -730,9 +746,6 @@ class _FlightEditState extends State<FlightEdit> {
                     ),
                   ],
                 ),
-
-                
-                
 
                 const SizedBox(height: 30),
 

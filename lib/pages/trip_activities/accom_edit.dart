@@ -95,10 +95,10 @@ class _AccomEditState extends State<AccomEdit> {
       final endDate = DateTime.parse(widget.endDate);
 
       // Validate the selected date
-      if (selectedStartDate.isBefore(startDate) && selectedEndDate.isBefore(startDate)) {
+      if (selectedStartDate.isBefore(startDate) || selectedEndDate.isBefore(startDate)) {
         errorMsg('The date cannot be earlier than your trip start date.');
         return;
-      } else if (selectedStartDate.isAfter(endDate) && selectedEndDate.isAfter(endDate)) {
+      } else if (selectedStartDate.isAfter(endDate) || selectedEndDate.isAfter(endDate)) {
         errorMsg('The date cannot be later than your trip end date.');
         return;
       }
@@ -119,6 +119,20 @@ class _AccomEditState extends State<AccomEdit> {
         return;
       }
     }
+
+    if (accoCostController.text.isNotEmpty) {
+      try {
+        cost = double.parse(accoCostController.text);
+        if (cost < 0) {
+          errorMsg('Please enter a valid number for the cost.');
+          return;
+        }
+      } catch (e) {
+        errorMsg('Please enter a valid number for the cost.');
+        return;
+      }
+    }
+
 
     try {
       await firestoreService.updateNewAcco(

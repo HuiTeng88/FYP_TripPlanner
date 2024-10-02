@@ -96,7 +96,7 @@ class _CarDetailsState extends State<CarDetails> {
   Future<void> deleteCar() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      await firestoreService.tripCollection.doc(user.email!).collection('trips').doc(widget.tripName).collection('Plan').doc('Car').collection('List').doc(widget.pickName).delete();
+      await firestoreService.tripCollection.doc(user.email!).collection('trips').doc(widget.tripName).collection('Plan').doc('Car').collection('List').doc(widget.carAgency).delete();
       Navigator.pop(context);
     } else {
       errorMsg("User not authenticated.");

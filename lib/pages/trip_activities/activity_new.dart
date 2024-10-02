@@ -65,10 +65,10 @@ class _NewActivityState extends State<NewActivity> {
       final endDate = DateTime.parse(widget.endDate);
 
       // Validate the selected date
-      if (selectedStartDate.isBefore(startDate) && selectedEndDate.isBefore(startDate)) {
+      if (selectedStartDate.isBefore(startDate) || selectedEndDate.isBefore(startDate)) {
         errorMsg('The date cannot be earlier than your trip start date.');
         return;
-      } else if (selectedStartDate.isAfter(endDate) && selectedEndDate.isAfter(endDate)) {
+      } else if (selectedStartDate.isAfter(endDate) || selectedEndDate.isAfter(endDate)) {
         errorMsg('The date cannot be later than your trip end date.');
         return;
       }
@@ -126,34 +126,31 @@ class _NewActivityState extends State<NewActivity> {
     }
   }
 
-  void errorMsg(String text) {
+ void errorMsg(String text) {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: const Color.fromARGB(255, 150, 172, 252),
+          backgroundColor: const Color.fromARGB(255, 249, 246, 239),
           title: const Center(
             child: Text(
               'Error',
-              style: TextStyle(fontSize: 25, color: Colors.red, fontWeight: FontWeight.w900),
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
             ),
           ),
-          content: Text(
-            text,
-            style: const TextStyle(fontSize: 20, color: Colors.white),
-            textAlign: TextAlign.center,
-          ),
-          actions: <Widget>[
+          content: Text(text),
+          actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Got It', style: TextStyle(color: Colors.black, fontSize: 18)),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('Got It', style: TextStyle(color: Color.fromARGB(255, 150, 172, 252))),
             ),
           ],
         );
       },
     );
   }
-
   // Date picker for start date
   Future<void> _actDate(BuildContext context) async {
     final DateTime? pickedDate = await showDatePicker(

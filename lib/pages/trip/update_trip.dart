@@ -75,7 +75,7 @@ class _UpdateTripState extends State<UpdateTrip> {
     if (budgetController.text.isNotEmpty) {
       try {
         budget = double.parse(budgetController.text);
-        if (budget <= 0) {
+        if (budget < 0) {
           errorMsg('Please enter a valid number for the budget.');
           return;
         }

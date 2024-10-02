@@ -151,7 +151,7 @@ class _ChecklistState extends State<Checklist> {
       'title': 'Belt',
       'isChecked': false,
       'subtitle': ''
-    },
+    }
   ];
 
   //docuemnt list
@@ -520,6 +520,7 @@ class _ChecklistState extends State<Checklist> {
   void initState() {
     super.initState();
     _initializePrefs();
+    //_loadChecklistState();
   }
 
   Future<void> _initializePrefs() async {
@@ -634,7 +635,7 @@ class _ChecklistState extends State<Checklist> {
           actions: [
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop(); // Close dialog and return to the Scaffold
+                Navigator.of(context).pop(); 
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('Long press on item if you wish to delete it.'),
@@ -670,6 +671,11 @@ class _ChecklistState extends State<Checklist> {
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop(); // Close dialog
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Click on item if you wish to add remark it.'),
+                  ),
+                );
               },
               child: const Text('Cancel'),
             ),
@@ -702,6 +708,13 @@ class _ChecklistState extends State<Checklist> {
   //sort item from uncheked to checked
   List<Map<String, dynamic>> _sortList(List<Map<String, dynamic>> list) {
     return List.from(list)..sort((a, b) => a['isChecked'] == b['isChecked'] ? 0 : (a['isChecked'] ? 1 : -1));
+  }
+
+  void _toggleCheckState(String key, List<Map<String, dynamic>> tripList, int index) {
+    setState(() {
+      tripList[index]['isChecked'] = !tripList[index]['isChecked'];
+      _saveTripItems(key, tripList); // Save updated state
+    });
   }
 
   @override
@@ -855,12 +868,10 @@ class _ChecklistState extends State<Checklist> {
                 final accoSnapshots = snapshots.data?[3];
                 final carSnapshots = snapshots.data?[4];
 
-                if ((restaurantSnapshots == null || restaurantSnapshots.docs.isEmpty) && (flightSnapshots == null || flightSnapshots.docs.isEmpty) && (activitySnapshots == null || activitySnapshots.docs.isEmpty) && (accoSnapshots == null || accoSnapshots.docs.isEmpty) && (carSnapshots == null || carSnapshots.docs.isEmpty)) {
-                }
+                if ((restaurantSnapshots == null || restaurantSnapshots.docs.isEmpty) && (flightSnapshots == null || flightSnapshots.docs.isEmpty) && (activitySnapshots == null || activitySnapshots.docs.isEmpty) && (accoSnapshots == null || accoSnapshots.docs.isEmpty) && (carSnapshots == null || carSnapshots.docs.isEmpty)) {}
 
                 // Reset totalSpent for each new build
                 totalSpent = 0.0;
-                
 
                 // Extract and compute costs
                 final combinedList = [
@@ -870,7 +881,6 @@ class _ChecklistState extends State<Checklist> {
                   ..._extractEntries(accoSnapshots!, 'accommodation'),
                   ..._extractEntries(carSnapshots!, 'car rental'),
                 ];
-
 
                 // Group by date
                 final Map<String, List<Map<String, dynamic>>> groupedEntries = {};
@@ -883,7 +893,6 @@ class _ChecklistState extends State<Checklist> {
                     groupedEntries[date]!.add(entry);
                   }
                 }
-
 
                 // Display the total spent amount
                 return Padding(
@@ -954,7 +963,7 @@ class _ChecklistState extends State<Checklist> {
                     hintText: 'Enter new item',
                     obscureText: false,
                   ),
-                  const SizedBox(width: 10), // spacing between input field and button
+                  const SizedBox(width: 10),
                   GestureDetector(
                     onTap: () {
                       _addItem('clothList', globalClothList, clothList, newClothController.text);
@@ -1002,6 +1011,7 @@ class _ChecklistState extends State<Checklist> {
                       onChanged: (value) {
                         setState(() {
                           sortedClothList[index]['isChecked'] = value ?? false;
+                          _saveTripItems('clothList', sortedClothList);
                         });
                       },
                     ),
@@ -1104,6 +1114,7 @@ class _ChecklistState extends State<Checklist> {
                       onChanged: (value) {
                         setState(() {
                           sortedDocList[index]['isChecked'] = value ?? false;
+                          _saveTripItems('docList', sortedDocList);
                         });
                       },
                     ),
@@ -1208,6 +1219,7 @@ class _ChecklistState extends State<Checklist> {
                       onChanged: (value) {
                         setState(() {
                           sortedElectroList[index]['isChecked'] = value ?? false;
+                          _saveTripItems('electroList', sortedElectroList);
                         });
                       },
                     ),
@@ -1313,6 +1325,7 @@ class _ChecklistState extends State<Checklist> {
                       onChanged: (value) {
                         setState(() {
                           sortedHealthList[index]['isChecked'] = value ?? false;
+                          _saveTripItems('healthList', sortedHealthList);
                         });
                       },
                     ),
@@ -1418,6 +1431,7 @@ class _ChecklistState extends State<Checklist> {
                       onChanged: (value) {
                         setState(() {
                           sortedMiscelList[index]['isChecked'] = value ?? false;
+                          _saveTripItems('miscelList', sortedMiscelList);
                         });
                       },
                     ),
@@ -1523,6 +1537,7 @@ class _ChecklistState extends State<Checklist> {
                       onChanged: (value) {
                         setState(() {
                           sortedToiletList[index]['isChecked'] = value ?? false;
+                          _saveTripItems('toiletList', sortedToiletList);
                         });
                       },
                     ),
@@ -1628,6 +1643,7 @@ class _ChecklistState extends State<Checklist> {
                       onChanged: (value) {
                         setState(() {
                           sortedOtherList[index]['isChecked'] = value ?? false;
+                          _saveTripItems('otherList', sortedOtherList);
                         });
                       },
                     ),
